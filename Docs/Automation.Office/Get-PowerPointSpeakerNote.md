@@ -259,12 +259,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Returns an object that contains the source path and a collection of `SpeakerNote` objects.
 
-{{ Fill in the Description }}
-
-### SpeakerNotes
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 The presentation is always opened in read-only mode and the PowerPoint COM object is released after processing.

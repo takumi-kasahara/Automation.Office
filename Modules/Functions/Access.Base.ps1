@@ -446,10 +446,6 @@ function Get-AccessFileProperty {
 
     Gets file properties from a file protected with a password.
 
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      Each NoteProperty corresponds to a file property.
-
   .NOTES
     If a database cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
   #>
@@ -588,10 +584,6 @@ function Set-AccessFileProperty {
     ```
 
     Updates the property and returns the updated value.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      When `-PassThru` is specified.
 
   .NOTES
     If a database cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.
@@ -812,10 +804,6 @@ function Export-AccessDatabase {
     ```
 
     Exports the Employees table to an Excel spreadsheet with a specific range.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      Returns a FileInfo object representing the exported file.
   #>
   [CmdletBinding(DefaultParameterSetName = 'TextSet', SupportsShouldProcess)]
   [OutputType([System.IO.FileInfo])]

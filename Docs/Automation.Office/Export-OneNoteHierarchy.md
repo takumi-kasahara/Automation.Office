@@ -247,12 +247,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The exported hierarchy XML file.
 
-{{ Fill in the Description }}
-
-### System.IO.FileInfo
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 This function uses Get-OneNoteHierarchy internally.

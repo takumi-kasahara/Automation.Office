@@ -395,12 +395,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Returns a FileInfo object representing the exported file.
 
-{{ Fill in the Description }}
-
-### System.IO.FileInfo
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 ## RELATED LINKS

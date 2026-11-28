@@ -225,12 +225,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Each NoteProperty corresponds to a file property.
 
-{{ Fill in the Description }}
-
-### System.Management.Automation.PSObject
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 If a file cannot be opened (for example, file access issues), the cmdlet writes an error record and continues processing remaining items.

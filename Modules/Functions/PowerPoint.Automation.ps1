@@ -99,10 +99,6 @@ function Get-PowerPointSpeakerNote {
 
     Gets speaker notes only for slides 2, 4, 5, and 6.
 
-  .OUTPUTS
-    SpeakerNotes
-      Returns an object that contains the source path and a collection of `SpeakerNote` objects.
-
   .NOTES
     The presentation is always opened in read-only mode and the PowerPoint COM object is released after processing.
   #>

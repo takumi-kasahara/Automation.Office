@@ -63,10 +63,6 @@ function Get-PowerPointDocumentProperty {
 
     Gets a custom document property.
 
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      Each NoteProperty corresponds to a file property.
-
   .NOTES
     If a file cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
   #>
@@ -191,10 +187,6 @@ function Get-PowerPointDocumentPropertyValue {
     Get-PowerPointDocumentPropertyValue -Path "$env:TEMP\Presentation.pptx" -Name Title
     ```
 
-  .OUTPUTS
-    System.Object
-      The value of the specified property.
-
   .NOTES
     This cmdlet calls `Get-PowerPointDocumentProperty` internally.
   #>
@@ -301,10 +293,6 @@ function Set-PowerPointDocumentProperty {
     ```
 
     Updates the `Title` built-in document property and returns the updated property object.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      When `-PassThru` is specified.
 
   .NOTES
     If a file cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.

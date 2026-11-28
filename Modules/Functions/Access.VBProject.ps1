@@ -71,10 +71,6 @@ function Export-AccessVBProject {
     ```
 
     Exports all components except reports from the VBA project.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      Returns the created export file.
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([System.IO.FileInfo])]

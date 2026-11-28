@@ -151,10 +151,6 @@ function New-PowerPointFile {
     ```
 
     Creates a presentation and adds a title slide.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      Returns the created presentation.
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([System.IO.FileInfo])]
@@ -296,10 +292,6 @@ function Open-PowerPointFile {
     ```
 
     Opens a presentation, adds a title slide, and closes the presentation.
-
-  .OUTPUTS
-    System.__ComObject
-      Returns the opened presentation object.
   #>
   [CmdletBinding()]
   [OutputType([__ComObject])]
@@ -437,10 +429,6 @@ function Get-PowerPointFileProperty {
     ```
 
     Gets file properties from a file protected with a modify password.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      Each NoteProperty corresponds to a file property.
 
   .NOTES
     If a file cannot be opened (for example, file access issues), the cmdlet writes an error record and continues processing remaining items.
@@ -588,10 +576,6 @@ function Set-PowerPointFileProperty {
     ```
 
     Updates the property and returns the updated value.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      When `-PassThru` is specified.
 
   .NOTES
     If a file cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.

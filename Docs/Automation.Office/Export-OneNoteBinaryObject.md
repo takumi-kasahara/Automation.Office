@@ -227,12 +227,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 One FileInfo object per exported binary object file.
 Nothing is returned if the page contains no binary objects.
 
-{{ Fill in the Description }}
-
-### System.IO.FileInfo
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 This function uses the OneNote COM API (GetBinaryPageContent) internally.

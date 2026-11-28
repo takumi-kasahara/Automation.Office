@@ -200,12 +200,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The value of the specified property.
 
-{{ Fill in the Description }}
-
-### System.Object
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 This cmdlet calls `Get-WordDocumentProperty` internally.
