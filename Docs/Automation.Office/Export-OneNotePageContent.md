@@ -31,10 +31,8 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Retrieves the XML content of the specified OneNote page and saves it as an XML file
-in the specified destination directory.
-The output file is named `<Id>.content.xml` by default,
-or `<name>.content.xml` when -UseName is specified.
+Retrieves the XML content of the specified OneNote page and saves it as an XML file in the specified destination directory.
+The output file is named `<Id>.content.xml` by default, or `<name>.content.xml` when -UseName is specified.
 File timestamps (CreationTime, LastWriteTime) are set from the XML attributes when available.
 
 ## EXAMPLES
