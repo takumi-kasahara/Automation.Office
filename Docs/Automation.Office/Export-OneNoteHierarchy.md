@@ -31,8 +31,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Retrieves the hierarchy of the specified OneNote object and saves it as an XML file
-in the specified destination directory.
+Retrieves the hierarchy of the specified OneNote object and saves it as an XML file in the specified destination directory.
 The output file is named `<Id>.hierarchy.xml` by default, or `<name>.hierarchy.xml` when -UseName is specified.
 File timestamps (CreationTime, LastWriteTime) are set from the hierarchy XML attributes when available.
 
@@ -190,8 +189,7 @@ HelpMessage: ''
 
 ### -UseName
 
-When specified, the output file is named using the OneNote object's display name
-instead of its object ID.
+When specified, the output file is named using the OneNote object's display name instead of its object ID.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -246,12 +244,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ### System.IO.FileInfo
 
 The exported hierarchy XML file.
-
-{{ Fill in the Description }}
-
-### System.IO.FileInfo
-
-{{ Fill in the Description }}
 
 ## NOTES
 

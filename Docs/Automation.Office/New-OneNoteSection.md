@@ -187,12 +187,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The OneNote object ID of the created section.
 
-{{ Fill in the Description }}
-
-### System.String
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 This function uses the OneNote COM API (OpenHierarchy) internally.

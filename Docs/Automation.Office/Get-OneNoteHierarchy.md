@@ -119,12 +119,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The XML node representing the requested hierarchy element.
 
-{{ Fill in the Description }}
-
-### System.Xml.XmlNode
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 This function uses the OneNote COM API (GetHierarchy) internally.

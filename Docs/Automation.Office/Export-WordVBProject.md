@@ -291,12 +291,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Returns the created export file.
 
-{{ Fill in the Description }}
-
-### System.IO.FileInfo
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 ## RELATED LINKS

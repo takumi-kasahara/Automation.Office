@@ -24,14 +24,12 @@ New-MarkdownCommandHelp -ModuleInfo (Get-Module -Name 'Automation.Office') -Outp
 Get-ChildItem -Filter '*.ps1' |
 ForEach-Object { Get-Command -Name $_.FullName } |
 ForEach-Object { New-MarkdownCommandHelp -CommandInfo $_ -OutputFolder $docs -Force }
-
-npx.cmd prettier --write "$docs\**\*.md"
-npx.cmd markdownlint-cli2 --fix "$docs\**\*.md"
+npx.cmd prettier --write "$docs/{,**/}*.md"
+npx.cmd markdownlint-cli2 --fix "$docs/{,**/}*.md"
 
 $scripts = '.\Scripts'
 Get-ChildItem -Path $scripts -Filter '*.ps1' -File |
 ForEach-Object { Get-Command -Name $_.FullName } |
 ForEach-Object { New-MarkdownCommandHelp -CommandInfo $_ -OutputFolder $scripts -Force }
-
-npx.cmd prettier --write "$scripts\**\*.md"
-npx.cmd markdownlint-cli2 --fix "$scripts\**\*.md"
+npx.cmd prettier --write "$scripts/{,**/}*.md"
+npx.cmd markdownlint-cli2 --fix "$scripts/{,**/}*.md"

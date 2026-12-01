@@ -224,12 +224,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The exported document file.
 
-{{ Fill in the Description }}
-
-### System.IO.FileInfo
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 This function uses the OneNote COM API (Publish) internally.

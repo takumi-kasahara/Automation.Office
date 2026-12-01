@@ -446,10 +446,6 @@ function Get-AccessFileProperty {
 
     Gets file properties from a file protected with a password.
 
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      Each NoteProperty corresponds to a file property.
-
   .NOTES
     If a database cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
   #>
@@ -588,10 +584,6 @@ function Set-AccessFileProperty {
     ```
 
     Updates the property and returns the updated value.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      When `-PassThru` is specified.
 
   .NOTES
     If a database cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.
@@ -751,24 +743,24 @@ function Export-AccessDatabase {
 
   .PARAMETER TransferType
     Specifies the text transfer type for the export.
-    This parameter is only valid with the **TextSet** parameter set.
+    This parameter applies only to the **TextSet** parameter set.
     The default value is `acExportDelim`.
     See <https://learn.microsoft.com/en-us/office/vba/api/access.actexttransfertype> for valid values.
 
   .PARAMETER CodePage
     Specifies the code page to use for the exported text file.
-    This parameter is only valid with the **TextSet** parameter set.
+    This parameter applies only to the **TextSet** parameter set.
     The default value is `1200` (Unicode).
     See <https://learn.microsoft.com/en-us/windows/win32/intl/code-page-identifiers> for valid code page values.
 
   .PARAMETER SpreadsheetType
     Specifies the spreadsheet type for the export.
-    This parameter is only valid with the **SpreadsheetSet** parameter set.
+    This parameter applies only to the **SpreadsheetSet** parameter set.
     See <https://learn.microsoft.com/en-us/office/vba/api/access.acspreadsheettype> for valid values.
 
   .PARAMETER Range
     Specifies the range of cells to export in the spreadsheet.
-    This parameter is only valid with the **SpreadsheetSet** parameter set.
+    This parameter applies only to the **SpreadsheetSet** parameter set.
 
   .EXAMPLE
     ```powershell
@@ -812,10 +804,6 @@ function Export-AccessDatabase {
     ```
 
     Exports the Employees table to an Excel spreadsheet with a specific range.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      Returns a FileInfo object representing the exported file.
   #>
   [CmdletBinding(DefaultParameterSetName = 'TextSet', SupportsShouldProcess)]
   [OutputType([System.IO.FileInfo])]
@@ -980,28 +968,27 @@ function Import-AccessDatabase {
 
   .PARAMETER TransferType
     Specifies the text transfer type for the import.
-    This parameter is only valid with the **TextSet** parameter set.
+    This parameter applies only to the **TextSet** parameter set.
     The default value is `acImportDelim`.
     See <https://learn.microsoft.com/en-us/office/vba/api/access.actexttransfertype> for valid values.
 
   .PARAMETER CodePage
     Specifies the code page to use for the imported text file.
-    This parameter is only valid with the **TextSet** parameter set.
+    This parameter applies only to the **TextSet** parameter set.
     The default value is `1200` (Unicode).
 
   .PARAMETER HasFieldNames
     Indicates that the first row of the source file contains field names that should be used as column headers.
-    This parameter is only valid with the **TextSet** parameter set.
-    See <https://learn.microsoft.com/en-us/windows/win32/intl/code-page-identifiers> for valid code page values.
+    This parameter applies only to the **TextSet** parameter set.
 
   .PARAMETER SpreadsheetType
     Specifies the spreadsheet type for the import.
-    This parameter is only valid with the **SpreadsheetSet** parameter set.
+    This parameter applies only to the **SpreadsheetSet** parameter set.
     See <https://learn.microsoft.com/en-us/office/vba/api/access.acspreadsheettype> for valid values.
 
   .PARAMETER Range
     Specifies the range of cells to import from the spreadsheet.
-    This parameter is only valid with the **SpreadsheetSet** parameter set.
+    This parameter applies only to the **SpreadsheetSet** parameter set.
 
   .EXAMPLE
     ```powershell

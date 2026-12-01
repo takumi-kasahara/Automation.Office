@@ -43,8 +43,8 @@ This cmdlet has the following aliases,
 Exports the contents of a table from an Access database to a text file (CSV, delimited, HTML) or spreadsheet (Excel) by automating Access through COM.
 The cmdlet supports two parameter sets:
 
-- **TextSet** (default): Exports to text formats using `DoCmd.TransferText`.
-- **SpreadsheetSet**: Exports to Excel formats using `DoCmd.TransferSpreadsheet`.
+- TextSet (default): Exports to text formats using `DoCmd.TransferText`.
+- SpreadsheetSet: Exports to Excel formats using `DoCmd.TransferSpreadsheet`.
   If the destination file already exists, the cmdlet stops unless `-Force` is specified.
   If `-NoClobber` is specified, the cmdlet throws an error when the destination exists.
 
@@ -110,7 +110,7 @@ Exports the Employees table to an Excel spreadsheet with a specific range.
 ### -CodePage
 
 Specifies the code page to use for the exported text file.
-This parameter is only valid with the **TextSet** parameter set.
+This parameter applies only to the **TextSet** parameter set.
 The default value is `1200` (Unicode).
 See <https://learn.microsoft.com/en-us/windows/win32/intl/code-page-identifiers> for valid code page values.
 
@@ -267,7 +267,7 @@ HelpMessage: ''
 ### -Range
 
 Specifies the range of cells to export in the spreadsheet.
-This parameter is only valid with the **SpreadsheetSet** parameter set.
+This parameter applies only to the **SpreadsheetSet** parameter set.
 
 ```yaml
 Type: System.String
@@ -289,7 +289,7 @@ HelpMessage: ''
 ### -SpreadsheetType
 
 Specifies the spreadsheet type for the export.
-This parameter is only valid with the **SpreadsheetSet** parameter set.
+This parameter applies only to the **SpreadsheetSet** parameter set.
 See <https://learn.microsoft.com/en-us/office/vba/api/access.acspreadsheettype> for valid values.
 
 ```yaml
@@ -333,7 +333,7 @@ HelpMessage: ''
 ### -TransferType
 
 Specifies the text transfer type for the export.
-This parameter is only valid with the **TextSet** parameter set.
+This parameter applies only to the **TextSet** parameter set.
 The default value is `acExportDelim`.
 See <https://learn.microsoft.com/en-us/office/vba/api/access.actexttransfertype> for valid values.
 
@@ -394,12 +394,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ### System.IO.FileInfo
 
 Returns a FileInfo object representing the exported file.
-
-{{ Fill in the Description }}
-
-### System.IO.FileInfo
-
-{{ Fill in the Description }}
 
 ## NOTES
 

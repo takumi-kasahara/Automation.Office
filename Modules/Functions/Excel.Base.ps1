@@ -152,10 +152,6 @@ function New-ExcelFile {
     ```
 
     Creates a workbook and renames the first worksheet.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      Returns the created workbook.
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([System.IO.FileInfo])]
@@ -307,10 +303,6 @@ function Open-ExcelFile {
     ```
 
     Opens a workbook using an existing Excel Application object.
-
-  .OUTPUTS
-    System.__ComObject
-      Returns the opened workbook object.
   #>
   [OutputType([__ComObject])]
   param (
@@ -454,10 +446,6 @@ function Get-ExcelFileProperty {
     ```
 
     Gets file properties including nested COM object properties up to 2 levels deep.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      Each NoteProperty corresponds to a file property.
 
   .NOTES
     If a file cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
@@ -609,10 +597,6 @@ function Set-ExcelFileProperty {
     ```
 
     Updates the property and returns the updated value.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
-      When `-PassThru` is specified.
 
   .NOTES
     The workbook and Excel COM objects are always closed and released after applying properties.

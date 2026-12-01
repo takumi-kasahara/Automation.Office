@@ -243,12 +243,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Returns the opened workbook object.
 
-{{ Fill in the Description }}
-
-### System.__ComObject
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 ## RELATED LINKS

@@ -190,10 +190,6 @@ function New-OneNoteNotebook {
 
     Creates a notebook and then adds a section to it using ParentId.
 
-  .OUTPUTS
-    System.String
-      The OneNote object ID of the created notebook.
-
   .NOTES
     This function uses the OneNote COM API (OpenHierarchy) internally.
     COM objects are released after execution via garbage collection.
@@ -272,10 +268,6 @@ function New-OneNoteSection {
     ```
 
     Creates a section by ParentIdSet under the specified notebook.
-
-  .OUTPUTS
-    System.String
-      The OneNote object ID of the created section.
 
   .NOTES
     This function uses the OneNote COM API (OpenHierarchy) internally.
@@ -366,10 +358,6 @@ function New-OneNoteSectionGroup {
 
     Creates a section group under the specified notebook by parent ID.
 
-  .OUTPUTS
-    System.String
-      The OneNote object ID of the created section group.
-
   .NOTES
     This function uses the OneNote COM API (OpenHierarchy) internally.
     Section group names must not contain dots to avoid COM error 0x80042018.
@@ -442,10 +430,6 @@ function New-OneNotePage {
     ```
 
     Creates a new section, then creates a page within it and returns its object ID.
-
-  .OUTPUTS
-    System.String
-      The OneNote object ID of the created page.
 
   .NOTES
     This function uses the OneNote COM API (CreateNewPage) internally.
@@ -522,10 +506,6 @@ function Get-OneNoteHierarchy {
     ```
 
     Retrieves the full page hierarchy under the specified notebook.
-
-  .OUTPUTS
-    System.Xml.XmlNode
-      The XML node representing the requested hierarchy element.
 
   .NOTES
     This function uses the OneNote COM API (GetHierarchy) internally.
@@ -636,8 +616,7 @@ function Export-OneNoteHierarchy {
     Exports a OneNote hierarchy as an XML file.
 
   .DESCRIPTION
-    Retrieves the hierarchy of the specified OneNote object and saves it as an XML file
-    in the specified destination directory.
+    Retrieves the hierarchy of the specified OneNote object and saves it as an XML file in the specified destination directory.
     The output file is named `<Id>.hierarchy.xml` by default, or `<name>.hierarchy.xml` when -UseName is specified.
     File timestamps (CreationTime, LastWriteTime) are set from the hierarchy XML attributes when available.
 
@@ -653,8 +632,7 @@ function Export-OneNoteHierarchy {
     Defaults to hsSelf (only the specified object).
 
   .PARAMETER UseName
-    When specified, the output file is named using the OneNote object's display name
-    instead of its object ID.
+    When specified, the output file is named using the OneNote object's display name instead of its object ID.
 
   .EXAMPLE
     ```powershell
@@ -670,10 +648,6 @@ function Export-OneNoteHierarchy {
     ```
 
     Exports the full page hierarchy with the notebook's display name as the file name.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      The exported hierarchy XML file.
 
   .NOTES
     This function uses Get-OneNoteHierarchy internally.
@@ -748,10 +722,8 @@ function Export-OneNotePageContent {
     Exports a OneNote page's content as an XML file.
 
   .DESCRIPTION
-    Retrieves the XML content of the specified OneNote page and saves it as an XML file
-    in the specified destination directory.
-    The output file is named `<Id>.content.xml` by default,
-    or `<name>.content.xml` when -UseName is specified.
+    Retrieves the XML content of the specified OneNote page and saves it as an XML file in the specified destination directory.
+    The output file is named `<Id>.content.xml` by default, or `<name>.content.xml` when -UseName is specified.
     File timestamps (CreationTime, LastWriteTime) are set from the XML attributes when available.
 
   .PARAMETER Id
@@ -788,10 +760,6 @@ function Export-OneNotePageContent {
     ```
 
     Exports full page content (including binary references) using the page's display name.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      The exported content XML file.
 
   .NOTES
     This function uses Get-OneNotePageContent internally.
@@ -903,10 +871,6 @@ function Export-OneNotePageAsDocument {
 
     Exports the page as a Word document (`.docx`) using the page's display name.
 
-  .OUTPUTS
-    System.IO.FileInfo
-      The exported document file.
-
   .NOTES
     This function uses the OneNote COM API (Publish) internally.
     COM objects are released after execution via garbage collection.
@@ -1014,11 +978,6 @@ function Export-OneNoteBinaryObject {
     ```
 
     Exports binary objects to a subdirectory named after the page's display name.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      One FileInfo object per exported binary object file.
-      Nothing is returned if the page contains no binary objects.
 
   .NOTES
     This function uses the OneNote COM API (GetBinaryPageContent) internally.

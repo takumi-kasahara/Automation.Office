@@ -43,8 +43,8 @@ This cmdlet has the following aliases,
 Imports data from a text file (CSV, delimited, HTML) or spreadsheet (Excel) into an Access database table by automating Access through COM.
 The cmdlet supports two parameter sets:
 
-- **TextSet** (default): Imports from text formats using `DoCmd.TransferText`.
-- **SpreadsheetSet**: Imports from Excel formats using `DoCmd.TransferSpreadsheet`.
+- TextSet (default): Imports from text formats using `DoCmd.TransferText`.
+- SpreadsheetSet: Imports from Excel formats using `DoCmd.TransferSpreadsheet`.
   If the destination database is read-only, the cmdlet throws an error.
 
 ## EXAMPLES
@@ -100,7 +100,7 @@ Imports data from a specific range in an Excel spreadsheet.
 ### -CodePage
 
 Specifies the code page to use for the imported text file.
-This parameter is only valid with the **TextSet** parameter set.
+This parameter applies only to the **TextSet** parameter set.
 The default value is `1200` (Unicode).
 
 ```yaml
@@ -189,7 +189,7 @@ HelpMessage: ''
 ### -Range
 
 Specifies the range of cells to import from the spreadsheet.
-This parameter is only valid with the **SpreadsheetSet** parameter set.
+This parameter applies only to the **SpreadsheetSet** parameter set.
 
 ```yaml
 Type: System.String
@@ -233,7 +233,7 @@ HelpMessage: ''
 ### -SpreadsheetType
 
 Specifies the spreadsheet type for the import.
-This parameter is only valid with the **SpreadsheetSet** parameter set.
+This parameter applies only to the **SpreadsheetSet** parameter set.
 See <https://learn.microsoft.com/en-us/office/vba/api/access.acspreadsheettype> for valid values.
 
 ```yaml
@@ -277,7 +277,7 @@ HelpMessage: ''
 ### -TransferType
 
 Specifies the text transfer type for the import.
-This parameter is only valid with the **TextSet** parameter set.
+This parameter applies only to the **TextSet** parameter set.
 The default value is `acImportDelim`.
 See <https://learn.microsoft.com/en-us/office/vba/api/access.actexttransfertype> for valid values.
 

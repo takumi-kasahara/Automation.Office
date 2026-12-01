@@ -66,10 +66,6 @@ function Export-PowerPointVBProject {
     ```
 
     Shows what would happen if the command were executed without actually exporting the VBA project.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      Returns the created export file.
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([System.IO.FileInfo])]
