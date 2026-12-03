@@ -782,7 +782,7 @@ function Test-WordExtension {
         if (-not (Test-Path -LiteralPath $_ -PathType Leaf)) {
           return $false
         }
-        return [Path]::GetExtension($_.FullName) -imatch '^\.(odt|docx|docm|doc|dotx|dotm|dot)$'
+        return [Path]::GetExtension($_.FullName) -imatch '^\.(odt|doc|docm|docx|dot|dotm|dotx)$'
       }
     ).Count -gt 0
   }
