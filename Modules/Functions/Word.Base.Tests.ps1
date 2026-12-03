@@ -521,7 +521,53 @@ InModuleScope 'Automation.Office' {
         Test-WordExtension -LiteralPath 'Document.docx' | Should-BeTrue
       }
     }
+    Context 'Output' {
+      It 'returns true for <Extension> files' -ForEach @(
+        @{ Extension = '.odt' }
+        @{ Extension = '.doc' }
+        @{ Extension = '.docm' }
+        @{ Extension = '.docx' }
+        @{ Extension = '.dot' }
+        @{ Extension = '.dotm' }
+        @{ Extension = '.dotx' }
+      ) {
+        param (
+          [string]
+          $Extension
+        )
+        Test-WordExtension -LiteralPath "Document$Extension" | Should-BeTrue
+      }
+      It 'returns a single boolean when multiple files match' {
+        Mock -CommandName Get-Item -ParameterFilter { $Path -eq '*.doc*' } -MockWith {
+          '.txt', '.docx', '.docm' |
+          ForEach-Object {
+            [PSCustomObject]@{
+              PSIsContainer = $false
+              FullName      = ($env:TEMP | Join-Path -ChildPath "Document$_")
+            }
+          }
+        }
+
+        $result = @(Test-WordExtension -Path '*.doc*')
+        $result | Should-BeCollection -Count 1
+        $result[0] | Should-HaveType ([bool])
+        $result[0] | Should-BeTrue
+      }
+    }
     Context 'Edge cases' {
+      It 'returns false for <Extension> files' -ForEach @(
+        @{ Extension = '.csv' }
+        @{ Extension = '.txt' }
+      ) {
+        param (
+          [string]
+          $Extension
+        )
+        Test-WordExtension -LiteralPath "Document$Extension" | Should-BeFalse
+      }
+      It 'returns false when the supported extension is not the final extension' {
+        Test-WordExtension -LiteralPath 'Document.docx.txt' | Should-BeFalse
+      }
       It 'returns false when Get-Item throws ItemNotFoundException' {
         Mock -CommandName Get-Item -MockWith {
           throw [ItemNotFoundException]::new('not found')

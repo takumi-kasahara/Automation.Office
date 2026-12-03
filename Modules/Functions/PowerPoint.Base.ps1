@@ -787,7 +787,7 @@ function Test-PowerPointExtension {
         if (-not (Test-Path -LiteralPath $_ -PathType Leaf)) {
           return $false
         }
-        return [Path]::GetExtension($_.FullName) -imatch '^\.(odp|pptx|ppt|pptm|ppsx|pps|ppsm|potx|pot|potm|ppam|ppa)$'
+        return [Path]::GetExtension($_.FullName) -imatch '^\.(odp|pot|potm|potx|ppa|ppam|pps|ppsm|ppsx|ppt|pptm|pptx)$'
       }
     ).Count -gt 0
   }

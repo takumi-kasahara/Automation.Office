@@ -534,7 +534,59 @@ InModuleScope 'Automation.Office' {
         Test-ExcelExtension -LiteralPath 'Book.xlsx' | Should-BeTrue
       }
     }
+    Context 'Output' {
+      It 'returns true for <Extension> files' -ForEach @(
+        @{ Extension = '.ods' }
+        @{ Extension = '.xl' }
+        @{ Extension = '.xla' }
+        @{ Extension = '.xlam' }
+        @{ Extension = '.xlm' }
+        @{ Extension = '.xls' }
+        @{ Extension = '.xlsb' }
+        @{ Extension = '.xlsm' }
+        @{ Extension = '.xlsx' }
+        @{ Extension = '.xlt' }
+        @{ Extension = '.xltm' }
+        @{ Extension = '.xltx' }
+        @{ Extension = '.xlw' }
+      ) {
+        param (
+          [string]
+          $Extension
+        )
+        Test-ExcelExtension -LiteralPath "Book$Extension" | Should-BeTrue
+      }
+      It 'returns a single boolean when multiple files match' {
+        Mock -CommandName Get-Item -ParameterFilter { $Path -eq '*.xls*' } -MockWith {
+          '.txt', '.xlsx', '.xlsm' |
+          ForEach-Object {
+            [PSCustomObject]@{
+              PSIsContainer = $false
+              FullName      = ($env:TEMP | Join-Path -ChildPath "Book$_")
+            }
+          }
+        }
+
+        $result = @(Test-ExcelExtension -Path '*.xls*')
+        $result | Should-BeCollection -Count 1
+        $result[0] | Should-HaveType ([bool])
+        $result[0] | Should-BeTrue
+      }
+    }
     Context 'Edge cases' {
+      It 'returns false for <Extension> files' -ForEach @(
+        @{ Extension = '.csv' }
+        @{ Extension = '.txt' }
+      ) {
+        param (
+          [string]
+          $Extension
+        )
+        Test-ExcelExtension -LiteralPath "Book$Extension" | Should-BeFalse
+      }
+      It 'returns false when the supported extension is not the final extension' {
+        Test-ExcelExtension -LiteralPath 'Book.xlsx.txt' | Should-BeFalse
+      }
       It 'returns false when Get-Item throws ItemNotFoundException' {
         Mock -CommandName Get-Item -MockWith {
           throw [ItemNotFoundException]::new('not found')
