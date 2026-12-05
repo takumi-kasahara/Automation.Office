@@ -1,4 +1,5 @@
 ﻿using assembly Microsoft.Office.Interop.Access
+using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Interop.Access
 using namespace Microsoft.Office.Interop.Access.Dao
@@ -17,7 +18,7 @@ InModuleScope 'Automation.Office' {
       [OutputType([System.Security.SecureString])]
       [SuppressMessage('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'Used in tests to generate random passwords for verification purposes')]
       param ()
-      return ConvertTo-SecureString -String ([guid]::NewGuid().ToString('N').SubString(0, 20)) -AsPlainText -Force
+      return ConvertTo-SecureString -String ([System.Web.Security.Membership]::GeneratePassword(15, 0)) -AsPlainText -Force
     }
     function Get-TempFile {
       [CmdletBinding()]
@@ -26,13 +27,13 @@ InModuleScope 'Automation.Office' {
         [string]
         $Extension = '.accdb'
       )
-      return $env:TEMP | Join-Path -ChildPath "Database.$([guid]::NewGuid().ToString('N'))$Extension"
+      return $TestDrive | Join-Path -ChildPath "Database.$([guid]::NewGuid().ToString('N'))$Extension"
     }
     function Get-Destination {
       [CmdletBinding()]
       [OutputType([string])]
       param ()
-      return $env:TEMP | Join-Path -ChildPath "VBProject.$([guid]::NewGuid().ToString('N')).json"
+      return $TestDrive | Join-Path -ChildPath "VBProject.$([guid]::NewGuid().ToString('N')).json"
     }
     function Get-ComparableVBProjectFromJson {
       [CmdletBinding()]
@@ -54,17 +55,11 @@ InModuleScope 'Automation.Office' {
         [SecureString]
         $Password = $null
       )
-      $tempDir = $env:TEMP | Join-Path -ChildPath ([guid]::NewGuid().ToString('N'))
+      $tempDir = $TestDrive | Join-Path -ChildPath ([guid]::NewGuid().ToString('N'))
       $destination = $tempDir | Join-Path -ChildPath 'VBProject.json'
-      try {
-        New-Item -Path $tempDir -ItemType Directory | Out-Null
-        Export-AccessVBProject -Path $LiteralPath -Destination $destination -Password $Password | Out-Null
-        return Get-ComparableVBProjectFromJson -LiteralPath $destination
-      } finally {
-        if (Test-Path -LiteralPath $tempDir) {
-          Remove-Item -LiteralPath $tempDir -Recurse -Force
-        }
-      }
+      New-Item -Path $tempDir -ItemType Directory | Out-Null
+      Export-AccessVBProject -Path $LiteralPath -Destination $destination -Password $Password | Out-Null
+      return Get-ComparableVBProjectFromJson -LiteralPath $destination
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Database.accdb'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Database\VBProject.json'
@@ -103,17 +98,6 @@ InModuleScope 'Automation.Office' {
       $destination = Get-Destination
       $componentRoot = [Path]::ChangeExtension($destination, $null).TrimEnd('.')
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $destination) {
-        Remove-Item -LiteralPath $destination -Force
-      }
-      if (Test-Path -LiteralPath $componentRoot) {
-        Remove-Item -LiteralPath $componentRoot -Recurse -Force
-      }
-    }
     Context 'ParameterSetName' {
       It 'exports VBProject by Path as JSON' {
         $item = Export-AccessVBProject -Path $fixture -Destination $destination
@@ -143,21 +127,15 @@ InModuleScope 'Automation.Office' {
         @($exported.References).Count | Should-BeGreaterThan 0
       }
       It 'exports VBProject components to the specified ComponentRoot' {
-        $customRoot = $env:TEMP | Join-Path -ChildPath "VBComponents.$([guid]::NewGuid().ToString('N'))"
-        try {
-          $item = Export-AccessVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
-          $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
+        $customRoot = $TestDrive | Join-Path -ChildPath "VBComponents.$([guid]::NewGuid().ToString('N'))"
+        $item = Export-AccessVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
+        $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
-          Test-Path -LiteralPath $customRoot -PathType Container | Should-BeTrue
-          Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
-          $item.FullName | Should-Be ([Path]::GetFullPath($destination))
-          @($exported.VBComponents).Count | Should-BeGreaterThan 0
-          @($exported.References).Count | Should-BeGreaterThan 0
-        } finally {
-          if (Test-Path -LiteralPath $customRoot) {
-            Remove-Item -LiteralPath $customRoot -Recurse -Force
-          }
-        }
+        Test-Path -LiteralPath $customRoot -PathType Container | Should-BeTrue
+        Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
+        $item.FullName | Should-Be ([Path]::GetFullPath($destination))
+        @($exported.VBComponents).Count | Should-BeGreaterThan 0
+        @($exported.References).Count | Should-BeGreaterThan 0
       }
     }
     Context 'SupportsShouldProcess' {
@@ -290,11 +268,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {

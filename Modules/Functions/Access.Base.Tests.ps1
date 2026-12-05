@@ -1,5 +1,6 @@
 ﻿using assembly Microsoft.Office.Interop.Access
 using assembly Microsoft.Office.Interop.Excel
+using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Interop.Access
 using namespace Microsoft.Office.Interop.Access.Dao
@@ -21,13 +22,6 @@ InModuleScope 'Automation.Office' {
       param ()
       return ConvertTo-SecureString -String ([System.Web.Security.Membership]::GeneratePassword(15, 0)) -AsPlainText -Force
     }
-    function Get-Password {
-      [CmdletBinding()]
-      [OutputType([System.Security.SecureString])]
-      [SuppressMessage('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'Used in tests to generate random passwords for verification purposes')]
-      param ()
-      return ConvertTo-SecureString -String ([guid]::NewGuid().ToString('N').SubString(0, 20)) -AsPlainText -Force
-    }
     function Get-TempFile {
       [CmdletBinding()]
       [OutputType([string])]
@@ -35,18 +29,13 @@ InModuleScope 'Automation.Office' {
         [string]
         $Extension = '.accdb'
       )
-      return $env:TEMP | Join-Path -ChildPath "Database.$([guid]::NewGuid().ToString('N'))$Extension"
+      return $TestDrive | Join-Path -ChildPath "Database.$([guid]::NewGuid().ToString('N'))$Extension"
     }
   }
   Describe 'New-AccessFile' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'creates a file at the requested path' {
@@ -142,11 +131,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $path = Get-TempFile
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'SupportsShouldProcess' {
       It 'does not create a file when WhatIf is specified' {
         Mock -CommandName New-AccessObject -MockWith { throw }
@@ -169,11 +153,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'opens a file by Path' {
@@ -244,11 +223,6 @@ InModuleScope 'Automation.Office' {
       $password = Get-Password
       $path = Get-TempFile
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'ParameterSetName' {
       It 'returns selected file properties by Path' {
         New-AccessFile -Path $path
@@ -314,11 +288,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'Edge cases' {
     }
   }
@@ -328,11 +297,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       $name = 'RemovePersonalInformation'
       $value = $true
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'updates a file property by Path' {
@@ -441,11 +405,6 @@ InModuleScope 'Automation.Office' {
       Mock -CommandName Open-AccessFile -MockWith { $null }
       Mock -CommandName Set-ObjectProperty
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
         Set-AccessFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
@@ -488,21 +447,13 @@ InModuleScope 'Automation.Office' {
           [string]
           $Extension = '.txt'
         )
-        return $env:TEMP | Join-Path -ChildPath "Export.$([guid]::NewGuid().ToString('N'))$Extension"
+        return $TestDrive | Join-Path -ChildPath "Export.$([guid]::NewGuid().ToString('N'))$Extension"
       }
     }
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
       $destination = Get-Destination
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $destination) {
-        Remove-Item -LiteralPath $destination -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'exports data to text file with default TextSet' {
@@ -609,7 +560,7 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
 
-      $destination = $env:TEMP | Join-Path -ChildPath "Export.$([guid]::NewGuid().ToString('N')).txt"
+      $destination = $TestDrive | Join-Path -ChildPath "Export.$([guid]::NewGuid().ToString('N')).txt"
 
       $app = [PSCustomObject]@{}
       $app | Add-Member -MemberType ScriptMethod -Name Quit -Value { }
@@ -617,14 +568,6 @@ InModuleScope 'Automation.Office' {
 
       Mock -CommandName New-AccessObject -MockWith { $app }
       Mock -CommandName Open-AccessFile -MockWith { $null }
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $destination) {
-        Remove-Item -LiteralPath $destination -Force
-      }
     }
     Context 'SupportsShouldProcess' {
       It 'does not create a file when WhatIf is specified' {
@@ -655,7 +598,7 @@ InModuleScope 'Automation.Office' {
           [string]
           $Extension = '.txt'
         )
-        return $env:TEMP | Join-Path -ChildPath "Source.$([guid]::NewGuid().ToString('N'))$Extension"
+        return $TestDrive | Join-Path -ChildPath "Source.$([guid]::NewGuid().ToString('N'))$Extension"
       }
       function Initialize-TextFile {
         [CmdletBinding()]
@@ -717,14 +660,6 @@ InModuleScope 'Automation.Office' {
       $password = Get-Password
       $path = Get-TempFile
       $source = Get-SourceFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $source) {
-        Remove-Item -LiteralPath $source -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'imports data from text file with default TextSet' {
@@ -838,7 +773,7 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
 
-      $source = $env:TEMP | Join-Path -ChildPath "Source.$([guid]::NewGuid().ToString('N')).txt"
+      $source = $TestDrive | Join-Path -ChildPath "Source.$([guid]::NewGuid().ToString('N')).txt"
       New-Item -Path $source -ItemType File -Force | Out-Null
 
       $app = [PSCustomObject]@{}
@@ -847,14 +782,6 @@ InModuleScope 'Automation.Office' {
 
       Mock -CommandName New-AccessObject -MockWith { $app }
       Mock -CommandName Open-AccessFile -MockWith { $null }
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $source) {
-        Remove-Item -LiteralPath $source -Force
-      }
     }
     Context 'SupportsShouldProcess' {
       It 'does not call the program when WhatIf is specified' {

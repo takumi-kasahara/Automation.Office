@@ -56,10 +56,8 @@ This cmdlet has the following aliases,
 ## DESCRIPTION
 
 Opens one or more documents and updates a file property.
-
 The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
 Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
-
 If a target is read-only, the cmdlet throws an exception.
 
 ## EXAMPLES

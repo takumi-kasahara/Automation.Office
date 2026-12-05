@@ -24,13 +24,13 @@ InModuleScope 'Automation.Office' {
         [string]
         $Extension = '.docm'
       )
-      return $env:TEMP | Join-Path -ChildPath "Document.$([guid]::NewGuid().ToString('N'))$Extension"
+      return $TestDrive | Join-Path -ChildPath "Document.$([guid]::NewGuid().ToString('N'))$Extension"
     }
     function Get-Destination {
       [CmdletBinding()]
       [OutputType([string])]
       param ()
-      return $env:TEMP | Join-Path -ChildPath "VBProject.$([guid]::NewGuid().ToString('N')).json"
+      return $TestDrive | Join-Path -ChildPath "VBProject.$([guid]::NewGuid().ToString('N')).json"
     }
     function Get-ComparableVBProjectFromJson {
       [CmdletBinding()]
@@ -54,17 +54,11 @@ InModuleScope 'Automation.Office' {
         [SecureString]
         $PasswordToModify = $null
       )
-      $tempDir = $env:TEMP | Join-Path -ChildPath ([guid]::NewGuid().ToString('N'))
+      $tempDir = $TestDrive | Join-Path -ChildPath ([guid]::NewGuid().ToString('N'))
       $destination = $tempDir | Join-Path -ChildPath 'VBProject.json'
-      try {
-        New-Item -Path $tempDir -ItemType Directory | Out-Null
-        Export-WordVBProject -Path $LiteralPath -Destination $destination -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify | Out-Null
-        return Get-ComparableVBProjectFromJson -LiteralPath $destination
-      } finally {
-        if (Test-Path -LiteralPath $tempDir) {
-          Remove-Item -LiteralPath $tempDir -Recurse -Force
-        }
-      }
+      New-Item -Path $tempDir -ItemType Directory | Out-Null
+      Export-WordVBProject -Path $LiteralPath -Destination $destination -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify | Out-Null
+      return Get-ComparableVBProjectFromJson -LiteralPath $destination
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Document.docm'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Document\VBProject.json'
@@ -82,17 +76,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       $destination = Get-Destination
       $componentRoot = [Path]::ChangeExtension($destination, $null).TrimEnd('.')
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $destination) {
-        Remove-Item -LiteralPath $destination -Force
-      }
-      if (Test-Path -LiteralPath $componentRoot) {
-        Remove-Item -LiteralPath $componentRoot -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'exports VBProject by Path as JSON' {
@@ -123,21 +106,15 @@ InModuleScope 'Automation.Office' {
         @($exported.References).Count | Should-BeGreaterThan 0
       }
       It 'exports VBProject components to the specified ComponentRoot' {
-        $customRoot = $env:TEMP | Join-Path -ChildPath "VBComponents.$([guid]::NewGuid().ToString('N'))"
-        try {
-          $item = Export-WordVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
-          $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
+        $customRoot = $TestDrive | Join-Path -ChildPath "VBComponents.$([guid]::NewGuid().ToString('N'))"
+        $item = Export-WordVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
+        $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
-          Test-Path -LiteralPath $customRoot -PathType Container | Should-BeTrue
-          Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
-          $item.FullName | Should-Be ([Path]::GetFullPath($destination))
-          @($exported.VBComponents).Count | Should-BeGreaterThan 0
-          @($exported.References).Count | Should-BeGreaterThan 0
-        } finally {
-          if (Test-Path -LiteralPath $customRoot) {
-            Remove-Item -LiteralPath $customRoot -Recurse -Force
-          }
-        }
+        Test-Path -LiteralPath $customRoot -PathType Container | Should-BeTrue
+        Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
+        $item.FullName | Should-Be ([Path]::GetFullPath($destination))
+        @($exported.VBComponents).Count | Should-BeGreaterThan 0
+        @($exported.References).Count | Should-BeGreaterThan 0
       }
     }
     Context 'SupportsShouldProcess' {
@@ -265,11 +242,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {

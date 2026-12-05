@@ -28,7 +28,7 @@ InModuleScope 'Automation.Office' {
         [string]
         $Extension = '.pptx'
       )
-      return $env:TEMP | Join-Path -ChildPath "Presentation.$([guid]::NewGuid().ToString('N'))$Extension"
+      return $TestDrive | Join-Path -ChildPath "Presentation.$([guid]::NewGuid().ToString('N'))$Extension"
     }
     function New-PowerPointFileWithSpeakerNote {
       [CmdletBinding()]
@@ -82,7 +82,7 @@ InModuleScope 'Automation.Office' {
 
         $slide1.NotesPage.Shapes.Placeholders.Item(2).TextFrame.TextRange.Text = 'visible note'
         $slide2.NotesPage.Shapes.Placeholders.Item(2).TextFrame.TextRange.Text = 'hidden note'
-        $slide2.SlideShowTransition.Hidden = [MsoTriState]::msoTrue
+        $slide2.SlideShowTransition.Hidden = [Microsoft.Office.Core.MsoTriState]::msoTrue
       } | Out-Null
     }
   }
@@ -90,11 +90,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'returns speaker notes by Path' {
@@ -193,11 +188,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'Edge cases' {
       It 'throws for invalid characters in Range' {
         { Get-PowerPointSpeakerNote -Path $path -Range 'a' } | Should-Throw
@@ -211,23 +201,13 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       $passwordToOpen = Get-Password
       $passwordToModify = Get-Password
-      $pdf = $env:TEMP | Join-Path -ChildPath "Exported.$([guid]::NewGuid().ToString('N')).pdf"
-      $xps = $env:TEMP | Join-Path -ChildPath "Exported.$([guid]::NewGuid().ToString('N')).xps"
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $pdf) {
-        Remove-Item -LiteralPath $pdf -Force
-      }
-      if (Test-Path -LiteralPath $xps) {
-        Remove-Item -LiteralPath $xps -Force
-      }
+      $pdf = $TestDrive | Join-Path -ChildPath "Exported.$([guid]::NewGuid().ToString('N')).pdf"
+      $xps = $TestDrive | Join-Path -ChildPath "Exported.$([guid]::NewGuid().ToString('N')).xps"
     }
     Context 'ParameterSetName' {
       It 'exports a presentation to PDF by default' {
         New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+
         $result = Export-PowerPointAsFixedFormat -Path $path -Destination $pdf
 
         $result | Should-NotBeNull
@@ -236,8 +216,8 @@ InModuleScope 'Automation.Office' {
       }
       It 'exports by ValueFromPipelineByPropertyName using FullName alias' {
         New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
-        $result = [PSCustomObject]@{ FullName = $path } |
-        Export-PowerPointAsFixedFormat -Destination $pdf
+
+        $result = [PSCustomObject]@{ FullName = $path } | Export-PowerPointAsFixedFormat -Destination $pdf
 
         $result | Should-NotBeNull
         $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
@@ -293,7 +273,7 @@ InModuleScope 'Automation.Office' {
       }
       It 'exports a presentation with FixedFormatType' {
         New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
-        $result = Export-PowerPointAsFixedFormat -Path $path -Destination $xps -FixedFormatType ([PpFixedFormatType]::ppFixedFormatTypeXPS)
+        $result = Export-PowerPointAsFixedFormat -Path $path -Destination $xps -FixedFormatType ([Microsoft.Office.Interop.PowerPoint.PpFixedFormatType]::ppFixedFormatTypeXPS)
 
         $result | Should-NotBeNull
         $result.FullName | Should-Be ([Path]::GetFullPath($xps))
@@ -310,7 +290,7 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'throws when source file does not exist' {
-        $invalidPath = $env:TEMP | Join-Path -ChildPath 'NonExistent.pptx'
+        $invalidPath = $TestDrive | Join-Path -ChildPath 'NonExistent.pptx'
         { Export-PowerPointAsFixedFormat -Path $invalidPath -Destination $pdf } | Should-Throw
       }
       It 'throws when destination is an invalid path' {

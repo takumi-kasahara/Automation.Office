@@ -273,10 +273,10 @@ function Export-PowerPointAsFixedFormat {
   )
   process {
     if ($PSCmdlet.ShouldProcess($Path, "Export as Fixed Format to $Destination")) {
-      $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination))
+      $resolvedDestination = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination))
       # By default, ExportAsFixedFormat overwrites.
-      if ((Test-Path -LiteralPath $resolved) -and ($NoClobber -or -not $Force)) {
-        $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolved))
+      if ((Test-Path -LiteralPath $resolvedDestination) -and ($NoClobber -or -not $Force)) {
+        $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolvedDestination))
       }
 
       $app = New-PowerPointObject
@@ -291,13 +291,13 @@ function Export-PowerPointAsFixedFormat {
           $printRange = $Presentation.PrintOptions.Ranges.Add(1, $Presentation.Slides.Count)
           # https://learn.microsoft.com/en-us/office/vba/api/powerpoint.presentation.exportasfixedformat
           $Presentation.ExportAsFixedFormat(
-            $resolved                               # Path
+            $resolvedDestination                    # Path
             , $FixedFormatType                      # FixedFormatType
             , $FixedFormatIntent                    # Intent
-            , [msoTriState]::msoFalse               # FrameSlides
+            , [MsoTriState]::msoFalse               # FrameSlides
             , $HandoutOrder                         # HandoutOrder
             , $OutputType                           # OutputType
-            , [msoTriState]::msoFalse               # PrintHiddenSlides
+            , [MsoTriState]::msoFalse               # PrintHiddenSlides
             , $printRange                           # PrintRange
             , $PrintRangeType                       # PrintRangeType
             , [type]::Missing                       # SlideShowName
@@ -307,7 +307,7 @@ function Export-PowerPointAsFixedFormat {
             , $true                                 # BitmapMissingFonts
             , $true                                 # UseISO19005_1
           )
-          return [FileInfo]::new($resolved)
+          return [FileInfo]::new($resolvedDestination)
         }
       } finally {
         try {

@@ -713,8 +713,8 @@ function Export-AccessDatabase {
   .DESCRIPTION
     Exports the contents of a table from an Access database to a text file (CSV, delimited, HTML) or spreadsheet (Excel) by automating Access through COM.
     The cmdlet supports two parameter sets:
-    - **TextSet** (default): Exports to text formats using `DoCmd.TransferText`.
-    - **SpreadsheetSet**: Exports to Excel formats using `DoCmd.TransferSpreadsheet`.
+    - TextSet (default): Exports to text formats using `DoCmd.TransferText`.
+    - SpreadsheetSet: Exports to Excel formats using `DoCmd.TransferSpreadsheet`.
     If the destination file already exists, the cmdlet stops unless `-Force` is specified.
     If `-NoClobber` is specified, the cmdlet throws an error when the destination exists.
 
@@ -893,7 +893,7 @@ function Export-AccessDatabase {
                 if (Test-Path -LiteralPath $resolvedDestination) {
                   Remove-Item -LiteralPath $resolvedDestination -Force -WhatIf:$WhatIfPreference -Confirm:$false
                 }
-                Rename-Item -LiteralPath $tempDestination -NewName $resolvedDestination -Force -WhatIf:$false -Confirm:$false
+                Move-Item -LiteralPath $tempDestination -Destination $resolvedDestination -Force -WhatIf:$false -Confirm:$false
                 return Get-Item -LiteralPath $resolvedDestination -Force
               }
             } finally {
@@ -948,8 +948,8 @@ function Import-AccessDatabase {
   .DESCRIPTION
     Imports data from a text file (CSV, delimited, HTML) or spreadsheet (Excel) into an Access database table by automating Access through COM.
     The cmdlet supports two parameter sets:
-    - **TextSet** (default): Imports from text formats using `DoCmd.TransferText`.
-    - **SpreadsheetSet**: Imports from Excel formats using `DoCmd.TransferSpreadsheet`.
+    - TextSet (default): Imports from text formats using `DoCmd.TransferText`.
+    - SpreadsheetSet: Imports from Excel formats using `DoCmd.TransferSpreadsheet`.
     If the destination database is read-only, the cmdlet throws an error.
 
   .PARAMETER Path

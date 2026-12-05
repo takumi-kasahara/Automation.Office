@@ -47,7 +47,7 @@ Opens one or more Excel workbook files (.xlsx, .xls, .xlsm, .xlsb) through OLE D
 Get-ExcelTable -Path "$env:TEMP\Workbook.xlsx"
 ```
 
-Gets all tables (worksheets) in the specified Excel workbook file.
+Gets all tables in the specified Excel workbook file.
 
 ### EXAMPLE 2
 
