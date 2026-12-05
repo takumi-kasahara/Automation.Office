@@ -805,7 +805,7 @@ function Test-ExcelExtension {
         if (-not (Test-Path -LiteralPath $_ -PathType Leaf)) {
           return $false
         }
-        return [Path]::GetExtension($_.FullName) -imatch '^\.(ods|xl|xlsx|xlsb|xlam|xltx|xltm|xls|xlt|xlm|xlw)$'
+        return [Path]::GetExtension($_.FullName) -imatch '^\.(ods|xl|xla|xlam|xlm|xls|xlsb|xlsm|xlsx|xlt|xltm|xltx|xlw)$'
       }
     ).Count -gt 0
   }
