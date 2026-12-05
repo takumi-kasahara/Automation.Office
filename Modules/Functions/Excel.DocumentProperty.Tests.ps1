@@ -24,13 +24,13 @@ InModuleScope 'Automation.Office' {
         [string]
         $Extension = '.xlsx'
       )
-      return $env:TEMP | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
+      return $TestDrive | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
     }
     function Get-TempFileSet {
       [CmdletBinding()]
       [OutputType([PSCustomObject])]
       param ()
-      $parent = $env:TEMP | Join-Path -ChildPath ("Book.$([guid]::NewGuid().ToString('N'))")
+      $parent = $TestDrive | Join-Path -ChildPath ("Book.$([guid]::NewGuid().ToString('N'))")
       New-Item -Path $parent -ItemType Directory | Out-Null
       return [PSCustomObject]@{
         Parent    = $parent
@@ -48,14 +48,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       $pathSet = Get-TempFileSet
       $name = 'Title'
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $pathSet.Parent) {
-        Remove-Item -LiteralPath $pathSet.Parent -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'reads built-in properties by Path' {
@@ -134,11 +126,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'Edge cases' {
     }
   }
@@ -178,14 +165,6 @@ InModuleScope 'Automation.Office' {
       $pathSet = Get-TempFileSet
       $name = 'Title'
       $value = [guid]::NewGuid().ToString('N')
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $pathSet.Parent) {
-        Remove-Item -LiteralPath $pathSet.Parent -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'sets a built-in property by Path' {
@@ -355,11 +334,6 @@ InModuleScope 'Automation.Office' {
       }
       Mock -CommandName Open-ExcelFile
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
         Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -WhatIf
@@ -384,14 +358,6 @@ InModuleScope 'Automation.Office' {
       $name = 'Title'
       $value = [guid]::NewGuid().ToString('N')
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-      if (Test-Path -LiteralPath $pathSet.Parent) {
-        Remove-Item -LiteralPath $pathSet.Parent -Recurse -Force
-      }
-    }
     Context 'ParameterSetName' {
       It 'removes built-in properties by Path' {
         $pathSet.ChildItem | ForEach-Object { New-ExcelFile -Path $_ }
@@ -400,7 +366,7 @@ InModuleScope 'Automation.Office' {
         Remove-ExcelDocumentProperty -Path $pathSet.Path
         $values = Get-ExcelDocumentPropertyValue -Path $pathSet.Path -Name $name
 
-        $values.Count | Should-BeString $pathSet.ChildItem.Count
+        $values.Count | Should-Be $pathSet.ChildItem.Count
         $values | ForEach-Object { $_ | Should-BeEmptyString }
       }
       It 'removes built-in properties by Path with ValueFromPipeline' {
@@ -410,7 +376,7 @@ InModuleScope 'Automation.Office' {
         $pathSet.Path | Remove-ExcelDocumentProperty
         $values = Get-ExcelDocumentPropertyValue -Path $pathSet.Path -Name $name
 
-        $values.Count | Should-BeString $pathSet.ChildItem.Count
+        $values.Count | Should-Be $pathSet.ChildItem.Count
         $values | ForEach-Object { $_ | Should-BeEmptyString }
       }
       It 'removes built-in properties by LiteralPath' {
@@ -495,11 +461,6 @@ InModuleScope 'Automation.Office' {
         return $app
       }
       Mock -CommandName Open-ExcelFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {

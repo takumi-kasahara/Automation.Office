@@ -387,7 +387,7 @@ function Set-WordDocumentProperty {
             $Document.Save()
           }
           if ($PassThru) {
-            switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+            switch -Exact -CaseSensitive ($parameterSetName) {
               { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
                 return Get-DocumentProperty -InputObject $Document -Name $Name -Custom:$Custom
               }

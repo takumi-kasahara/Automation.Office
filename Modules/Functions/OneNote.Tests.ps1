@@ -15,7 +15,7 @@ InModuleScope 'Automation.Office' {
     function Get-NotebookPath {
       [CmdletBinding()]
       param ()
-      return $env:TEMP | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
+      return $TestDrive | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
     }
     function Get-SectionPath {
       [CmdletBinding()]
@@ -40,13 +40,7 @@ InModuleScope 'Automation.Office' {
       $notebookPath = Get-NotebookPath
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'creates a new notebook' {
@@ -85,13 +79,7 @@ InModuleScope 'Automation.Office' {
       $sectionPath = Get-SectionPath -NotebookPath $notebookPath
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'creates a new section by Path' {
@@ -137,13 +125,7 @@ InModuleScope 'Automation.Office' {
       $sectionGroupPath = Get-SectionGroupPath -NotebookPath $notebookPath
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'creates a new section group by Path' {
@@ -190,13 +172,7 @@ InModuleScope 'Automation.Office' {
       $sectionId = New-OneNoteSection -Path $sectionPath
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'creates a new page' {
@@ -233,13 +209,7 @@ InModuleScope 'Automation.Office' {
       $pageId = New-OneNotePage -SectionId $sectionId
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'retrieves the hierarchy of a notebook' {
@@ -332,13 +302,7 @@ public enum XMLSchema
       $pageId = New-OneNotePage -SectionId $sectionId
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'retrieves the content of a page as XML' {
@@ -427,13 +391,7 @@ public enum XMLSchema
       $destination = $notebookPath | Join-Path -ChildPath "$notebookId.hierarchy.xml"
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'exports the hierarchy as XML' {
@@ -486,13 +444,8 @@ public enum XMLSchema
 '@
     }
     BeforeEach {
-      $destination = $env:TEMP | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
+      $destination = $TestDrive | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
       New-Item -Path $destination -ItemType Directory -Force | Out-Null
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $destination) {
-        Remove-Item -LiteralPath $destination -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'returns no output when hierarchy is null' {
@@ -559,13 +512,7 @@ public enum XMLSchema
       $destination = $notebookPath | Join-Path -ChildPath "$pageId.content.xml"
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'exports the content of a page as XML' {
@@ -611,13 +558,8 @@ public enum XMLSchema
 '@
     }
     BeforeEach {
-      $destination = $env:TEMP | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
+      $destination = $TestDrive | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
       New-Item -Path $destination -ItemType Directory -Force | Out-Null
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $destination) {
-        Remove-Item -LiteralPath $destination -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'returns no output when page content is null' {
@@ -676,13 +618,7 @@ public enum XMLSchema
       $destination = $notebookPath | Join-Path -ChildPath "$pageId.one"
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'exports a page as a OneNote document' {
@@ -733,13 +669,8 @@ public enum XMLSchema
 '@
     }
     BeforeEach {
-      $destination = $env:TEMP | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
+      $destination = $TestDrive | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
       New-Item -Path $destination -ItemType Directory -Force | Out-Null
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $destination) {
-        Remove-Item -LiteralPath $destination -Recurse -Force
-      }
     }
     Context 'SupportsShouldProcess' {
       It 'does not create output when WhatIf is specified' {
@@ -803,13 +734,7 @@ public enum XMLSchema
       $destination = $notebookPath | Join-Path -ChildPath "$pageId.bin"
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'exports a page as a binary object' {
@@ -870,13 +795,8 @@ public enum XMLSchema
     BeforeEach {
       Mock -CommandName Get-OneNoteApplication -MockWith { New-OneNoteMockApplication }
 
-      $destination = $env:TEMP | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
+      $destination = $TestDrive | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
       New-Item -Path $destination -ItemType Directory -Force | Out-Null
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $destination) {
-        Remove-Item -LiteralPath $destination -Recurse -Force
-      }
     }
     Context 'SupportsShouldProcess' {
       It 'does not create output when WhatIf is specified' {
@@ -954,13 +874,7 @@ public enum XMLSchema
       $xmlFile = Export-OneNoteHierarchy -Id $notebookId -Destination $notebookPath
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'imports hierarchy by Path' {
@@ -1011,17 +925,12 @@ public enum XMLSchema
       $app = New-OneNoteHierarchyImportMockApplication
       Mock -CommandName Get-OneNoteApplication -MockWith { $app }
 
-      $workPath = $env:TEMP | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
+      $workPath = $TestDrive | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
       New-Item -Path $workPath -ItemType Directory -Force | Out-Null
       $file1 = $workPath | Join-Path -ChildPath 'a.hierarchy.xml'
       $file2 = $workPath | Join-Path -ChildPath 'b.hierarchy.xml'
       '<Hierarchy id="a" />' | Out-File -LiteralPath $file1 -Encoding UTF8
       '<Hierarchy id="b" />' | Out-File -LiteralPath $file2 -Encoding UTF8
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $workPath) {
-        Remove-Item -LiteralPath $workPath -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'accepts Path wildcard' {
@@ -1054,13 +963,7 @@ public enum XMLSchema
       $xmlFile = Export-OneNotePageContent -Id $pageId -Destination $notebookPath
     }
     AfterEach {
-      try {
-        Close-OneNoteNotebook -NotebookId $notebookId
-      } finally {
-        if (Test-Path -Path $notebookPath) {
-          Remove-Item -Path $notebookPath -Recurse -Force
-        }
-      }
+      Close-OneNoteNotebook -NotebookId $notebookId
     }
     Context 'ParameterSetName' {
       It 'imports page content by Path' {
@@ -1117,17 +1020,12 @@ public enum XMLSchema
       $app = New-OneNotePageContentImportMockApplication
       Mock -CommandName Get-OneNoteApplication -MockWith { $app }
 
-      $workPath = $env:TEMP | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
+      $workPath = $TestDrive | Join-Path -ChildPath ([Guid]::NewGuid().ToString('N'))
       New-Item -Path $workPath -ItemType Directory -Force | Out-Null
       $file1 = $workPath | Join-Path -ChildPath 'a.content.xml'
       $file2 = $workPath | Join-Path -ChildPath 'b.content.xml'
       '<Page id="a" />' | Out-File -LiteralPath $file1 -Encoding UTF8
       '<Page id="b" />' | Out-File -LiteralPath $file2 -Encoding UTF8
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $workPath) {
-        Remove-Item -LiteralPath $workPath -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'accepts Path wildcard' {

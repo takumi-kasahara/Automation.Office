@@ -1,4 +1,5 @@
 ﻿using namespace System.Diagnostics.CodeAnalysis
+using namespace System.Management.Automation
 
 function Start-DialogSuppressor {
   [CmdletBinding()]
@@ -28,7 +29,7 @@ function Stop-DialogSuppressor {
   [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function stops a background job and performs cleanup, which is an internal state change')]
   param (
     [Parameter(Mandatory)]
-    [System.Management.Automation.Job]
+    [Job]
     $Job
   )
   $stopFilePath = $Job.StopFilePath

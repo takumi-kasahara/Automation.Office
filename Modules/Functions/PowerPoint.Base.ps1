@@ -98,7 +98,6 @@ function New-PowerPointFile {
 
   .PARAMETER ReadOnlyRecommended
     Saves the presentation with the read-only recommended flag set.
-
     When this switch is specified, PowerPoint recommends that users open the presentation as read-only.
 
   .PARAMETER Force
@@ -657,30 +656,25 @@ function Set-PowerPointFileProperty {
         $parameterSetName = $PSCmdlet.ParameterSetName
         Open-PowerPointFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
-            [Parameter(Mandatory)]
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
           )
-          try {
-            if ($Presentation.ReadOnly -ne [MsoTriState]::msoFalse) {
-              $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
-            }
-            Set-ObjectProperty -InputObject $Presentation -Properties $properties
-            if (-not $Presentation.Saved) {
-              $Presentation.Save()
-            }
-            if ($PassThru) {
-              switch -Exact -CaseSensitive ($parameterSetName) {
-                { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-                  return Get-ObjectProperty -InputObject $Presentation -Name $Name
-                }
-                { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-                  return Get-ObjectProperty -InputObject $Presentation -Name $InputObject.PSObject.Properties.Name
-                }
+          if ($Presentation.ReadOnly -ne [MsoTriState]::msoFalse) {
+            $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+          }
+          Set-ObjectProperty -InputObject $Presentation -Properties $properties
+          if (-not $Presentation.Saved) {
+            $Presentation.Save()
+          }
+          if ($PassThru) {
+            switch -Exact -CaseSensitive ($parameterSetName) {
+              { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
+                return Get-ObjectProperty -InputObject $Presentation -Name $Name
+              }
+              { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
+                return Get-ObjectProperty -InputObject $Presentation -Name $InputObject.PSObject.Properties.Name
               }
             }
-          } finally {
-            $Presentation.Close()
           }
         }
       }

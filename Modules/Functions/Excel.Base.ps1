@@ -81,12 +81,10 @@ function New-ExcelFile {
 
   .DESCRIPTION
     Creates a file at the specified path by automating Excel through COM.
-
     If the destination file already exists, the command stops unless `-Force` is specified.
 
   .PARAMETER Path
     Specifies the destination path of the workbook file to create.
-
     This parameter does not support wildcards because it represents a new file path.
 
   .PARAMETER FileFormat
@@ -304,6 +302,7 @@ function Open-ExcelFile {
 
     Opens a workbook using an existing Excel Application object.
   #>
+  [CmdletBinding()]
   [OutputType([__ComObject])]
   param (
     [Alias('FullName')]

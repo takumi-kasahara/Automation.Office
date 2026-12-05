@@ -1,4 +1,5 @@
 ﻿using namespace Microsoft.PowerShell.Commands
+using namespace System.Management.Automation
 
 Set-StrictMode -Version Latest
 
@@ -88,8 +89,8 @@ function Wait-Path {
     $NewerThan,
     [datetime]
     $OlderThan,
+    [Credential()]
     [pscredential]
-    [System.Management.Automation.Credential()]
     $Credential,
     [Parameter(Mandatory, ParameterSetName = 'PathSeconds')]
     [Parameter(Mandatory, ParameterSetName = 'LiteralPathSeconds')]

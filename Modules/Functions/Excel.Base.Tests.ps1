@@ -27,18 +27,13 @@ InModuleScope 'Automation.Office' {
         [string]
         $Extension = '.xlsx'
       )
-      return $env:TEMP | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
+      return $TestDrive | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
     }
   }
   Describe 'New-ExcelFile' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'creates a file at the requested path' {
@@ -124,11 +119,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $path = Get-TempFile
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'SupportsShouldProcess' {
       It 'does not create a file when WhatIf is specified' {
         Mock -CommandName New-ExcelObject -MockWith { throw }
@@ -151,11 +141,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'opens a file by Path' {
@@ -231,11 +216,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'Edge cases' {
     }
   }
@@ -243,11 +223,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'returns selected file properties by Path' {
@@ -321,11 +296,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'Edge cases' {
     }
   }
@@ -335,11 +305,6 @@ InModuleScope 'Automation.Office' {
       $path = Get-TempFile
       $name = 'Final'
       $value = $true
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'updates a file property by Path with Name and Value' {
@@ -467,11 +432,6 @@ InModuleScope 'Automation.Office' {
       Mock -CommandName Open-ExcelFile -MockWith { $file }
       Mock -CommandName Set-ObjectProperty
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
         Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
@@ -498,8 +458,8 @@ InModuleScope 'Automation.Office' {
         )
         [PSCustomObject]@{
           PSIsContainer = $false
-          PSPath        = ($env:TEMP | Join-Path -ChildPath $LiteralPath)
-          FullName      = ($env:TEMP | Join-Path -ChildPath $LiteralPath)
+          PSPath        = ($TestDrive | Join-Path -ChildPath $LiteralPath)
+          FullName      = ($TestDrive | Join-Path -ChildPath $LiteralPath)
         }
       }
     }
@@ -510,8 +470,8 @@ InModuleScope 'Automation.Office' {
           ForEach-Object {
             [PSCustomObject]@{
               PSIsContainer = $false
-              PSPath        = ($env:TEMP | Join-Path -ChildPath "$_.txt")
-              FullName      = ($env:TEMP | Join-Path -ChildPath "$_.txt")
+              PSPath        = ($TestDrive | Join-Path -ChildPath "$_.txt")
+              FullName      = ($TestDrive | Join-Path -ChildPath "$_.txt")
             }
           }
         }
@@ -520,8 +480,8 @@ InModuleScope 'Automation.Office' {
           ForEach-Object {
             [PSCustomObject]@{
               PSIsContainer = $false
-              PSPath        = ($env:TEMP | Join-Path -ChildPath "$_.xlsx")
-              FullName      = ($env:TEMP | Join-Path -ChildPath "$_.xlsx")
+              PSPath        = ($TestDrive | Join-Path -ChildPath "$_.xlsx")
+              FullName      = ($TestDrive | Join-Path -ChildPath "$_.xlsx")
             }
           }
         }
@@ -562,7 +522,7 @@ InModuleScope 'Automation.Office' {
           ForEach-Object {
             [PSCustomObject]@{
               PSIsContainer = $false
-              FullName      = ($env:TEMP | Join-Path -ChildPath "Book$_")
+              FullName      = ($TestDrive | Join-Path -ChildPath "Book$_")
             }
           }
         }
@@ -597,7 +557,7 @@ InModuleScope 'Automation.Office' {
       It 'returns false when matched items are not leaf paths' {
         Mock -CommandName Get-Item -MockWith {
           [PSCustomObject]@{
-            FullName = ($env:TEMP | Join-Path -ChildPath 'Book.xlsx')
+            FullName = ($TestDrive | Join-Path -ChildPath 'Book.xlsx')
           }
         }
         Mock -CommandName Test-Path -ParameterFilter { $IsValid } -MockWith { $true }
