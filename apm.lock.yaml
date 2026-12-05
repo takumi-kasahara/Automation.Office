@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.39.1
+apm_version: 0.39.4
 manifest_targets:
   - copilot
 dependencies:
@@ -7,7 +7,7 @@ dependencies:
     materialization_repo_url: takumi-kasahara/Dotfiles
     name: office-scripts
     host: github.com
-    resolved_commit: eddf9e9bb571e11bc52bc5104002280f36427614
+    resolved_commit: 83d137a06a0c2fffd71f53b9a007b3ee8d7d0865
     version: unknown
     virtual_path: .apm/skills/office-scripts
     is_virtual: true
@@ -20,10 +20,10 @@ dependencies:
       - .agents/skills/office-scripts/references/vba-to-office-scripts.md
     deployed_file_hashes:
       .agents/skills/office-scripts/LICENSE: sha256:3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
-      .agents/skills/office-scripts/SKILL.md: sha256:0a191712be2c76374090dcb5bff2de1fe55f582118fb3611dad8368456149da3
+      .agents/skills/office-scripts/SKILL.md: sha256:92c90727ea60de0ad8c7a7c22e44704ce3c9f6532476ad9d4cddae6cd7d8041a
       .agents/skills/office-scripts/references/office-scripts-to-vba.md: sha256:8db40573fc075317be73ae0193b41ac15da934ba35b731e52d27f40d498eb231
       .agents/skills/office-scripts/references/vba-to-office-scripts.md: sha256:8ace2875ce720a033785fb8c9e3b43cc961d7da694cf47a06b63e3aaf7db118b
-    content_hash: sha256:ac77a810a027b4289bc6cae11b83fdf0aab0bd564941d369c32ece42d3b8e149
+    content_hash: sha256:5bf7a2279abbbf928108de36958cf249c5ec0fcd879d0498efddd7538d8fc56f
     carried_licenses:
       - path: LICENSE
         source: LICENSE
@@ -32,7 +32,7 @@ dependencies:
     materialization_repo_url: takumi-kasahara/Dotfiles
     name: powershell-5
     host: github.com
-    resolved_commit: eddf9e9bb571e11bc52bc5104002280f36427614
+    resolved_commit: 83d137a06a0c2fffd71f53b9a007b3ee8d7d0865
     version: unknown
     virtual_path: .apm/skills/powershell-5
     is_virtual: true
@@ -62,7 +62,7 @@ dependencies:
       .agents/skills/powershell-5/references/comment-based-help.md: sha256:a61d1ffcd1a56d3917d3ac2b8244b3be73a3d4ee9e1df39ad7709b4f56af9b7a
       .agents/skills/powershell-5/references/csharp.md: sha256:645f4995bf67b0258f45d1fca7e344627fa4e70163bc2e0108b8c65eff2e24aa
       .agents/skills/powershell-5/references/powershell-cmdlet.md: sha256:91a419de880cb242504adea6899a27368ae80b1acfb5db0c3545184e3e5a193e
-      .agents/skills/powershell-5/references/powershell-pester.md: sha256:8ccfbecc2c94b21b19ccd96bf6403d6eb60e194b19a70bd7726b95ef2ee315de
+      .agents/skills/powershell-5/references/powershell-pester.md: sha256:3647dd86257ddcb7bd5943ea8e171fca00fda209bebcc586c67de9b1d2750f81
       .agents/skills/powershell-5/scripts/analyze.cmd: sha256:d8298130f9ee65f8df019efa2691fe9de1b4f4305ace55fe9430a52d408fa110
       .agents/skills/powershell-5/scripts/analyze.ps1: sha256:2d01dc229bf0fe97a3319b43f313fd71acbcc24a87626dccc1c28f4708e440ce
       .agents/skills/powershell-5/scripts/analyze.ps1.md: sha256:b7f6c4b962967de892bf485ea9b791f51adc8d340ab5641e34a7bc66ce714b8d
@@ -72,7 +72,7 @@ dependencies:
       .agents/skills/powershell-5/scripts/pester.cmd: sha256:d8298130f9ee65f8df019efa2691fe9de1b4f4305ace55fe9430a52d408fa110
       .agents/skills/powershell-5/scripts/pester.ps1: sha256:f2015c2307c5ef03b37eaaeb67de7d77e1431130043e880265d7f064ba9623ea
       .agents/skills/powershell-5/scripts/pester.ps1.md: sha256:841a27ed362767c5e2f0326351d1d097a50a5aa42a83032a3408f27b65167b68
-    content_hash: sha256:310a2a9c984a3327909f5828c103c9b0061b696743d2e1c98af4c0932b02ce6b
+    content_hash: sha256:90d1ae4e57b73fba27f30b2ac40c948269e08acc3d0d14f8e4fbefddd5f547b2
     carried_licenses:
       - path: LICENSE
         source: LICENSE
@@ -81,7 +81,7 @@ dependencies:
     materialization_repo_url: takumi-kasahara/Dotfiles
     name: rubberduck-vba
     host: github.com
-    resolved_commit: eddf9e9bb571e11bc52bc5104002280f36427614
+    resolved_commit: 83d137a06a0c2fffd71f53b9a007b3ee8d7d0865
     version: unknown
     virtual_path: .apm/skills/rubberduck-vba
     is_virtual: true
@@ -104,7 +104,7 @@ dependencies:
     materialization_repo_url: takumi-kasahara/Dotfiles
     name: windows-command
     host: github.com
-    resolved_commit: eddf9e9bb571e11bc52bc5104002280f36427614
+    resolved_commit: 83d137a06a0c2fffd71f53b9a007b3ee8d7d0865
     version: unknown
     virtual_path: .apm/skills/windows-command
     is_virtual: true
@@ -160,7 +160,7 @@ deployments:
     owners:
       - takumi-kasahara/dotfiles/.apm/skills/office-scripts
     active_owner: takumi-kasahara/dotfiles/.apm/skills/office-scripts
-    content_hash: sha256:0a191712be2c76374090dcb5bff2de1fe55f582118fb3611dad8368456149da3
+    content_hash: sha256:92c90727ea60de0ad8c7a7c22e44704ce3c9f6532476ad9d4cddae6cd7d8041a
   - kind: project-relative
     target: copilot
     value: .agents/skills/office-scripts/references/office-scripts-to-vba.md
@@ -250,7 +250,7 @@ deployments:
     owners:
       - takumi-kasahara/dotfiles/.apm/skills/powershell-5
     active_owner: takumi-kasahara/dotfiles/.apm/skills/powershell-5
-    content_hash: sha256:8ccfbecc2c94b21b19ccd96bf6403d6eb60e194b19a70bd7726b95ef2ee315de
+    content_hash: sha256:3647dd86257ddcb7bd5943ea8e171fca00fda209bebcc586c67de9b1d2750f81
   - kind: project-relative
     target: copilot
     value: .agents/skills/powershell-5/scripts/analyze.cmd
