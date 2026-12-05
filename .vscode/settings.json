@@ -5,11 +5,11 @@
   "json.schemas": [
     {
       "fileMatch": ["**/*.osts"],
-      "url": "./json/OfficeScripts.json"
+      "url": "./schemas/OfficeScripts.json"
     },
     {
       "fileMatch": ["**/VBProject.json", "**/VBProject.*.json"],
-      "url": "./json/VBProject.json"
+      "url": "./schemas/VBProject.json"
     }
   ],
   "cSpell.userWords": ["Finalizers", "hWnd"]
