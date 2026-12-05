@@ -13,7 +13,7 @@ title: Decompile.OfficeMacros.ps1
 
 ## SYNOPSIS
 
-{{ Fill in the Synopsis }}
+Extracts the VBA projects from the Office files.
 
 ## SYNTAX
 
@@ -30,23 +30,20 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-{{ Fill in the Description }}
+This script exports the VBA project components of the Personal workbook and the Normal template into Apps as `VBProject.<configuration>.json` files along with their component sources.
+When extraction fails, the script stops the Office application.
 
 ## EXAMPLES
-
-### Example 1
-
-{{ Add example description here }}
 
 ## PARAMETERS
 
 ### -Release
 
-{{ Fill Release Description }}
+Exports the installed files in the user's Office folders instead of the Debug files in Bin.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
-DefaultValue: ''
+DefaultValue: False
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -74,7 +71,8 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-{{ Fill in the Notes }}
+- Requires Office 2016 or later and trust access to the VBA project object model.
+- Run Install.Scripts.ps1 to enable trust access to the VBA project object model.
 
 ## RELATED LINKS
 

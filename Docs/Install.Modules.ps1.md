@@ -13,7 +13,7 @@ title: Install.Modules.ps1
 
 ## SYNOPSIS
 
-{{ Fill in the Synopsis }}
+Configures Office and installs the modules into the current user's module folder.
 
 ## SYNTAX
 
@@ -30,13 +30,10 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-{{ Fill in the Description }}
+This script disables the cloud focused save experience in Office, then copies every module in Modules into the Modules folder next to the current user's all hosts profile, excluding test files.
+Existing files are overwritten.
 
 ## EXAMPLES
-
-### Example 1
-
-{{ Add example description here }}
 
 ## PARAMETERS
 
@@ -53,7 +50,8 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-{{ Fill in the Notes }}
+Requires Windows PowerShell (the Desktop edition).
+Requires Office 2016 or later.
 
 ## RELATED LINKS
 

@@ -1,4 +1,19 @@
-﻿using module .\Modules\Automation.Office.psd1
+﻿<#
+.SYNOPSIS
+  Compiles the VBA projects into Office files.
+
+.DESCRIPTION
+  This script creates the Personal workbook and the Normal template in Bin, then imports the VBA project components from the matching `VBProject.<configuration>.json` files under Apps.
+  When compilation fails, the script stops the Office application and removes the partially generated file.
+
+.PARAMETER Release
+  Compiles the Release configuration instead of the Debug configuration, which is compiled by default.
+
+.NOTES
+  - Requires Office 2016 or later and trust access to the VBA project object model.
+  - Run Install.Scripts.ps1 to enable trust access to the VBA project object model.
+#>
+using module .\Modules\Automation.Office.psd1
 
 [CmdletBinding()]
 param (

@@ -13,7 +13,7 @@ title: Decompile.OfficeScripts.ps1
 
 ## SYNOPSIS
 
-{{ Fill in the Synopsis }}
+Extracts the Office Scripts sources into TypeScript files.
 
 ## SYNTAX
 
@@ -30,13 +30,10 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-{{ Fill in the Description }}
+This script converts every .osts file in the user's Office Scripts folder into a TypeScript file under Office Scripts.
+Line endings are normalized to LF and the files are written as UTF-8 without a byte order mark.
 
 ## EXAMPLES
-
-### Example 1
-
-{{ Add example description here }}
 
 ## PARAMETERS
 
@@ -53,7 +50,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-{{ Fill in the Notes }}
+Requires the Office Scripts folder in the user's OneDrive.
 
 ## RELATED LINKS
 

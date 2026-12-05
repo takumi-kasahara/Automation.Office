@@ -13,7 +13,7 @@ title: Compile.OfficeMacros.ps1
 
 ## SYNOPSIS
 
-{{ Fill in the Synopsis }}
+Compiles the VBA projects into Office files.
 
 ## SYNTAX
 
@@ -30,23 +30,20 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-{{ Fill in the Description }}
+This script creates the Personal workbook and the Normal template in Bin, then imports the VBA project components from the matching `VBProject.<configuration>.json` files under Apps.
+When compilation fails, the script stops the Office application and removes the partially generated file.
 
 ## EXAMPLES
-
-### Example 1
-
-{{ Add example description here }}
 
 ## PARAMETERS
 
 ### -Release
 
-{{ Fill Release Description }}
+Compiles the Release configuration instead of the Debug configuration, which is compiled by default.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
-DefaultValue: ''
+DefaultValue: False
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -74,7 +71,8 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-{{ Fill in the Notes }}
+- Requires Office 2016 or later and trust access to the VBA project object model.
+- Run Install.Scripts.ps1 to enable trust access to the VBA project object model.
 
 ## RELATED LINKS
 
