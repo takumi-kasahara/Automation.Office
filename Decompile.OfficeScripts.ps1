@@ -1,4 +1,15 @@
-﻿using namespace System.IO
+﻿<#
+.SYNOPSIS
+  Extracts the Office Scripts sources into TypeScript files.
+
+.DESCRIPTION
+  This script converts every .osts file in the user's Office Scripts folder into a TypeScript file under Office Scripts.
+  Line endings are normalized to LF and the files are written as UTF-8 without a byte order mark.
+
+.NOTES
+  Requires the Office Scripts folder in the user's OneDrive.
+#>
+using namespace System.IO
 using namespace System.Management.Automation
 using namespace System.Text
 

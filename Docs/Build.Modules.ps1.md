@@ -13,7 +13,7 @@ title: Build.Modules.ps1
 
 ## SYNOPSIS
 
-{{ Fill in the Synopsis }}
+Builds the modules and creates NuGet packages.
 
 ## SYNTAX
 
@@ -30,13 +30,10 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-{{ Fill in the Description }}
+This script validates every module manifest in Modules and packages the modules into the Bin folder.
+The script changes its working directory to the script root before processing and exits when a validation fails.
 
 ## EXAMPLES
-
-### Example 1
-
-{{ Add example description here }}
 
 ## PARAMETERS
 
@@ -53,7 +50,8 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-{{ Fill in the Notes }}
+Requires Windows PowerShell (the Desktop edition).
+Requires the Microsoft.PowerShell.PSResourceGet module.
 
 ## RELATED LINKS
 

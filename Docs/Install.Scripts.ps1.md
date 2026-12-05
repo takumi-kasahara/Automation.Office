@@ -13,7 +13,7 @@ title: Install.Scripts.ps1
 
 ## SYNOPSIS
 
-{{ Fill in the Synopsis }}
+Configures Office and installs the macros and Office Scripts.
 
 ## SYNTAX
 
@@ -30,13 +30,10 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-{{ Fill in the Description }}
+This script trusts access to the VBA project object model, configures VBA error trapping, copies the release workbook and template into the user's Office startup folders, and copies the Office Scripts into the user's Office Scripts folder.
+Missing release files are reported as warnings and skipped, while a missing Office Scripts folder stops the script.
 
 ## EXAMPLES
-
-### Example 1
-
-{{ Add example description here }}
 
 ## PARAMETERS
 
@@ -53,7 +50,8 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-{{ Fill in the Notes }}
+Requires Windows PowerShell (the Desktop edition).
+Requires Office 2016 or later.
 
 ## RELATED LINKS
 

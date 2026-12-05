@@ -1,4 +1,19 @@
-﻿using module .\Modules\Automation.Office.psd1
+﻿<#
+.SYNOPSIS
+  Extracts the VBA projects from the Office files.
+
+.DESCRIPTION
+  This script exports the VBA project components of the Personal workbook and the Normal template into Apps as `VBProject.<configuration>.json` files along with their component sources.
+  When extraction fails, the script stops the Office application.
+
+.PARAMETER Release
+  Exports the installed files in the user's Office folders instead of the Debug files in Bin.
+
+.NOTES
+  - Requires Office 2016 or later and trust access to the VBA project object model.
+  - Run Install.Scripts.ps1 to enable trust access to the VBA project object model.
+#>
+using module .\Modules\Automation.Office.psd1
 
 [CmdletBinding()]
 param (

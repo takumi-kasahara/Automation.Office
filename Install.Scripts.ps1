@@ -1,4 +1,16 @@
-﻿using namespace System.IO
+﻿<#
+.SYNOPSIS
+  Configures Office and installs the macros and Office Scripts.
+
+.DESCRIPTION
+  This script trusts access to the VBA project object model, configures VBA error trapping, copies the release workbook and template into the user's Office startup folders, and copies the Office Scripts into the user's Office Scripts folder.
+  Missing release files are reported as warnings and skipped, while a missing Office Scripts folder stops the script.
+
+.NOTES
+  Requires Windows PowerShell (the Desktop edition).
+  Requires Office 2016 or later.
+#>
+using namespace System.IO
 
 [CmdletBinding()]
 param ()
