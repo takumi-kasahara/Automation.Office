@@ -517,7 +517,58 @@ InModuleScope 'Automation.Office' {
         Test-PowerPointExtension -LiteralPath 'Presentation.pptx' | Should-BeTrue
       }
     }
+    Context 'Output' {
+      It 'returns true for <Extension> files' -ForEach @(
+        @{ Extension = '.odp' }
+        @{ Extension = '.pot' }
+        @{ Extension = '.potm' }
+        @{ Extension = '.potx' }
+        @{ Extension = '.ppa' }
+        @{ Extension = '.ppam' }
+        @{ Extension = '.pps' }
+        @{ Extension = '.ppsm' }
+        @{ Extension = '.ppsx' }
+        @{ Extension = '.ppt' }
+        @{ Extension = '.pptm' }
+        @{ Extension = '.pptx' }
+      ) {
+        param (
+          [string]
+          $Extension
+        )
+        Test-PowerPointExtension -LiteralPath "Presentation$Extension" | Should-BeTrue
+      }
+      It 'returns a single boolean when multiple files match' {
+        Mock -CommandName Get-Item -ParameterFilter { $Path -eq '*.ppt*' } -MockWith {
+          '.txt', '.pptx', '.pptm' |
+          ForEach-Object {
+            [PSCustomObject]@{
+              PSIsContainer = $false
+              FullName      = ($env:TEMP | Join-Path -ChildPath "Presentation$_")
+            }
+          }
+        }
+
+        $result = @(Test-PowerPointExtension -Path '*.ppt*')
+        $result | Should-BeCollection -Count 1
+        $result[0] | Should-HaveType ([bool])
+        $result[0] | Should-BeTrue
+      }
+    }
     Context 'Edge cases' {
+      It 'returns false for <Extension> files' -ForEach @(
+        @{ Extension = '.csv' }
+        @{ Extension = '.txt' }
+      ) {
+        param (
+          [string]
+          $Extension
+        )
+        Test-PowerPointExtension -LiteralPath "Presentation$Extension" | Should-BeFalse
+      }
+      It 'returns false when the supported extension is not the final extension' {
+        Test-PowerPointExtension -LiteralPath 'Presentation.pptx.txt' | Should-BeFalse
+      }
       It 'returns false when Get-Item throws ItemNotFoundException' {
         Mock -CommandName Get-Item -MockWith {
           throw [ItemNotFoundException]::new('not found')
