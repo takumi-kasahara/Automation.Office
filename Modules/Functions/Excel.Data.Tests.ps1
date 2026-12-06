@@ -25,7 +25,7 @@ InModuleScope 'Automation.Office' {
         [string]
         $Extension = '.xlsx'
       )
-      return $env:TEMP | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
+      return $TestDrive | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
     }
     function Initialize-ExcelFixture {
       param (
@@ -65,11 +65,6 @@ InModuleScope 'Automation.Office' {
   Describe 'Get-ExcelTable' {
     BeforeEach {
       $path = Get-TempFile -Extension '.xlsx'
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'gets tables by Path' {
@@ -142,11 +137,6 @@ InModuleScope 'Automation.Office' {
   Describe 'Get-ExcelTableColumn' {
     BeforeEach {
       $path = Get-TempFile -Extension '.xlsx'
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'gets table columns by Path' {
@@ -235,11 +225,6 @@ InModuleScope 'Automation.Office' {
   Describe 'Invoke-ExcelQuery' {
     BeforeEach {
       $path = Get-TempFile -Extension '.xlsx'
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'gets rows by Path' {

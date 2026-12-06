@@ -1,4 +1,5 @@
 ﻿using assembly Microsoft.Office.Interop.Access
+using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Interop.Access
 using namespace Microsoft.Office.Interop.Access.Dao
@@ -17,7 +18,7 @@ InModuleScope 'Automation.Office' {
       [OutputType([System.Security.SecureString])]
       [SuppressMessage('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'Used in tests to generate random passwords for verification purposes')]
       param ()
-      return ConvertTo-SecureString -String ([guid]::NewGuid().ToString('N').SubString(0, 20)) -AsPlainText -Force
+      return ConvertTo-SecureString -String ([System.Web.Security.Membership]::GeneratePassword(15, 0)) -AsPlainText -Force
     }
     function Get-TempFile {
       [CmdletBinding()]
@@ -26,7 +27,7 @@ InModuleScope 'Automation.Office' {
         [string]
         $Extension = '.accdb'
       )
-      return $env:TEMP | Join-Path -ChildPath "Database.$([guid]::NewGuid().ToString('N'))$Extension"
+      return $TestDrive | Join-Path -ChildPath "Database.$([guid]::NewGuid().ToString('N'))$Extension"
     }
     function Initialize-AccessFixture {
       param (
@@ -51,11 +52,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'gets tables by Path' {
@@ -129,11 +125,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'gets table columns by Path' {
@@ -218,11 +209,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'gets table data by Path' {
@@ -451,11 +437,6 @@ InModuleScope 'Automation.Office' {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
     }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
-    }
     Context 'ParameterSetName' {
       It 'gets views by Path' {
         Initialize-AccessFixture -Path $path
@@ -529,11 +510,6 @@ InModuleScope 'Automation.Office' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $path) {
-        Remove-Item -LiteralPath $path -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'gets view columns by Path' {

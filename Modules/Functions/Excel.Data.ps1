@@ -30,7 +30,7 @@ function Get-ExcelTable {
     Get-ExcelTable -Path "$env:TEMP\Workbook.xlsx"
     ```
 
-    Gets all tables (worksheets) in the specified Excel workbook file.
+    Gets all tables in the specified Excel workbook file.
 
   .EXAMPLE
     ```powershell

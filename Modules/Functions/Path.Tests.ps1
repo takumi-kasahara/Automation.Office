@@ -92,7 +92,7 @@ InModuleScope -ModuleName 'Path' {
         Should-NotInvoke -CommandName Start-Sleep
       }
       It 'uses a real path that already exists' {
-        Wait-Path -LiteralPath $env:TEMP -PathType Container | Should-BeTrue
+        Wait-Path -LiteralPath $TestDrive -PathType Container | Should-BeTrue
       }
     }
   }

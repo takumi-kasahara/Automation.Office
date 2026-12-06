@@ -99,7 +99,6 @@ function New-WordFile {
 
   .PARAMETER ReadOnlyRecommended
     Saves the document with the read-only recommended flag set.
-
     When this switch is specified, Word recommends that users open the document as read-only.
 
   .PARAMETER Force
@@ -517,10 +516,8 @@ function Set-WordFileProperty {
 
   .DESCRIPTION
     Opens one or more documents and updates a file property.
-
     The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
     Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
-
     If a target is read-only, the cmdlet throws an exception.
 
   .PARAMETER Path

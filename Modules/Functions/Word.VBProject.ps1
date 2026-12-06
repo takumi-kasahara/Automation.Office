@@ -53,6 +53,7 @@ function Export-WordVBProject {
 
   .EXAMPLE
     ```powershell
+    $password = Read-Host -AsSecureString
     Export-WordVBProject -Path "$env:TEMP\Document.docm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
     ```
 

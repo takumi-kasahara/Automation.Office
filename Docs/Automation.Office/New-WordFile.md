@@ -245,7 +245,6 @@ HelpMessage: ''
 ### -ReadOnlyRecommended
 
 Saves the document with the read-only recommended flag set.
-
 When this switch is specified, Word recommends that users open the document as read-only.
 
 ```yaml

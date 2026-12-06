@@ -60,6 +60,7 @@ Exports VBA project from a document protected with an open password.
 
 ```powershell
 
+$password = Read-Host -AsSecureString
 Export-WordVBProject -Path "$env:TEMP\Document.docm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
 ```
 

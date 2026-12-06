@@ -245,7 +245,6 @@ HelpMessage: ''
 ### -ReadOnlyRecommended
 
 Saves the presentation with the read-only recommended flag set.
-
 When this switch is specified, PowerPoint recommends that users open the presentation as read-only.
 
 ```yaml

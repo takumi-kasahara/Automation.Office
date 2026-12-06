@@ -1,4 +1,8 @@
-﻿Get-ChildItem -LiteralPath $PSScriptRoot -Recurse -Filter '*.cs' |
+﻿using namespace System.Collections
+using namespace System.Management.Automation
+using namespace System.Management.Automation.Language
+
+Get-ChildItem -LiteralPath $PSScriptRoot -Recurse -Filter '*.cs' |
 ForEach-Object { Add-Type -LiteralPath $_.FullName }
 Get-ChildItem -LiteralPath ($PSScriptRoot | Join-Path -ChildPath 'Functions') -Recurse -Filter '*.ps1' |
 Where-Object { $_.BaseName -notlike '*.Tests' } |
@@ -23,9 +27,9 @@ Register-ArgumentCompleter -CommandName @(
     $ParameterName,
     [string]
     $WordToComplete,
-    [System.Management.Automation.Language.CommandAst]
+    [CommandAst]
     $CommandAst,
-    [System.Collections.ICollection]
+    [ICollection]
     $FakeBoundParameters
   )
   $null = @($CommandName, $ParameterName, $CommandAst)
@@ -77,6 +81,6 @@ Register-ArgumentCompleter -CommandName @(
     } else {
       $_
     }
-    [System.Management.Automation.CompletionResult]::new($completionText, $_, 'ParameterValue', $_)
+    [CompletionResult]::new($completionText, $_, [CompletionResultType]::ParameterValue, $_)
   }
 }
