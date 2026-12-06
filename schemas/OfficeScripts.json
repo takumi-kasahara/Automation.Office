@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "./json/OfficeScripts.json",
+  "$id": "OfficeScripts.json",
   "title": "OfficeScripts",
   "description": "Schema for Office Scripts (*.osts) files.",
   "type": "object",
