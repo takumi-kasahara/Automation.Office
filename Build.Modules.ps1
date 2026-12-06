@@ -1,4 +1,16 @@
-﻿[CmdletBinding()]
+﻿<#
+.SYNOPSIS
+  Builds the modules and creates NuGet packages.
+
+.DESCRIPTION
+  This script validates every module manifest in Modules and packages the modules into the Bin folder.
+  The script changes its working directory to the script root before processing and exits when a validation fails.
+
+.NOTES
+  Requires Windows PowerShell (the Desktop edition).
+  Requires the Microsoft.PowerShell.PSResourceGet module.
+#>
+[CmdletBinding()]
 param ()
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
