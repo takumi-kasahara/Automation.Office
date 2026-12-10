@@ -534,12 +534,16 @@ function Remove-ExcelDocumentProperty {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
         Open-ExcelFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
-          if ($file.ReadOnly) {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          if ($Workbook.ReadOnly) {
             $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
           }
-          $file.RemoveDocumentInformation($RemoveDocInfoType)
-          $file.Saved = $false
-          $file.Save()
+          $Workbook.RemoveDocumentInformation($RemoveDocInfoType)
+          $Workbook.Saved = $false
+          $Workbook.Save()
         }
       }
     } catch {

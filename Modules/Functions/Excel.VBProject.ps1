@@ -1,5 +1,4 @@
 ﻿using module .\VBProject.psm1
-using namespace System.Diagnostics.CodeAnalysis
 using namespace System.IO
 using namespace System.Text
 
@@ -147,9 +146,6 @@ function Import-ExcelVBProject {
   .PARAMETER Force
     Forces import processing when a file is marked as read-only recommended.
 
-  .PARAMETER Hidden
-    Imports while keeping the workbook window hidden.
-
   .EXAMPLE
     ```powershell
     Import-ExcelVBProject -Path "$env:TEMP\Book.xlsm" -Source "$env:TEMP\VBProject.json"
@@ -178,7 +174,6 @@ function Import-ExcelVBProject {
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([void])]
-  [SuppressMessage('PSReviewUnusedParameter', 'Hidden', Justification = 'Parameter controls workbook window visibility inside the action callback')]
   param (
     [Alias('FilePath', 'FullName')]
     [Parameter(Mandatory, Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
@@ -194,9 +189,7 @@ function Import-ExcelVBProject {
     [string]
     $Source,
     [switch]
-    $Force,
-    [switch]
-    $Hidden
+    $Force
   )
   process {
     if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($Path, "Import VBProject from $Source"))) {
@@ -210,16 +203,13 @@ function Import-ExcelVBProject {
       Open-ExcelFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
         param (
           [Microsoft.Office.Interop.Excel.Workbook]
-          $file
+          $Workbook
         )
-        if ($file.ReadOnly) {
+        if ($Workbook.ReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $Path))
         }
-        if ($file.Windows.Count -gt 0) {
-          $file.Windows(1).Visible = -not $Hidden
-        }
-        Import-VBProject -VBProject $file.VBProject -Source $Source -TargetExe 'EXCEL.EXE'
-        $file.Save()
+        Import-VBProject -VBProject $Workbook.VBProject -Source $Source -TargetExe 'EXCEL.EXE'
+        $Workbook.Save()
       }
     } finally {
       try {

@@ -22,7 +22,7 @@ Creates a new PowerPoint presentation file.
 ```
 New-PowerPointFile [-Path] <string> [-FileFormat <PpSaveAsFileType>]
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-ReadOnlyRecommended] [-Force]
- [-RemovePersonalInformation] [-Initialize <scriptblock>] [-WhatIf] [-Confirm]
+ [-Hidden] [-RemovePersonalInformation] [-Initialize <scriptblock>] [-WhatIf] [-Confirm]
 ```
 
 ## ALIASES
@@ -69,12 +69,21 @@ Creates a file protected with an open password.
 
 ```powershell
 
+New-PowerPointFile -Path "$env:TEMP\Presentation.pptx" -Hidden
+```
+
+Creates a presentation without displaying a PowerPoint window.
+
+### EXAMPLE 5
+
+```powershell
+
 New-PowerPointFile -Path "$env:TEMP\Presentation.pptx" -ReadOnlyRecommended
 ```
 
 Creates a file that recommends opening as read-only.
 
-### EXAMPLE 5
+### EXAMPLE 6
 
 ```powershell
 
@@ -137,6 +146,28 @@ HelpMessage: ''
 Overwrites an existing file at `-Path`.
 
 Without this switch, the cmdlet stops when the destination file already exists.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Hidden
+
+Creates the presentation without a window.
+When specified, the presentation is created without a document window and PowerPoint stays hidden.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter

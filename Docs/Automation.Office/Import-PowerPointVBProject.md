@@ -21,7 +21,7 @@ Imports VBA project metadata and components into a PowerPoint presentation.
 
 ```
 Import-PowerPointVBProject [-Path] <string> -Source <string> [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Hidden] [-WhatIf] [-Confirm]
+ [-PasswordToModify <securestring>] [-WhatIf] [-Confirm]
 ```
 
 ## ALIASES
@@ -76,27 +76,6 @@ DefaultValue: ''
 SupportsWildcards: false
 Aliases:
   - cf
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -Hidden
-
-Imports while keeping the presentation window hidden.
-
-```yaml
-Type: System.Management.Automation.SwitchParameter
-DefaultValue: False
-SupportsWildcards: false
-Aliases: []
 ParameterSets:
   - Name: (All)
     Position: Named

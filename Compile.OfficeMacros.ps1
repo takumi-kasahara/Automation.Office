@@ -38,9 +38,9 @@ if (-not (Test-Path -LiteralPath $bin)) {
 
 try {
   $target = $bin | Join-Path -ChildPath "Personal.$config.xlsb"
-  New-ExcelFile -Path $target -FileFormat xlExcel12 -Force
+  New-ExcelFile -Path $target -FileFormat xlExcel12 -Force -Hidden
   $source = Resolve-Path -LiteralPath ".\Apps\Personal.xlsb\VBProject.$config.json"
-  Import-ExcelVBProject -Path $target -Source $source -Hidden
+  Import-ExcelVBProject -Path $target -Source $source
 } catch {
   Get-Process |
   Where-Object -Property Name -EQ 'EXCEL' |

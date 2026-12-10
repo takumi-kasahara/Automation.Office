@@ -90,6 +90,32 @@ InModuleScope 'Automation.Office' {
         $item | Should-HaveType ([System.IO.FileInfo])
         $item.FullName | Should-Be ([Path]::GetFullPath($path))
       }
+      It 'creates a file with Hidden' {
+        $script:visibleDuringCreate = $null
+        New-PowerPointFile -Path $path -Hidden -Initialize {
+          param (
+            [Microsoft.Office.Interop.PowerPoint.Presentation]
+            $Presentation
+          )
+          $script:visibleDuringCreate = $Presentation.Application.Visible
+        }
+
+        Test-Path -LiteralPath $path | Should-BeTrue
+        $script:visibleDuringCreate | Should-Be ([Microsoft.Office.Core.MsoTriState]::msoFalse)
+      }
+      It 'creates a file with a window when Hidden is not specified' {
+        $script:visibleDuringCreate = $null
+        New-PowerPointFile -Path $path -Initialize {
+          param (
+            [Microsoft.Office.Interop.PowerPoint.Presentation]
+            $Presentation
+          )
+          $script:visibleDuringCreate = $Presentation.Application.Visible
+        }
+
+        Test-Path -LiteralPath $path | Should-BeTrue
+        $script:visibleDuringCreate | Should-Be ([Microsoft.Office.Core.MsoTriState]::msoTrue)
+      }
       It 'creates a file with ReadOnlyRecommended' {
         New-PowerPointFile -Path $path -ReadOnlyRecommended
 

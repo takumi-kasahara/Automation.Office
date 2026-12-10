@@ -206,16 +206,16 @@ function New-WordFile {
     $app = New-WordObject
     try {
       # https://learn.microsoft.com/en-us/office/vba/api/word.documents.add
-      $file = $app.Documents.Add()
+      $document = $app.Documents.Add()
       try {
         if ($RemovePersonalInformation) {
-          $file.RemovePersonalInformation = $true
+          $document.RemovePersonalInformation = $true
         }
         if ($Initialize) {
-          & $Initialize $file
+          & $Initialize $document
         }
         # https://learn.microsoft.com/en-us/office/vba/api/word.saveas2
-        $file.SaveAs2(
+        $document.SaveAs2(
           $resolved                         # FileName
           , $FileFormat                     # FileFormat
           , [type]::Missing                 # LockComments
@@ -226,7 +226,7 @@ function New-WordFile {
         )
         return Get-Item -LiteralPath $resolved -Force
       } finally {
-        $file.Close()
+        $document.Close()
       }
     } finally {
       try {

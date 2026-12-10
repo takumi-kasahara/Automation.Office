@@ -64,7 +64,7 @@ InModuleScope 'Automation.Office' {
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Presentation\VBProject.json'
     New-PowerPointFile -Path $fixture -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
     try {
-      Import-PowerPointVBProject -Path $fixture -Source $source -Hidden
+      Import-PowerPointVBProject -Path $fixture -Source $source
     } catch {
       Remove-Item -LiteralPath $fixture -Force
       throw $_
@@ -231,7 +231,7 @@ InModuleScope 'Automation.Office' {
       It 'imports VBProject by Path from JSON' {
         New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
-        Import-PowerPointVBProject -Path $path -Source $source -Hidden
+        Import-PowerPointVBProject -Path $path -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -240,7 +240,7 @@ InModuleScope 'Automation.Office' {
       It 'imports VBProject by Path with ValueFromPipeline' {
         New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
-        $path | Import-PowerPointVBProject -Source $source -Hidden
+        $path | Import-PowerPointVBProject -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -249,7 +249,7 @@ InModuleScope 'Automation.Office' {
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
         New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
-        [PSCustomObject]@{ Path = $path } | Import-PowerPointVBProject -Source $source -Hidden
+        [PSCustomObject]@{ Path = $path } | Import-PowerPointVBProject -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -260,7 +260,7 @@ InModuleScope 'Automation.Office' {
       It 'does not import VBProject when WhatIf is specified' {
         New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
         $ante = Get-ComparableVBProjectFromFile -LiteralPath $path
-        Import-PowerPointVBProject -Path $path -Source $source -Hidden -WhatIf
+        Import-PowerPointVBProject -Path $path -Source $source -WhatIf
         $post = Get-ComparableVBProjectFromFile -LiteralPath $path
         ($post | ConvertTo-Json) | Should-Be ($ante | ConvertTo-Json)
       }
@@ -269,9 +269,9 @@ InModuleScope 'Automation.Office' {
       It 'imports VBProject into a file protected with PasswordToOpen' {
         New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
 
-        { Import-PowerPointVBProject -Path $path -Source $source -Hidden } | Should-Throw
-        { Import-PowerPointVBProject -Path $path -Source $source -Hidden -PasswordToOpen (Get-Password) } | Should-Throw
-        { Import-PowerPointVBProject -Path $path -Source $source -Hidden -PasswordToOpen $password } | Should -Not -Throw
+        { Import-PowerPointVBProject -Path $path -Source $source } | Should-Throw
+        { Import-PowerPointVBProject -Path $path -Source $source -PasswordToOpen (Get-Password) } | Should-Throw
+        { Import-PowerPointVBProject -Path $path -Source $source -PasswordToOpen $password } | Should -Not -Throw
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path -PasswordToOpen $password
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
@@ -279,9 +279,9 @@ InModuleScope 'Automation.Office' {
       It 'imports VBProject into a file protected with PasswordToModify' {
         New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
 
-        { Import-PowerPointVBProject -Path $path -Source $source -Hidden } | Should-Throw
-        { Import-PowerPointVBProject -Path $path -Source $source -Hidden -PasswordToModify (Get-Password) } | Should-Throw
-        { Import-PowerPointVBProject -Path $path -Source $source -Hidden -PasswordToModify $password } | Should -Not -Throw
+        { Import-PowerPointVBProject -Path $path -Source $source } | Should-Throw
+        { Import-PowerPointVBProject -Path $path -Source $source -PasswordToModify (Get-Password) } | Should-Throw
+        { Import-PowerPointVBProject -Path $path -Source $source -PasswordToModify $password } | Should -Not -Throw
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path -PasswordToModify $password
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
@@ -291,7 +291,7 @@ InModuleScope 'Automation.Office' {
       It 'throws an error when read-only recommended presentation' {
         New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -ReadOnlyRecommended
 
-        { Import-PowerPointVBProject -Path $path -Source $source -Hidden } | Should-Throw
+        { Import-PowerPointVBProject -Path $path -Source $source } | Should-Throw
       }
     }
   }
@@ -306,7 +306,7 @@ InModuleScope 'Automation.Office' {
       It 'does not call the program when WhatIf is specified' {
         Mock -CommandName New-PowerPointObject -MockWith { throw }
 
-        Import-PowerPointVBProject -Path $path -Source $source -Hidden -WhatIf
+        Import-PowerPointVBProject -Path $path -Source $source -WhatIf
 
         Should-NotInvoke -CommandName New-PowerPointObject
       }

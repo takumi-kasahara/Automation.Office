@@ -105,6 +105,10 @@ function New-ExcelFile {
     Overwrites an existing file at `-Path`.
     Without this switch, the cmdlet stops when the destination file already exists.
 
+  .PARAMETER Hidden
+    Saves the workbook with its window hidden.
+    When specified, the file stores the hidden window state and opens without showing a window.
+
   .PARAMETER RemovePersonalInformation
     Removes personal information from the new workbook file.
 
@@ -133,6 +137,13 @@ function New-ExcelFile {
     ```
 
     Creates a file protected with an open password.
+
+  .EXAMPLE
+    ```powershell
+    New-ExcelFile -Path "$env:TEMP\Book.xlsx" -Hidden
+    ```
+
+    Creates a workbook whose window stays hidden when opened.
 
   .EXAMPLE
     ```powershell
@@ -171,6 +182,8 @@ function New-ExcelFile {
     [switch]
     $Force,
     [switch]
+    $Hidden,
+    [switch]
     $RemovePersonalInformation,
     [ScriptBlock]
     $Initialize
@@ -205,16 +218,21 @@ function New-ExcelFile {
     $app = New-ExcelObject
     try {
       # https://learn.microsoft.com/en-us/office/vba/api/excel.workbooks.add
-      $file = $app.Workbooks.Add()
+      $workbook = $app.Workbooks.Add()
       try {
+        if ($Hidden) {
+          for ($i = 1; $i -le $workbook.Windows.Count; $i++) {
+            $workbook.Windows($i).Visible = $false
+          }
+        }
         if ($RemovePersonalInformation) {
-          $file.RemovePersonalInformation = $true
+          $workbook.RemovePersonalInformation = $true
         }
         if ($Initialize) {
-          & $Initialize $file
+          & $Initialize $workbook
         }
         # https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.saveas
-        $file.SaveAs(
+        $workbook.SaveAs(
           $resolved                        # FileName
           , $FileFormat                    # FileFormat
           , $passwordToOpenString          # Password
@@ -223,7 +241,7 @@ function New-ExcelFile {
         )
         return Get-Item -LiteralPath $resolved -Force
       } finally {
-        $file.Close()
+        $workbook.Close()
       }
     } finally {
       try {
