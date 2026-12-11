@@ -21,7 +21,7 @@ Imports VBA project metadata and components into an Excel workbook.
 
 ```
 Import-ExcelVBProject [-Path] <string> -Source <string> [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Force] [-Hidden] [-WhatIf] [-Confirm]
+ [-PasswordToModify <securestring>] [-Force] [-WhatIf] [-Confirm]
 ```
 
 ## ALIASES
@@ -91,27 +91,6 @@ HelpMessage: ''
 ### -Force
 
 Forces import processing when a file is marked as read-only recommended.
-
-```yaml
-Type: System.Management.Automation.SwitchParameter
-DefaultValue: False
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -Hidden
-
-Imports while keeping the workbook window hidden.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter

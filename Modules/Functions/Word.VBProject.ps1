@@ -168,7 +168,7 @@ function Import-WordVBProject {
 
   .EXAMPLE
     ```powershell
-    Import-WordVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json" -Hidden
+    Import-WordVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json"
     ```
 
     Imports while keeping the Word window hidden.

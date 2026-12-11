@@ -105,6 +105,10 @@ function New-PowerPointFile {
 
     Without this switch, the cmdlet stops when the destination file already exists.
 
+  .PARAMETER Hidden
+    Creates the presentation without a window.
+    When specified, the presentation is created without a document window and PowerPoint stays hidden.
+
   .PARAMETER RemovePersonalInformation
     Removes personal information from the new presentation file.
 
@@ -133,6 +137,13 @@ function New-PowerPointFile {
     ```
 
     Creates a file protected with an open password.
+
+  .EXAMPLE
+    ```powershell
+    New-PowerPointFile -Path "$env:TEMP\Presentation.pptx" -Hidden
+    ```
+
+    Creates a presentation without displaying a PowerPoint window.
 
   .EXAMPLE
     ```powershell
@@ -171,6 +182,8 @@ function New-PowerPointFile {
     [switch]
     $Force,
     [switch]
+    $Hidden,
+    [switch]
     $RemovePersonalInformation,
     [ScriptBlock]
     $Initialize
@@ -204,23 +217,28 @@ function New-PowerPointFile {
     }
     $app = New-PowerPointObject
     try {
+      $withWindow = if ($Hidden) {
+        [MsoTriState]::msoFalse
+      } else {
+        [MsoTriState]::msoTrue
+      }
       # https://learn.microsoft.com/en-us/office/vba/api/powerpoint.presentations.add
-      $file = $app.Presentations.Add([MsoTriState]::msoFalse)
+      $presentation = $app.Presentations.Add($withWindow)
       try {
         if ($passwordToOpenString) {
-          $file.Password = $passwordToOpenString
+          $presentation.Password = $passwordToOpenString
         }
         if ($passwordToModifyString) {
-          $file.WritePassword = $passwordToModifyString
+          $presentation.WritePassword = $passwordToModifyString
         }
         if ($RemovePersonalInformation) {
-          $file.RemovePersonalInformation = [MsoTriState]::msoTrue
+          $presentation.RemovePersonalInformation = [MsoTriState]::msoTrue
         }
         if ($Initialize) {
-          & $Initialize $file
+          & $Initialize $presentation
         }
         # https://learn.microsoft.com/en-us/office/vba/api/powerpoint.presentation.savecopyas2
-        $file.SaveCopyAs2(
+        $presentation.SaveCopyAs2(
           $resolved                         # FileName
           , $FileFormat                     # FileFormat
           , [type]::Missing                 # EmbedTrueTypeFonts
@@ -228,7 +246,7 @@ function New-PowerPointFile {
         )
         return Get-Item -LiteralPath $resolved -Force
       } finally {
-        $file.Close()
+        $presentation.Close()
       }
     } finally {
       try {

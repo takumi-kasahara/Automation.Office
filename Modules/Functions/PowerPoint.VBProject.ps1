@@ -1,5 +1,4 @@
 ﻿using module .\VBProject.psm1
-using namespace System.Diagnostics.CodeAnalysis
 using namespace System.IO
 using namespace System.Text
 
@@ -144,9 +143,6 @@ function Import-PowerPointVBProject {
   .PARAMETER Source
     Specifies the source file path for `VBProject.json`.
 
-  .PARAMETER Hidden
-    Imports while keeping the presentation window hidden.
-
   .EXAMPLE
     ```powershell
     Import-PowerPointVBProject -Path "$env:TEMP\Presentation.pptm" -Source "$env:TEMP\VBProject.json"
@@ -172,7 +168,6 @@ function Import-PowerPointVBProject {
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([void])]
-  [SuppressMessage('PSReviewUnusedParameter', 'Hidden', Justification = 'Parameter controls presentation window visibility inside the action callback')]
   param (
     [Alias('FilePath', 'FullName')]
     [Parameter(Mandatory, Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
@@ -186,9 +181,7 @@ function Import-PowerPointVBProject {
     [Parameter(Mandatory)]
     [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
     [string]
-    $Source,
-    [switch]
-    $Hidden
+    $Source
   )
   process {
     if (-not $PSCmdlet.ShouldProcess($Path, "Import VBProject from $Source")) {
@@ -206,9 +199,6 @@ function Import-PowerPointVBProject {
         )
         if ($Presentation.ReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $Path))
-        }
-        if ($Presentation.Windows.Count -gt 0) {
-          $Presentation.Windows(1).Visible = -not $Hidden
         }
         Import-VBProject -VBProject $Presentation.VBProject -Source $Source -TargetExe 'POWERPNT.EXE'
         $Presentation.Save()

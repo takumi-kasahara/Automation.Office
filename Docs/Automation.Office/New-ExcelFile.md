@@ -21,8 +21,8 @@ Creates a new Excel workbook file.
 
 ```
 New-ExcelFile [-Path] <string> [-FileFormat <XlFileFormat>] [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-ReadOnlyRecommended] [-Force] [-RemovePersonalInformation]
- [-Initialize <scriptblock>] [-WhatIf] [-Confirm]
+ [-PasswordToModify <securestring>] [-ReadOnlyRecommended] [-Force] [-Hidden]
+ [-RemovePersonalInformation] [-Initialize <scriptblock>] [-WhatIf] [-Confirm]
 ```
 
 ## ALIASES
@@ -69,12 +69,21 @@ Creates a file protected with an open password.
 
 ```powershell
 
+New-ExcelFile -Path "$env:TEMP\Book.xlsx" -Hidden
+```
+
+Creates a workbook whose window stays hidden when opened.
+
+### EXAMPLE 5
+
+```powershell
+
 New-ExcelFile -Path "$env:TEMP\Book.xlsx" -ReadOnlyRecommended
 ```
 
 Creates a file that recommends opening as read-only.
 
-### EXAMPLE 5
+### EXAMPLE 6
 
 ```powershell
 
@@ -136,6 +145,28 @@ HelpMessage: ''
 
 Overwrites an existing file at `-Path`.
 Without this switch, the cmdlet stops when the destination file already exists.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Hidden
+
+Saves the workbook with its window hidden.
+When specified, the file stores the hidden window state and opens without showing a window.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter

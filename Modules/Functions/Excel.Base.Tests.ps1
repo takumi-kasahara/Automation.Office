@@ -100,6 +100,19 @@ InModuleScope 'Automation.Office' {
 
         Get-ExcelFileProperty -LiteralPath $path -Name RemovePersonalInformation | Should-BeTrue
       }
+      It 'creates a file with Hidden' {
+        New-ExcelFile -Path $path -Hidden
+
+        Open-ExcelFile -Path $path -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          for ($i = 1; $i -le $Workbook.Windows.Count; $i++) {
+            $Workbook.Windows($i).Visible | Should-BeFalse
+          }
+        }
+      }
       It 'creates a file with Initialize script block' {
         {
           New-ExcelFile -Path $path -Initialize {
