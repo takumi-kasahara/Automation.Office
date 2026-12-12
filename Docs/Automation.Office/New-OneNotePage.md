@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: New-OneNotePage
 ---
@@ -20,7 +20,7 @@ Creates a new page in a OneNote section.
 ### __AllParameterSets
 
 ```
-New-OneNotePage [-SectionId] <string> [-WhatIf] [-Confirm]
+New-OneNotePage [-SectionId] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

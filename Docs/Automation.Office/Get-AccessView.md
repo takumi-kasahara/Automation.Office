@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-AccessView
 ---
@@ -20,13 +20,13 @@ Gets views in Access database files.
 ### PathSet (Default)
 
 ```
-Get-AccessView [-Path] <string[]> [-Password <securestring>]
+Get-AccessView [-Path] <string[]> [-Password <securestring>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-AccessView -LiteralPath <string[]> [-Password <securestring>]
+Get-AccessView -LiteralPath <string[]> [-Password <securestring>] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Get-ExcelDocumentPropertyValue
 ---
@@ -21,14 +21,14 @@ Gets a single document property value from workbooks.
 
 ```
 Get-ExcelDocumentPropertyValue [-Path] <string[]> [[-Name] <string[]>]
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom]
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Get-ExcelDocumentPropertyValue [[-Name] <string[]>] -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom]
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -45,7 +45,6 @@ Wrapper for `Get-ExcelDocumentProperty` that returns only the value of `-Name`.
 ### EXAMPLE 1
 
 ```powershell
-
 Get-ExcelDocumentPropertyValue -Path "$env:TEMP\Workbook.xlsx" -Name Title
 ```
 
@@ -198,7 +197,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Object
 
-The value of the specified property.
+{{ Fill in the Description }}
 
 ## NOTES
 

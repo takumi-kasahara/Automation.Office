@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Export-AccessDatabase
 ---
@@ -22,7 +22,7 @@ Exports data from an Access database table to a text file or spreadsheet.
 ```
 Export-AccessDatabase [-Path] <string> -TableName <string> -Destination <string>
  [-Password <securestring>] [-Force] [-NoClobber] [-TransferType <AcTextTransferType>]
- [-CodePage <int>] [-WhatIf] [-Confirm]
+ [-CodePage <int>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### SpreadsheetSet
@@ -30,7 +30,7 @@ Export-AccessDatabase [-Path] <string> -TableName <string> -Destination <string>
 ```
 Export-AccessDatabase [-Path] <string> -TableName <string> -Destination <string>
  [-Password <securestring>] [-Force] [-NoClobber] [-SpreadsheetType <AcSpreadSheetType>]
- [-Range <string>] [-WhatIf] [-Confirm]
+ [-Range <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

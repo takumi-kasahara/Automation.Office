@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Open-PowerPointFile
 ---
@@ -21,7 +21,7 @@ Opens a PowerPoint presentation file.
 
 ```
 Open-PowerPointFile [-Path] <string> [-Application <__ComObject>] [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-ReadOnly] [-Action <scriptblock>]
+ [-PasswordToModify <securestring>] [-ReadOnly] [-Action <scriptblock>] [<CommonParameters>]
 ```
 
 ## ALIASES

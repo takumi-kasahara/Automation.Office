@@ -4,7 +4,7 @@ external help file: ImportPageContent.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: ImportPageContent.ps1
 ---
@@ -20,7 +20,7 @@ Imports OneNote page content from XML files.
 ### __AllParameterSets
 
 ```
-ImportPageContent.ps1
+ImportPageContent.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Set-ExcelDocumentProperty
 ---
@@ -22,7 +22,7 @@ Sets built-in or custom document properties on workbooks.
 ```
 Set-ExcelDocumentProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [-PassThru] [-Force]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
@@ -30,7 +30,7 @@ Set-ExcelDocumentProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
 ```
 Set-ExcelDocumentProperty [-Path] <string[]> [-InputObject] <psobject>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [-PassThru] [-Force]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
@@ -38,7 +38,7 @@ Set-ExcelDocumentProperty [-Path] <string[]> [-InputObject] <psobject>
 ```
 Set-ExcelDocumentProperty [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [-PassThru] [-Force]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
@@ -46,7 +46,7 @@ Set-ExcelDocumentProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ```
 Set-ExcelDocumentProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [-PassThru] [-Force]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -67,7 +67,6 @@ Use `-Force` to ignore the read-only recommended flag when opening a file.
 ### EXAMPLE 1
 
 ```powershell
-
 Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report'
 ```
 
@@ -76,7 +75,6 @@ Sets the `Title` built-in document property.
 ### EXAMPLE 2
 
 ```powershell
-
 Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyProperty -Value 'Custom value'
 ```
 
@@ -85,7 +83,6 @@ Sets the `MyProperty` custom document property.
 ### EXAMPLE 3
 
 ```powershell
-
 Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
 ```
 
@@ -94,7 +91,6 @@ Updates multiple built-in document properties in a single call.
 ### EXAMPLE 4
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Protected book' -PasswordToOpen $password -Force
 ```
@@ -104,7 +100,6 @@ Updates a protected workbook.
 ### EXAMPLE 5
 
 ```powershell
-
 Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report' -PassThru
 ```
 
@@ -427,7 +422,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-When `-PassThru` is specified.
+{{ Fill in the Description }}
 
 ### System.Void
 

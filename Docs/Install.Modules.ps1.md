@@ -4,7 +4,7 @@ external help file: Install.Modules.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Install.Modules.ps1
 ---
@@ -20,7 +20,7 @@ Configures Office and installs the modules into the current user's module folder
 ### __AllParameterSets
 
 ```
-Install.Modules.ps1
+Install.Modules.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

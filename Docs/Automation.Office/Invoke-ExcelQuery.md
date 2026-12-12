@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Invoke-ExcelQuery
 ---
@@ -21,26 +21,28 @@ Executes a SQL statement against Excel workbook files and returns rows or affect
 
 ```
 Invoke-ExcelQuery [-Path] <string[]> [-Table] <string[]> [-Address <string[]>] [-Columns <string[]>]
- [-NoHeader] [-NoIMEX] [-ReadOnly]
+ [-NoHeader] [-NoIMEX] [-ReadOnly] [<CommonParameters>]
 ```
 
 ### QueryPathSet
 
 ```
 Invoke-ExcelQuery [-Path] <string[]> [-Query] <string> [-NoHeader] [-NoIMEX] [-ReadOnly]
+ [<CommonParameters>]
 ```
 
 ### QueryLiteralPathSet
 
 ```
 Invoke-ExcelQuery [-Query] <string> -LiteralPath <string[]> [-NoHeader] [-NoIMEX] [-ReadOnly]
+ [<CommonParameters>]
 ```
 
 ### TableLiteralPathSet
 
 ```
 Invoke-ExcelQuery [-Table] <string[]> -LiteralPath <string[]> [-Address <string[]>]
- [-Columns <string[]>] [-NoHeader] [-NoIMEX] [-ReadOnly]
+ [-Columns <string[]>] [-NoHeader] [-NoIMEX] [-ReadOnly] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Set-PowerPointDocumentProperty
 ---
@@ -22,7 +22,7 @@ Sets built-in or custom document properties on presentations.
 ```
 Set-PowerPointDocumentProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
@@ -30,7 +30,7 @@ Set-PowerPointDocumentProperty [-Path] <string[]> [-Name] <string> [-Value] <Obj
 ```
 Set-PowerPointDocumentProperty [-Path] <string[]> [-InputObject] <psobject>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
@@ -38,7 +38,7 @@ Set-PowerPointDocumentProperty [-Path] <string[]> [-InputObject] <psobject>
 ```
 Set-PowerPointDocumentProperty [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
@@ -46,7 +46,7 @@ Set-PowerPointDocumentProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ```
 Set-PowerPointDocumentProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -66,7 +66,6 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-
 Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report'
 ```
 
@@ -75,7 +74,6 @@ Sets the `Title` built-in document property.
 ### EXAMPLE 2
 
 ```powershell
-
 Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Custom -Name MyProperty -Value 'Custom value'
 ```
 
@@ -84,7 +82,6 @@ Sets the `MyProperty` custom document property.
 ### EXAMPLE 3
 
 ```powershell
-
 Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
 ```
 
@@ -93,7 +90,6 @@ Updates multiple built-in document properties in a single call.
 ### EXAMPLE 4
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Protected deck' -PasswordToOpen $password
 ```
@@ -103,7 +99,6 @@ Updates a protected presentation.
 ### EXAMPLE 5
 
 ```powershell
-
 Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report' -PassThru
 ```
 
@@ -405,7 +400,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-When `-PassThru` is specified.
+{{ Fill in the Description }}
 
 ### System.Void
 

@@ -4,7 +4,7 @@ external help file: Compile.OfficeScripts.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Compile.OfficeScripts.ps1
 ---
@@ -20,7 +20,7 @@ Compiles the TypeScript sources into Office Scripts.
 ### __AllParameterSets
 
 ```
-Compile.OfficeScripts.ps1
+Compile.OfficeScripts.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

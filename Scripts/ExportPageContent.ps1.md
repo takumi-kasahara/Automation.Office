@@ -4,7 +4,7 @@ external help file: ExportPageContent.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: ExportPageContent.ps1
 ---
@@ -20,7 +20,7 @@ Exports OneNote page content to XML files.
 ### __AllParameterSets
 
 ```
-ExportPageContent.ps1
+ExportPageContent.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

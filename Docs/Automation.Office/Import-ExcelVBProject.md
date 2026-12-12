@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Import-ExcelVBProject
 ---
@@ -21,7 +21,7 @@ Imports VBA project metadata and components into an Excel workbook.
 
 ```
 Import-ExcelVBProject [-Path] <string> -Source <string> [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Force] [-WhatIf] [-Confirm]
+ [-PasswordToModify <securestring>] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

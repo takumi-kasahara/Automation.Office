@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-ExcelTableColumn
 ---
@@ -21,13 +21,14 @@ Gets table column metadata in Excel workbook files.
 
 ```
 Get-ExcelTableColumn [-Path] <string[]> [-Table] <string[]> [-Password <securestring>] [-ReadOnly]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Get-ExcelTableColumn [-Table] <string[]> -LiteralPath <string[]> [-Password <securestring>]
- [-ReadOnly]
+ [-ReadOnly] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Import-AccessDatabase
 ---
@@ -22,7 +22,7 @@ Imports data from a text file or spreadsheet into an Access database table.
 ```
 Import-AccessDatabase [-Path] <string> -Source <string> -TableName <string>
  [-Password <securestring>] [-TransferType <AcTextTransferType>] [-CodePage <int>] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### SpreadsheetSet
@@ -30,7 +30,7 @@ Import-AccessDatabase [-Path] <string> -Source <string> -TableName <string>
 ```
 Import-AccessDatabase [-Path] <string> -Source <string> -TableName <string>
  [-Password <securestring>] [-SpreadsheetType <AcSpreadSheetType>] [-Range <string>] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

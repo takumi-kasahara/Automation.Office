@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Set-AccessFileProperty
 ---
@@ -21,28 +21,28 @@ Sets database file properties.
 
 ```
 Set-AccessFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
- [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm]
+ [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
 
 ```
 Set-AccessFileProperty [-Path] <string[]> [-InputObject] <psobject> [-Password <securestring>]
- [-PassThru] [-WhatIf] [-Confirm]
+ [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
 
 ```
 Set-AccessFileProperty [-InputObject] <psobject> -LiteralPath <string[]> [-Password <securestring>]
- [-PassThru] [-WhatIf] [-Confirm]
+ [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
 
 ```
 Set-AccessFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
- [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm]
+ [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: New-WordFile
 ---
@@ -22,7 +22,7 @@ Creates a new Word document file.
 ```
 New-WordFile [-Path] <string> [-FileFormat <WdSaveFormat>] [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-ReadOnlyRecommended] [-Force] [-RemovePersonalInformation]
- [-Initialize <scriptblock>] [-WhatIf] [-Confirm]
+ [-Initialize <scriptblock>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

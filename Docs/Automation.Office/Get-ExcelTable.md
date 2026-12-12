@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-ExcelTable
 ---
@@ -20,13 +20,13 @@ Gets tables in Excel workbook files.
 ### PathSet (Default)
 
 ```
-Get-ExcelTable [-Path] <string[]> [-Password <securestring>] [-ReadOnly]
+Get-ExcelTable [-Path] <string[]> [-Password <securestring>] [-ReadOnly] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-ExcelTable -LiteralPath <string[]> [-Password <securestring>] [-ReadOnly]
+Get-ExcelTable -LiteralPath <string[]> [-Password <securestring>] [-ReadOnly] [<CommonParameters>]
 ```
 
 ## ALIASES

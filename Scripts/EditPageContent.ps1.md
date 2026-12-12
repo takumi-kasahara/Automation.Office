@@ -4,7 +4,7 @@ external help file: EditPageContent.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: EditPageContent.ps1
 ---
@@ -20,7 +20,7 @@ Edits page content in OneNote documents by removing language attributes.
 ### __AllParameterSets
 
 ```
-EditPageContent.ps1
+EditPageContent.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

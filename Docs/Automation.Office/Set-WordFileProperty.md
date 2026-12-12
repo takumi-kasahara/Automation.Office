@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Set-WordFileProperty
 ---
@@ -22,14 +22,14 @@ Sets document file properties.
 ```
 Set-WordFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
 
 ```
 Set-WordFileProperty [-Path] <string[]> [-InputObject] <psobject> [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-PassThru] [-WhatIf] [-Confirm]
+ [-PasswordToModify <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
@@ -37,7 +37,7 @@ Set-WordFileProperty [-Path] <string[]> [-InputObject] <psobject> [-PasswordToOp
 ```
 Set-WordFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
@@ -45,7 +45,7 @@ Set-WordFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ```
 Set-WordFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

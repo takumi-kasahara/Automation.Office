@@ -4,7 +4,7 @@ external help file: Decompile.OfficeMacros.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Decompile.OfficeMacros.ps1
 ---
@@ -20,7 +20,7 @@ Extracts the VBA projects from the Office files.
 ### __AllParameterSets
 
 ```
-Decompile.OfficeMacros.ps1 [-Release]
+Decompile.OfficeMacros.ps1 [-Release] [<CommonParameters>]
 ```
 
 ## ALIASES

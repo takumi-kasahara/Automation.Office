@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-AccessViewColumn
 ---
@@ -21,12 +21,14 @@ Gets view column metadata in Access database files.
 
 ```
 Get-AccessViewColumn [-Path] <string[]> [-View] <string[]> [-Password <securestring>]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Get-AccessViewColumn [-View] <string[]> -LiteralPath <string[]> [-Password <securestring>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

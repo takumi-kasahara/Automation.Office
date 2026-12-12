@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-WordFileProperty
 ---
@@ -21,14 +21,14 @@ Gets document file properties.
 
 ```
 Get-WordFileProperty [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Depth <int>]
+ [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Get-WordFileProperty [[-Name] <string[]>] -LiteralPath <string[]> [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Depth <int>]
+ [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ## ALIASES

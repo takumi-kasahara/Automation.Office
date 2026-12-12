@@ -33,3 +33,6 @@ ForEach-Object { Get-Command -Name $_.FullName } |
 ForEach-Object { New-MarkdownCommandHelp -CommandInfo $_ -OutputFolder $scripts -Force }
 npx.cmd prettier --write "$scripts/{,**/}*.md"
 npx.cmd markdownlint-cli2 --fix "$scripts/{,**/}*.md"
+
+(Get-Module -Name Microsoft.PowerShell.PlatyPS).Version.ToString() |
+Out-File -LiteralPath ($docs | Join-Path -ChildPath 'PlatyPS.Version.txt') -Encoding utf8

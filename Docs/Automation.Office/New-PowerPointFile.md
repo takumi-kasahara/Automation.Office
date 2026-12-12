@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: New-PowerPointFile
 ---
@@ -23,6 +23,7 @@ Creates a new PowerPoint presentation file.
 New-PowerPointFile [-Path] <string> [-FileFormat <PpSaveAsFileType>]
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-ReadOnlyRecommended] [-Force]
  [-Hidden] [-RemovePersonalInformation] [-Initialize <scriptblock>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

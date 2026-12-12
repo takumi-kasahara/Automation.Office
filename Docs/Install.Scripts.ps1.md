@@ -4,7 +4,7 @@ external help file: Install.Scripts.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Install.Scripts.ps1
 ---
@@ -20,7 +20,7 @@ Configures Office and installs the macros and Office Scripts.
 ### __AllParameterSets
 
 ```
-Install.Scripts.ps1
+Install.Scripts.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: RegisterCommandBars.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: RegisterCommandBars.ps1
 ---
@@ -20,7 +20,7 @@ Registers CommandBar configurations from Excel VBA to the Excel ribbon.
 ### __AllParameterSets
 
 ```
-RegisterCommandBars.ps1
+RegisterCommandBars.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

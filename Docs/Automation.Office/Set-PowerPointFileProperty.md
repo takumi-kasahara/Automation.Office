@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Set-PowerPointFileProperty
 ---
@@ -22,7 +22,7 @@ Sets presentation file properties.
 ```
 Set-PowerPointFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
@@ -30,7 +30,7 @@ Set-PowerPointFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
 ```
 Set-PowerPointFileProperty [-Path] <string[]> [-InputObject] <psobject>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
@@ -38,7 +38,7 @@ Set-PowerPointFileProperty [-Path] <string[]> [-InputObject] <psobject>
 ```
 Set-PowerPointFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
@@ -46,7 +46,7 @@ Set-PowerPointFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ```
 Set-PowerPointFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

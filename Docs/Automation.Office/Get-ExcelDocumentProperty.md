@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Get-ExcelDocumentProperty
 ---
@@ -21,14 +21,14 @@ Gets document properties from workbooks.
 
 ```
 Get-ExcelDocumentProperty [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Custom]
+ [-PasswordToModify <securestring>] [-Custom] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Get-ExcelDocumentProperty [[-Name] <string[]>] -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom]
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Custom] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -47,7 +47,6 @@ When `-Custom` is specified, the cmdlet reads custom document properties instead
 ### EXAMPLE 1
 
 ```powershell
-
 Get-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title
 ```
 
@@ -56,7 +55,6 @@ Gets the built-in `Title` property from a file.
 ### EXAMPLE 2
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Get-ExcelDocumentProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Name Title
 ```
@@ -66,7 +64,6 @@ Gets properties from a file protected with an open password.
 ### EXAMPLE 3
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Get-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -PasswordToModify $password -Name Title
 ```
@@ -76,7 +73,6 @@ Gets properties from a file protected with a modify password.
 ### EXAMPLE 4
 
 ```powershell
-
 Get-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyCustomProperty
 ```
 
@@ -233,7 +229,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-Each NoteProperty corresponds to a file property.
+{{ Fill in the Description }}
 
 ## NOTES
 

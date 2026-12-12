@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: New-AccessFile
 ---
@@ -22,7 +22,7 @@ Creates a new Access database file.
 ```
 New-AccessFile [-Path] <string> [-FileFormat <AcNewDatabaseFormat>] [-Password <securestring>]
  [-Force] [-RemovePersonalInformation] [-InitializeDb <scriptblock>]
- [-InitializeProject <scriptblock>] [-WhatIf] [-Confirm]
+ [-InitializeProject <scriptblock>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

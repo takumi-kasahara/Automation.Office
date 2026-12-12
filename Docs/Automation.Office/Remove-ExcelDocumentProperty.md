@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Remove-ExcelDocumentProperty
 ---
@@ -22,7 +22,7 @@ Removes document properties from workbooks.
 ```
 Remove-ExcelDocumentProperty [-Path] <string[]> [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-RemoveDocInfoType <XlRemoveDocInfoType>] [-Force] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
@@ -30,7 +30,7 @@ Remove-ExcelDocumentProperty [-Path] <string[]> [-PasswordToOpen <securestring>]
 ```
 Remove-ExcelDocumentProperty -LiteralPath <string[]> [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-RemoveDocInfoType <XlRemoveDocInfoType>] [-Force] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

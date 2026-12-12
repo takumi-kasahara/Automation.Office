@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Export-OneNotePageContent
 ---
@@ -21,7 +21,7 @@ Exports a OneNote page's content as an XML file.
 
 ```
 Export-OneNotePageContent [-Id] <string> [-Destination] <string> [[-PageInfo] <PageInfo>] [-Force]
- [-NoClobber] [-UseName] [-WhatIf] [-Confirm]
+ [-NoClobber] [-UseName] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

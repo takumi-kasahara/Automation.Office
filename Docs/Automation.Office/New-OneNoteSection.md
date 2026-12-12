@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: New-OneNoteSection
 ---
@@ -20,13 +20,13 @@ Creates a new OneNote section file.
 ### PathSet (Default)
 
 ```
-New-OneNoteSection [-Path] <string> [-WhatIf] [-Confirm]
+New-OneNoteSection [-Path] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ParentIdSet
 
 ```
-New-OneNoteSection [-Path] <string> -ParentId <string> [-WhatIf] [-Confirm]
+New-OneNoteSection [-Path] <string> -ParentId <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

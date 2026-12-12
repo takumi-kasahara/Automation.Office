@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Invoke-AccessQuery
 ---
@@ -21,40 +21,42 @@ Executes a SQL statement against Access database files and returns rows or affec
 
 ```
 Invoke-AccessQuery [-Path] <string[]> [-Table] <string[]> [-Columns <string[]>]
- [-Password <securestring>]
+ [-Password <securestring>] [<CommonParameters>]
 ```
 
 ### QueryPathSet
 
 ```
 Invoke-AccessQuery [-Path] <string[]> [-Query] <string> [-Password <securestring>]
+ [<CommonParameters>]
 ```
 
 ### ViewPathSet
 
 ```
 Invoke-AccessQuery [-Path] <string[]> [-View] <string[]> [-Columns <string[]>]
- [-Password <securestring>]
+ [-Password <securestring>] [<CommonParameters>]
 ```
 
 ### QueryLiteralPathSet
 
 ```
 Invoke-AccessQuery [-Query] <string> -LiteralPath <string[]> [-Password <securestring>]
+ [<CommonParameters>]
 ```
 
 ### ViewLiteralPathSet
 
 ```
 Invoke-AccessQuery [-View] <string[]> -LiteralPath <string[]> [-Columns <string[]>]
- [-Password <securestring>]
+ [-Password <securestring>] [<CommonParameters>]
 ```
 
 ### TableLiteralPathSet
 
 ```
 Invoke-AccessQuery [-Table] <string[]> -LiteralPath <string[]> [-Columns <string[]>]
- [-Password <securestring>]
+ [-Password <securestring>] [<CommonParameters>]
 ```
 
 ## ALIASES

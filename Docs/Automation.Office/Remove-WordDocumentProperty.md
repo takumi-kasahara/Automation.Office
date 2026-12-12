@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Remove-WordDocumentProperty
 ---
@@ -22,6 +22,7 @@ Removes document properties from documents.
 ```
 Remove-WordDocumentProperty [-Path] <string[]> [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-RemoveDocInfoType <WdRemoveDocInfoType>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
@@ -29,6 +30,7 @@ Remove-WordDocumentProperty [-Path] <string[]> [-PasswordToOpen <securestring>]
 ```
 Remove-WordDocumentProperty -LiteralPath <string[]> [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-RemoveDocInfoType <WdRemoveDocInfoType>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

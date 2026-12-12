@@ -4,7 +4,7 @@ external help file: Build.Modules.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 12/13/2026
 PlatyPS schema version: 2024-05-01
 title: Build.Modules.ps1
 ---
@@ -20,7 +20,7 @@ Builds the modules and creates NuGet packages.
 ### __AllParameterSets
 
 ```
-Build.Modules.ps1
+Build.Modules.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

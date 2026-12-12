@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Import-OneNoteHierarchy
 ---
@@ -20,13 +20,13 @@ Imports a OneNote hierarchy XML file into OneNote.
 ### PathSet
 
 ```
-Import-OneNoteHierarchy [-Path] <string[]> [-WhatIf] [-Confirm]
+Import-OneNoteHierarchy [-Path] <string[]> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Import-OneNoteHierarchy -LiteralPath <string[]> [-WhatIf] [-Confirm]
+Import-OneNoteHierarchy -LiteralPath <string[]> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

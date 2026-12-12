@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-PowerPointSpeakerNote
 ---
@@ -21,14 +21,14 @@ Gets speaker notes from one or more PowerPoint presentation files.
 
 ```
 Get-PowerPointSpeakerNote [-Path] <string[]> [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Range <string>] [-Force]
+ [-PasswordToModify <securestring>] [-Range <string>] [-Force] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Get-PowerPointSpeakerNote -LiteralPath <string[]> [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Range <string>] [-Force]
+ [-PasswordToModify <securestring>] [-Range <string>] [-Force] [<CommonParameters>]
 ```
 
 ## ALIASES

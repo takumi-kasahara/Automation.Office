@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Export-AccessVBProject
 ---
@@ -22,7 +22,7 @@ Exports VBA project metadata and components from an Access database.
 ```
 Export-AccessVBProject [-Path] <string> -Destination <string> [-Password <securestring>]
  [-ComponentRoot <string>] [-Force] [-NoClobber] [-IncludeAcObjectType <AcObjectType[]>]
- [-ExcludeAcObjectType <AcObjectType[]>] [-WhatIf] [-Confirm]
+ [-ExcludeAcObjectType <AcObjectType[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

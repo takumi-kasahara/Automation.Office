@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Set-ExcelFileProperty
 ---
@@ -22,14 +22,14 @@ Sets workbook file properties.
 ```
 Set-ExcelFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
 
 ```
 Set-ExcelFileProperty [-Path] <string[]> [-InputObject] <psobject> [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf] [-Confirm]
+ [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
@@ -37,7 +37,7 @@ Set-ExcelFileProperty [-Path] <string[]> [-InputObject] <psobject> [-PasswordToO
 ```
 Set-ExcelFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
@@ -45,7 +45,7 @@ Set-ExcelFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ```
 Set-ExcelFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

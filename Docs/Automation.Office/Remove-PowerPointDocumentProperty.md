@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Remove-PowerPointDocumentProperty
 ---
@@ -22,6 +22,7 @@ Removes document properties from presentations.
 ```
 Remove-PowerPointDocumentProperty [-Path] <string[]> [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-RemoveDocInfoType <PpRemoveDocInfoType>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
@@ -29,6 +30,7 @@ Remove-PowerPointDocumentProperty [-Path] <string[]> [-PasswordToOpen <securestr
 ```
 Remove-PowerPointDocumentProperty -LiteralPath <string[]> [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-RemoveDocInfoType <PpRemoveDocInfoType>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

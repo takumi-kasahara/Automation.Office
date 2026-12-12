@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Export-ExcelVBProject
 ---
@@ -22,7 +22,7 @@ Exports VBA project metadata and components from an Excel workbook.
 ```
 Export-ExcelVBProject [-Path] <string> -Destination <string> [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-ComponentRoot <string>] [-Force] [-NoClobber] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
