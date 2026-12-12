@@ -19,7 +19,7 @@ Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 
 $root = Resolve-Path -LiteralPath '.\Office Scripts'
-Get-ChildItem -LiteralPath $root -Filter '*.ts' |
+Get-ChildItem -LiteralPath $root -File -Filter '*.ts' |
 Where-Object { $_.Name -notlike '*.d.ts' } |
 ForEach-Object {
   $source = [Path]::ChangeExtension($_.FullName, '.osts')

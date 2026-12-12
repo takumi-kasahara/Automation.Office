@@ -28,7 +28,7 @@ Compress-Archive -Path "$output/*" -Destination "$output.$(Get-Date -Format 'yyy
 
 $activity = 'Importing PageContents'
 try {
-  Get-ChildItem -LiteralPath $output -Filter '*.xml' |
+  Get-ChildItem -LiteralPath $output -File -Filter '*.xml' |
   ForEach-Object {
     Write-Progress -Activity $activity -Status "Importing: $($_.Name)"
     Import-OneNotePageContent -LiteralPath $_.FullName

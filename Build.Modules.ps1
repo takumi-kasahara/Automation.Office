@@ -19,17 +19,13 @@ if ($PSEdition -ne 'Desktop') {
 }
 
 $bin = '.\Bin'
+$modules = '.\Modules'
 if (-not (Test-Path -LiteralPath $bin)) {
   New-Item -Path $bin -ItemType Directory | Out-Null
 }
 
-Get-ChildItem -Path '.\Modules\*.psd1' -File |
+Get-ChildItem -LiteralPath $modules -File -Filter '*.psd1' |
 ForEach-Object {
-  try {
-    Test-ModuleManifest -Path $_ -ErrorAction Stop
-  } catch {
-    Write-Warning -Message $_.Exception.Message
-    exit 1
-  }
-  Compress-PSResource -Path '.\Modules' -DestinationPath '.\Bin' -PassThru
+  Test-ModuleManifest -Path $_.FullName -ErrorAction Stop
+  Compress-PSResource -Path $modules -DestinationPath $bin -PassThru
 }

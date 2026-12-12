@@ -19,42 +19,46 @@ function Wait-Path {
     Specifies the path to test without wildcard interpretation. Same as Test-Path -LiteralPath.
 
   .PARAMETER Filter
-    Same as Test-Path -Filter.
+    Same as `Test-Path -Filter`.
 
   .PARAMETER Include
-    Same as Test-Path -Include.
+    Same as `Test-Path -Include`.
 
   .PARAMETER Exclude
-    Same as Test-Path -Exclude.
+    Same as `Test-Path -Exclude`.
 
   .PARAMETER PathType
-    Same as Test-Path -PathType.
+    Same as `Test-Path -PathType`.
 
   .PARAMETER NewerThan
-    Same as Test-Path -NewerThan.
+    Same as `Test-Path -NewerThan`.
 
   .PARAMETER OlderThan
-    Same as Test-Path -OlderThan.
+    Same as `Test-Path -OlderThan`.
 
   .PARAMETER Credential
-    Same as Test-Path -Credential.
+    Same as `Test-Path -Credential`.
 
   .PARAMETER Seconds
-    Specifies the wait time between attempts in seconds. Same as Start-Sleep -Seconds.
+    Specifies the wait time between attempts in seconds. Same as `Start-Sleep -Seconds`.
 
   .PARAMETER Milliseconds
-    Specifies the wait time between attempts in milliseconds. Same as Start-Sleep -Milliseconds. The default is 100.
+    Specifies the wait time between attempts in milliseconds. Same as `Start-Sleep -Milliseconds`. The default is 100.
 
   .PARAMETER Count
     Specifies the maximum number of attempts. The default is 10.
 
   .EXAMPLE
+    ```powershell
     Wait-Path -LiteralPath 'C:\temp\file.txt'
+    ```
 
     Tests the path up to 10 times with 100 milliseconds between attempts.
 
   .EXAMPLE
+    ```powershell
     Wait-Path -Path 'C:\temp\*.txt' -Seconds 1 -Count 5
+    ```
 
     Tests the path up to 5 times with 1 second between attempts.
 

@@ -29,7 +29,7 @@ Compress-Archive -Path "$output/*" -Destination "$output.$(Get-Date -Format 'yyy
 
 $activity = 'Importing Hierarchies'
 try {
-  Get-ChildItem -LiteralPath $output -Filter '*.xml' |
+  Get-ChildItem -LiteralPath $output -File -Filter '*.xml' |
   ForEach-Object {
     Write-Progress -Activity $activity -Status "Importing: $($_.Name)"
     Import-OneNoteHierarchy -LiteralPath $_.FullName

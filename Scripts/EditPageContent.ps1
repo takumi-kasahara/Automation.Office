@@ -33,7 +33,7 @@ if (-not (Test-Path -LiteralPath $output)) {
 
 Compress-Archive -Path "$output/*" -Destination "$output.$(Get-Date -Format 'yyyyMMddHHmmss').zip"
 
-Get-ChildItem -LiteralPath $output -Filter '*.xml' |
+Get-ChildItem -LiteralPath $output -File -Filter '*.xml' |
 ForEach-Object {
   $path = $_.FullName
   $xml = [XmlDocument]::new()
