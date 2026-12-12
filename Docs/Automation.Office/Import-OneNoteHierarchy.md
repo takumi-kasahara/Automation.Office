@@ -44,7 +44,6 @@ Accepts files by path (with wildcard support) or by literal path.
 ### EXAMPLE 1
 
 ```powershell
-
 $notebookId = New-OneNoteNotebook -Path 'C:\Notes\Work'
 $xmlFile = Export-OneNoteHierarchy -Id $notebookId -Destination $env:TEMP
 Import-OneNoteHierarchy -LiteralPath $xmlFile.FullName
@@ -55,7 +54,6 @@ Exports the hierarchy of a notebook and re-imports it from the XML file.
 ### EXAMPLE 2
 
 ```powershell
-
 Get-ChildItem -Path "$env:TEMP\*.hierarchy.xml" | Import-OneNoteHierarchy
 ```
 

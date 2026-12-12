@@ -5,7 +5,7 @@ using namespace System.Diagnostics.CodeAnalysis
 
 Set-StrictMode -Version Latest
 
-function Get-ExcelDocumentProperty {
+function Get-WorkbookProperty {
   <#
   .SYNOPSIS
     Gets document properties from workbooks.
@@ -35,7 +35,7 @@ function Get-ExcelDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Get-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title
+    Get-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title
     ```
 
     Gets the built-in `Title` property from a file.
@@ -43,7 +43,7 @@ function Get-ExcelDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-ExcelDocumentProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Name Title
+    Get-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Name Title
     ```
 
     Gets properties from a file protected with an open password.
@@ -51,14 +51,14 @@ function Get-ExcelDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -PasswordToModify $password -Name Title
+    Get-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -PasswordToModify $password -Name Title
     ```
 
     Gets properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyCustomProperty
+    Get-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyCustomProperty
     ```
 
     Gets a custom document property.
@@ -93,7 +93,7 @@ function Get-ExcelDocumentProperty {
     $Custom
   )
   begin {
-    $app = New-ExcelObject
+    $app = New-WorkbookObject
   }
   process {
     try {
@@ -107,12 +107,12 @@ function Get-ExcelDocumentProperty {
       }
       $items |
       ForEach-Object {
-        Open-ExcelFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-WorkbookFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
           )
-          $properties = Get-DocumentProperty -InputObject $Workbook -Name $Name -Custom:$Custom
+          $properties = Get-CoreDocumentProperty -InputObject $Workbook -Name $Name -Custom:$Custom
           $missingNames = @(if ($Name) {
               @(
                 $Name |
@@ -156,13 +156,13 @@ function Get-ExcelDocumentProperty {
     }
   }
 }
-function Get-ExcelDocumentPropertyValue {
+function Get-WorkbookPropertyValue {
   <#
   .SYNOPSIS
     Gets a single document property value from workbooks.
 
   .DESCRIPTION
-    Wrapper for `Get-ExcelDocumentProperty` that returns only the value of `-Name`.
+    Wrapper for `Get-WorkbookProperty` that returns only the value of `-Name`.
 
   .PARAMETER Path
     Specifies workbook paths. Wildcards are supported.
@@ -184,11 +184,11 @@ function Get-ExcelDocumentPropertyValue {
 
   .EXAMPLE
     ```powershell
-    Get-ExcelDocumentPropertyValue -Path "$env:TEMP\Workbook.xlsx" -Name Title
+    Get-WorkbookPropertyValue -Path "$env:TEMP\Workbook.xlsx" -Name Title
     ```
 
   .NOTES
-    This cmdlet calls `Get-ExcelDocumentProperty` internally.
+    This cmdlet calls `Get-WorkbookProperty` internally.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([object])]
@@ -215,11 +215,11 @@ function Get-ExcelDocumentPropertyValue {
     $Custom
   )
   process {
-    Get-ExcelDocumentProperty @PSBoundParameters |
+    Get-WorkbookProperty @PSBoundParameters |
     ForEach-Object { $_.PSObject.Properties | Select-Object -ExpandProperty Value }
   }
 }
-function Set-ExcelDocumentProperty {
+function Set-WorkbookProperty {
   <#
   .SYNOPSIS
     Sets built-in or custom document properties on workbooks.
@@ -264,21 +264,21 @@ function Set-ExcelDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report'
+    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report'
     ```
 
     Sets the `Title` built-in document property.
 
   .EXAMPLE
     ```powershell
-    Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyProperty -Value 'Custom value'
+    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyProperty -Value 'Custom value'
     ```
 
     Sets the `MyProperty` custom document property.
 
   .EXAMPLE
     ```powershell
-    Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
     ```
 
     Updates multiple built-in document properties in a single call.
@@ -286,14 +286,14 @@ function Set-ExcelDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Protected book' -PasswordToOpen $password -Force
+    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Protected book' -PasswordToOpen $password -Force
     ```
 
     Updates a protected workbook.
 
   .EXAMPLE
     ```powershell
-    Set-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report' -PassThru
+    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report' -PassThru
     ```
 
     Updates the `Title` built-in document property and returns the updated property object.
@@ -343,7 +343,7 @@ function Set-ExcelDocumentProperty {
     $Force
   )
   begin {
-    $app = New-ExcelObject
+    $app = New-WorkbookObject
   }
   process {
     try {
@@ -373,7 +373,7 @@ function Set-ExcelDocumentProperty {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-ExcelFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+        Open-WorkbookFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -383,10 +383,10 @@ function Set-ExcelDocumentProperty {
           }
           switch -Exact -CaseSensitive ($parameterSetName) {
             { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-              $Workbook.Saved = -not (Set-DocumentProperty -InputObject $Workbook -Properties ([PSCustomObject]@{ $Name = $Value }) -Custom:$Custom)
+              $Workbook.Saved = -not (Set-CoreDocumentProperty -InputObject $Workbook -Properties ([PSCustomObject]@{ $Name = $Value }) -Custom:$Custom)
             }
             { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-              $Workbook.Saved = -not (Set-DocumentProperty -InputObject $Workbook -Properties $InputObject -Custom:$Custom)
+              $Workbook.Saved = -not (Set-CoreDocumentProperty -InputObject $Workbook -Properties $InputObject -Custom:$Custom)
             }
           }
           if (-not $Workbook.Saved) {
@@ -395,10 +395,10 @@ function Set-ExcelDocumentProperty {
           if ($PassThru) {
             switch -Exact -CaseSensitive ($parameterSetName) {
               { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-                return Get-DocumentProperty -InputObject $Workbook -Name $Name -Custom:$Custom
+                return Get-CoreDocumentProperty -InputObject $Workbook -Name $Name -Custom:$Custom
               }
               { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-                return Get-DocumentProperty -InputObject $Workbook -Name $InputObject.PSObject.Properties.Name -Custom:$Custom
+                return Get-CoreDocumentProperty -InputObject $Workbook -Name $InputObject.PSObject.Properties.Name -Custom:$Custom
               }
             }
           }
@@ -433,7 +433,7 @@ function Set-ExcelDocumentProperty {
     }
   }
 }
-function Remove-ExcelDocumentProperty {
+function Remove-WorkbookProperty {
   <#
   .SYNOPSIS
     Removes document properties from workbooks.
@@ -465,7 +465,7 @@ function Remove-ExcelDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Remove-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx"
+    Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx"
     ```
 
     Removes document properties from a file.
@@ -473,14 +473,14 @@ function Remove-ExcelDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Remove-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Force
+    Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Force
     ```
 
     Removes document properties from a protected workbook.
 
   .EXAMPLE
     ```powershell
-    Remove-ExcelDocumentProperty -Path "$env:TEMP\Workbook.xlsx" -RemoveDocInfoType xlRDIAll
+    Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -RemoveDocInfoType xlRDIAll
     ```
 
     Removes all supported document information categories.
@@ -512,7 +512,7 @@ function Remove-ExcelDocumentProperty {
     $Force
   )
   begin {
-    $app = New-ExcelObject
+    $app = New-WorkbookObject
   }
   process {
     try {
@@ -533,7 +533,7 @@ function Remove-ExcelDocumentProperty {
         if ($_.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
-        Open-ExcelFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+        Open-WorkbookFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook

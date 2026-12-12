@@ -30,28 +30,28 @@ InModuleScope 'Automation.Office' {
       return $TestDrive | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
     }
   }
-  Describe 'New-ExcelFile' {
+  Describe 'New-WorkbookFile' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'creates a file at the requested path' {
-        $item = New-ExcelFile -Path $path
+        $item = New-WorkbookFile -Path $path
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType ([System.IO.FileInfo])
         $item.FullName | Should-Be ([Path]::GetFullPath($path))
       }
       It 'creates a file by Path with ValueFromPipeline' {
-        $item = $path | New-ExcelFile
+        $item = $path | New-WorkbookFile
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType ([System.IO.FileInfo])
         $item.FullName | Should-Be ([Path]::GetFullPath($path))
       }
       It 'creates a file by Path with ValueFromPipelineByPropertyName' {
-        $item = [PSCustomObject]@{ FullName = $path } | New-ExcelFile
+        $item = [PSCustomObject]@{ FullName = $path } | New-WorkbookFile
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType ([System.IO.FileInfo])
@@ -62,7 +62,7 @@ InModuleScope 'Automation.Office' {
       It 'overwrites an existing workbook when Force is specified' {
         New-Item -Path $path -ItemType File | Out-Null
 
-        New-ExcelFile -Path $path -Force -Confirm
+        New-WorkbookFile -Path $path -Force -Confirm
 
         (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan 0
       }
@@ -70,40 +70,40 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'creates a file using the requested file format' {
         $path = Get-TempFile -Extension '.xlsm'
-        $item = New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        $item = New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType ([System.IO.FileInfo])
         $item.FullName | Should-Be ([Path]::GetFullPath($path))
       }
       It 'creates a file with PasswordToOpen' {
-        $item = New-ExcelFile -Path $path -PasswordToOpen $password
+        $item = New-WorkbookFile -Path $path -PasswordToOpen $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType ([System.IO.FileInfo])
         $item.FullName | Should-Be ([Path]::GetFullPath($path))
       }
       It 'creates a file with PasswordToModify' {
-        $item = New-ExcelFile -Path $path -PasswordToModify $password
+        $item = New-WorkbookFile -Path $path -PasswordToModify $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType ([System.IO.FileInfo])
         $item.FullName | Should-Be ([Path]::GetFullPath($path))
       }
       It 'creates a file with ReadOnlyRecommended' {
-        New-ExcelFile -Path $path -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -ReadOnlyRecommended
 
-        Get-ExcelFileProperty -LiteralPath $path -Name ReadOnlyRecommended | Should-BeTrue
+        Get-WorkbookObjectProperty -LiteralPath $path -Name ReadOnlyRecommended | Should-BeTrue
       }
       It 'creates a file with RemovePersonalInformation' {
-        $item = New-ExcelFile -Path $path -RemovePersonalInformation
+        $item = New-WorkbookFile -Path $path -RemovePersonalInformation
 
-        Get-ExcelFileProperty -LiteralPath $path -Name RemovePersonalInformation | Should-BeTrue
+        Get-WorkbookObjectProperty -LiteralPath $path -Name RemovePersonalInformation | Should-BeTrue
       }
       It 'creates a file with Hidden' {
-        New-ExcelFile -Path $path -Hidden
+        New-WorkbookFile -Path $path -Hidden
 
-        Open-ExcelFile -Path $path -Action {
+        Open-WorkbookFile -Path $path -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -115,7 +115,7 @@ InModuleScope 'Automation.Office' {
       }
       It 'creates a file with Initialize script block' {
         {
-          New-ExcelFile -Path $path -Initialize {
+          New-WorkbookFile -Path $path -Initialize {
             param (
               [Microsoft.Office.Interop.Excel.Workbook]
               $Workbook
@@ -128,17 +128,17 @@ InModuleScope 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'New-ExcelFile' -Tag 'CI', 'Mock' {
+  Describe 'New-WorkbookFile' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
     }
     Context 'SupportsShouldProcess' {
       It 'does not create a file when WhatIf is specified' {
-        Mock -CommandName New-ExcelObject -MockWith { throw }
+        Mock -CommandName New-WorkbookObject -MockWith { throw }
 
-        New-ExcelFile -Path $path -Force -WhatIf
+        New-WorkbookFile -Path $path -Force -WhatIf
 
-        Should-NotInvoke -CommandName New-ExcelObject
+        Should-NotInvoke -CommandName New-WorkbookObject
         Test-Path -LiteralPath $path | Should-BeFalse
       }
     }
@@ -146,57 +146,57 @@ InModuleScope 'Automation.Office' {
       It 'throws when the file exists and Force is not specified' {
         New-Item -Path $path -ItemType File -Force | Out-Null
 
-        { New-ExcelFile -Path $path } | Should-Throw
+        { New-WorkbookFile -Path $path } | Should-Throw
       }
     }
   }
-  Describe 'Open-ExcelFile' {
+  Describe 'Open-WorkbookFile' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'opens a file by Path' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        Open-ExcelFile -Path $path | Should-BeNull
+        Open-WorkbookFile -Path $path | Should-BeNull
       }
       It 'opens a file by Path with ValueFromPipeline' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $path | Open-ExcelFile | Should-BeNull
+        $path | Open-WorkbookFile | Should-BeNull
       }
       It 'opens a file by Path with ValueFromPipelineByPropertyName' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        [PSCustomObject]@{ FullName = $path } | Open-ExcelFile | Should-BeNull
+        [PSCustomObject]@{ FullName = $path } | Open-WorkbookFile | Should-BeNull
       }
     }
     Context 'Other parameters' {
       It 'opens a file with PasswordToOpen' {
-        New-ExcelFile -Path $path -PasswordToOpen $password
+        New-WorkbookFile -Path $path -PasswordToOpen $password
 
-        Open-ExcelFile -Path $path -PasswordToOpen $password | Should-BeNull
+        Open-WorkbookFile -Path $path -PasswordToOpen $password | Should-BeNull
       }
       It 'opens a file with PasswordToModify' {
-        New-ExcelFile -Path $path -PasswordToModify $password
+        New-WorkbookFile -Path $path -PasswordToModify $password
 
-        Open-ExcelFile -Path $path -PasswordToModify $password | Should-BeNull
+        Open-WorkbookFile -Path $path -PasswordToModify $password | Should-BeNull
       }
       It 'opens a file with ReadOnly' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        Open-ExcelFile -Path $path -ReadOnly | Should-BeNull
+        Open-WorkbookFile -Path $path -ReadOnly | Should-BeNull
       }
       It 'opens a file with Force' {
-        New-ExcelFile -Path $path -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -ReadOnlyRecommended
 
-        Open-ExcelFile -Path $path -Force | Should-BeNull
+        Open-WorkbookFile -Path $path -Force | Should-BeNull
       }
       It 'opens a file with Action script block' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $value = Open-ExcelFile -Path $path -Action {
+        $value = Open-WorkbookFile -Path $path -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -208,11 +208,11 @@ InModuleScope 'Automation.Office' {
         $value | Should-BeString 'Sheet1'
       }
       It 'opens a file using an existing Application object' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $app = New-ExcelObject
+        $app = New-WorkbookObject
         try {
-          Open-ExcelFile -Application $app -Path $path | Should-BeNull
+          Open-WorkbookFile -Application $app -Path $path | Should-BeNull
         } finally {
           $app.Quit()
           Get-Variable |
@@ -224,7 +224,7 @@ InModuleScope 'Automation.Office' {
       }
     }
   }
-  Describe 'Open-ExcelFile' -Tag 'CI', 'Mock' {
+  Describe 'Open-WorkbookFile' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
@@ -232,43 +232,43 @@ InModuleScope 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'Get-ExcelFileProperty' {
+  Describe 'Get-WorkbookObjectProperty' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'returns selected file properties by Path' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = Get-ExcelFileProperty -Path $path -Name Final, FullName
+        $properties = Get-WorkbookObjectProperty -Path $path -Name Final, FullName
 
         @($properties.PSObject.Properties).Count | Should-Be 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString $path
       }
       It 'returns selected file properties by LiteralPath' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = Get-ExcelFileProperty -LiteralPath $path -Name Final, FullName
+        $properties = Get-WorkbookObjectProperty -LiteralPath $path -Name Final, FullName
 
         @($properties.PSObject.Properties).Count | Should-Be 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString $path
       }
       It 'returns selected file properties by Path with ValueFromPipeline' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = $path | Get-ExcelFileProperty -Name Final, FullName
+        $properties = $path | Get-WorkbookObjectProperty -Name Final, FullName
 
         @($properties.PSObject.Properties).Count | Should-Be 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString $path
       }
       It 'returns selected file properties by Path with ValueFromPipelineByPropertyName' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = [PSCustomObject]@{ PSPath = $path } | Get-ExcelFileProperty -Name Final, FullName
+        $properties = [PSCustomObject]@{ PSPath = $path } | Get-WorkbookObjectProperty -Name Final, FullName
 
         @($properties.PSObject.Properties).Count | Should-Be 2
         $properties.Final | Should-BeFalse
@@ -277,34 +277,34 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'returns file properties from a file protected with PasswordToOpen' {
-        New-ExcelFile -Path $path -PasswordToOpen $password
+        New-WorkbookFile -Path $path -PasswordToOpen $password
 
-        { Get-ExcelFileProperty -LiteralPath $path -Name FullName } | Should-Throw
-        { Get-ExcelFileProperty -LiteralPath $path -Name FullName -PasswordToOpen (Get-Password) } | Should-Throw
-        { Get-ExcelFileProperty -LiteralPath $path -Name FullName -PasswordToOpen $password } | Should -Not -Throw
+        { Get-WorkbookObjectProperty -LiteralPath $path -Name FullName } | Should-Throw
+        { Get-WorkbookObjectProperty -LiteralPath $path -Name FullName -PasswordToOpen (Get-Password) } | Should-Throw
+        { Get-WorkbookObjectProperty -LiteralPath $path -Name FullName -PasswordToOpen $password } | Should -Not -Throw
       }
       It 'returns file properties from a file protected with PasswordToModify' {
-        New-ExcelFile -Path $path -PasswordToModify $password
+        New-WorkbookFile -Path $path -PasswordToModify $password
 
-        { Get-ExcelFileProperty -LiteralPath $path -Name FullName } | Should -Not -Throw
-        { Get-ExcelFileProperty -LiteralPath $path -Name FullName -PasswordToModify (Get-Password) } | Should -Not -Throw
-        { Get-ExcelFileProperty -LiteralPath $path -Name FullName -PasswordToModify $password } | Should -Not -Throw
+        { Get-WorkbookObjectProperty -LiteralPath $path -Name FullName } | Should -Not -Throw
+        { Get-WorkbookObjectProperty -LiteralPath $path -Name FullName -PasswordToModify (Get-Password) } | Should -Not -Throw
+        { Get-WorkbookObjectProperty -LiteralPath $path -Name FullName -PasswordToModify $password } | Should -Not -Throw
       }
       It 'returns the property directly when only one name is provided' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        Get-ExcelFileProperty -LiteralPath $path -Name Final | Should-BeFalse
+        Get-WorkbookObjectProperty -LiteralPath $path -Name Final | Should-BeFalse
       }
       It 'returns file properties with Depth' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = Get-ExcelFileProperty -Path $path -Name Worksheets -Depth 2
+        $properties = Get-WorkbookObjectProperty -Path $path -Name Worksheets -Depth 2
 
         $properties._NewEnum | Should-HaveType ([PSCustomObject])
       }
     }
   }
-  Describe 'Get-ExcelFileProperty' -Tag 'CI', 'Mock' {
+  Describe 'Get-WorkbookObjectProperty' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
@@ -312,7 +312,7 @@ InModuleScope 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'Set-ExcelFileProperty' {
+  Describe 'Set-WorkbookObjectProperty' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -321,113 +321,113 @@ InModuleScope 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'updates a file property by Path with Name and Value' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        Set-ExcelFileProperty -Path $path -Name $name -Value $value
+        Set-WorkbookObjectProperty -Path $path -Name $name -Value $value
 
-        Get-ExcelFileProperty -Path $path -Name $name | Should-BeTrue
+        Get-WorkbookObjectProperty -Path $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by LiteralPath with Name and Value' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value
+        Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value
 
-        Get-ExcelFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-WorkbookObjectProperty -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with InputObject' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        Set-ExcelFileProperty -Path $path -InputObject $properties
+        Set-WorkbookObjectProperty -Path $path -InputObject $properties
 
-        Get-ExcelFileProperty -Path $path -Name $name | Should-BeTrue
+        Get-WorkbookObjectProperty -Path $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by LiteralPath with InputObject' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        Set-ExcelFileProperty -LiteralPath $path -InputObject $properties
+        Set-WorkbookObjectProperty -LiteralPath $path -InputObject $properties
 
-        Get-ExcelFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-WorkbookObjectProperty -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with ValueFromPipeline' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $path | Set-ExcelFileProperty -Name $name -Value $value
+        $path | Set-WorkbookObjectProperty -Name $name -Value $value
 
-        Get-ExcelFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-WorkbookObjectProperty -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with ValueFromPipelineByPropertyName' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        [PSCustomObject]@{ PSPath = $path } | Set-ExcelFileProperty -Name $name -Value $value
+        [PSCustomObject]@{ PSPath = $path } | Set-WorkbookObjectProperty -Name $name -Value $value
 
-        Get-ExcelFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-WorkbookObjectProperty -LiteralPath $path -Name $name | Should-BeTrue
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not update properties when WhatIf is specified' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -Force -WhatIf
+        Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value -Force -WhatIf
 
-        Get-ExcelFileProperty -LiteralPath $path -Name $name | Should-BeFalse
+        Get-WorkbookObjectProperty -LiteralPath $path -Name $name | Should-BeFalse
       }
       It 'updates a read-only recommended workbook when Force is specified' {
-        New-ExcelFile -Path $path -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -ReadOnlyRecommended
 
-        Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -Force -Confirm
+        Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value -Force -Confirm
 
-        Get-ExcelFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-WorkbookObjectProperty -LiteralPath $path -Name $name | Should-BeTrue
       }
     }
     Context 'Other parameters' {
       It 'updates a file protected with PasswordToOpen' {
-        New-ExcelFile -Path $path -PasswordToOpen $password
+        New-WorkbookFile -Path $path -PasswordToOpen $password
 
-        { Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
-        { Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
-        Get-ExcelFileProperty -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeTrue
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
+        Get-WorkbookObjectProperty -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeTrue
       }
       It 'updates a file protected with PasswordToModify' {
-        New-ExcelFile -Path $path -PasswordToModify $password
+        New-WorkbookFile -Path $path -PasswordToModify $password
 
-        { Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
-        { Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
-        Get-ExcelFileProperty -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeTrue
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
+        Get-WorkbookObjectProperty -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeTrue
       }
       It 'returns updated file properties when PassThru is specified' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $property = Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -PassThru
+        $property = Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value -PassThru
 
         $property | Should-BeTrue
       }
       It 'returns updated file properties when PassThru is specified with InputObject' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        $property = Set-ExcelFileProperty -LiteralPath $path -InputObject $properties -PassThru
+        $property = Set-WorkbookObjectProperty -LiteralPath $path -InputObject $properties -PassThru
 
         $property | Should-BeTrue
       }
     }
     Context 'Edge cases' {
       It 'throws when trying to set a property that does not exist.' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        { Set-ExcelFileProperty -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
       }
       It 'throws an error when read-only recommended file without Force' {
-        New-ExcelFile -Path $path -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -ReadOnlyRecommended
 
-        { Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
       }
     }
   }
-  Describe 'Set-ExcelFileProperty' -Tag 'CI', 'Mock' {
+  Describe 'Set-WorkbookObjectProperty' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       $name = 'Final'
@@ -441,27 +441,27 @@ InModuleScope 'Automation.Office' {
       $file | Add-Member -MemberType ScriptMethod -Name Save -Value { }
       $file | Add-Member -MemberType ScriptMethod -Name Close -Value { }
 
-      Mock -CommandName New-ExcelObject -MockWith { $app }
-      Mock -CommandName Open-ExcelFile -MockWith { $file }
+      Mock -CommandName New-WorkbookObject -MockWith { $app }
+      Mock -CommandName Open-WorkbookFile -MockWith { $file }
       Mock -CommandName Set-ObjectProperty
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
-        Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
+        Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Should-NotInvoke -CommandName Open-ExcelFile
+        Should-NotInvoke -CommandName Open-WorkbookFile
       }
     }
     Context 'Edge cases' {
       It 'throws when the target is read-only' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
-        { Set-ExcelFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        Should-NotInvoke -CommandName Open-ExcelFile
+        { Set-WorkbookObjectProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        Should-NotInvoke -CommandName Open-WorkbookFile
       }
     }
   }
-  Describe 'Test-ExcelExtension' -Tag 'CI', 'Mock' {
+  Describe 'Test-WorkbookExtension' -Tag 'CI', 'Mock' {
     BeforeEach {
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-Item -MockWith {
@@ -499,12 +499,12 @@ InModuleScope 'Automation.Office' {
           }
         }
 
-        Test-ExcelExtension -Path '*.txt' | Should-BeFalse
-        Test-ExcelExtension -Path '*.xlsx' | Should-BeTrue
+        Test-WorkbookExtension -Path '*.txt' | Should-BeFalse
+        Test-WorkbookExtension -Path '*.xlsx' | Should-BeTrue
       }
       It 'returns true for *.xlsx files by LiteralPath' {
-        Test-ExcelExtension -LiteralPath 'Book.txt' | Should-BeFalse
-        Test-ExcelExtension -LiteralPath 'Book.xlsx' | Should-BeTrue
+        Test-WorkbookExtension -LiteralPath 'Book.txt' | Should-BeFalse
+        Test-WorkbookExtension -LiteralPath 'Book.xlsx' | Should-BeTrue
       }
     }
     Context 'Output' {
@@ -527,7 +527,7 @@ InModuleScope 'Automation.Office' {
           [string]
           $Extension
         )
-        Test-ExcelExtension -LiteralPath "Book$Extension" | Should-BeTrue
+        Test-WorkbookExtension -LiteralPath "Book$Extension" | Should-BeTrue
       }
       It 'returns a single boolean when multiple files match' {
         Mock -CommandName Get-Item -ParameterFilter { $Path -eq '*.xls*' } -MockWith {
@@ -540,7 +540,7 @@ InModuleScope 'Automation.Office' {
           }
         }
 
-        $result = @(Test-ExcelExtension -Path '*.xls*')
+        $result = @(Test-WorkbookExtension -Path '*.xls*')
         $result | Should-BeCollection -Count 1
         $result[0] | Should-HaveType ([bool])
         $result[0] | Should-BeTrue
@@ -555,17 +555,17 @@ InModuleScope 'Automation.Office' {
           [string]
           $Extension
         )
-        Test-ExcelExtension -LiteralPath "Book$Extension" | Should-BeFalse
+        Test-WorkbookExtension -LiteralPath "Book$Extension" | Should-BeFalse
       }
       It 'returns false when the supported extension is not the final extension' {
-        Test-ExcelExtension -LiteralPath 'Book.xlsx.txt' | Should-BeFalse
+        Test-WorkbookExtension -LiteralPath 'Book.xlsx.txt' | Should-BeFalse
       }
       It 'returns false when Get-Item throws ItemNotFoundException' {
         Mock -CommandName Get-Item -MockWith {
           throw [ItemNotFoundException]::new('not found')
         }
 
-        Test-ExcelExtension -Path '*.xlsx' | Should-BeFalse
+        Test-WorkbookExtension -Path '*.xlsx' | Should-BeFalse
       }
       It 'returns false when matched items are not leaf paths' {
         Mock -CommandName Get-Item -MockWith {
@@ -576,7 +576,7 @@ InModuleScope 'Automation.Office' {
         Mock -CommandName Test-Path -ParameterFilter { $IsValid } -MockWith { $true }
         Mock -CommandName Test-Path -ParameterFilter { $PathType -eq 'Leaf' } -MockWith { $false }
 
-        Test-ExcelExtension -LiteralPath 'Book.xlsx' | Should-BeFalse
+        Test-WorkbookExtension -LiteralPath 'Book.xlsx' | Should-BeFalse
       }
     }
   }

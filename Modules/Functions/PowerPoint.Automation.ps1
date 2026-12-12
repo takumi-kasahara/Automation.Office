@@ -20,7 +20,7 @@ class SpeakerNotes {
 }
 #endregion
 #region Public
-function Get-PowerPointSpeakerNote {
+function Get-PresentationSpeakerNote {
   <#
   .SYNOPSIS
     Gets speaker notes from one or more PowerPoint presentation files.
@@ -54,21 +54,21 @@ function Get-PowerPointSpeakerNote {
 
   .EXAMPLE
     ```powershell
-    Get-PowerPointSpeakerNote -Path "$env:TEMP\Presentation.pptx"
+    Get-PresentationSpeakerNote -Path "$env:TEMP\Presentation.pptx"
     ```
 
     Gets speaker notes from the specified presentation.
 
   .EXAMPLE
     ```powershell
-    Get-PowerPointSpeakerNote -LiteralPath "$env:TEMP\Presentation.pptx"
+    Get-PresentationSpeakerNote -LiteralPath "$env:TEMP\Presentation.pptx"
     ```
 
     Gets speaker notes from the specified presentation by using a literal path.
 
   .EXAMPLE
     ```powershell
-    $note = Get-PowerPointSpeakerNote -LiteralPath "$env:TEMP\Presentation.pptx"
+    $note = Get-PresentationSpeakerNote -LiteralPath "$env:TEMP\Presentation.pptx"
     $note.Items |
     ForEach-Object { $_.Text -split "`r" } |
     Where-Object { $_.Trim() -ne [string]::Empty } |
@@ -80,21 +80,21 @@ function Get-PowerPointSpeakerNote {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PowerPointSpeakerNote -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
+    Get-PresentationSpeakerNote -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
     ```
 
     Gets speaker notes from a presentation protected with an open password.
 
   .EXAMPLE
     ```powershell
-    Get-PowerPointSpeakerNote -Path "$env:TEMP\Presentation.pptx" -Force
+    Get-PresentationSpeakerNote -Path "$env:TEMP\Presentation.pptx" -Force
     ```
 
     Gets speaker notes including notes on hidden slides.
 
   .EXAMPLE
     ```powershell
-    Get-PowerPointSpeakerNote -Path "$env:TEMP\Presentation.pptx" -Range '2, 4-6'
+    Get-PresentationSpeakerNote -Path "$env:TEMP\Presentation.pptx" -Range '2, 4-6'
     ```
 
     Gets speaker notes only for slides 2, 4, 5, and 6.
@@ -127,7 +127,7 @@ function Get-PowerPointSpeakerNote {
     $Force
   )
   begin {
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
   }
   process {
     try {
@@ -167,7 +167,7 @@ function Get-PowerPointSpeakerNote {
       $items |
       ForEach-Object {
         $item = $_
-        Open-PowerPointFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-PresentationFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -231,7 +231,7 @@ function Get-PowerPointSpeakerNote {
     }
   }
 }
-function Export-PowerPointAsFixedFormat {
+function Export-PresentationAsFixedFormat {
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([System.IO.FileInfo])]
   [SuppressMessage('PSReviewUnusedParameter', 'FixedFormatType', Justification = 'Parameter is passed to the COM call inside the action callback')]
@@ -279,10 +279,10 @@ function Export-PowerPointAsFixedFormat {
         $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolvedDestination))
       }
 
-      $app = New-PowerPointObject
+      $app = New-PresentationObject
       try {
         # Presentation must be opened in read/write mode because PrintOptions.Ranges.Add() requires it.
-        Open-PowerPointFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-PresentationFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Parameter(Mandatory)]
             [Microsoft.Office.Interop.PowerPoint.Presentation]

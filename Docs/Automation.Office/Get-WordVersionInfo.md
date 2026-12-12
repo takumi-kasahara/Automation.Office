@@ -55,7 +55,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## NOTES
 
 Requires Word to be installed and accessible via COM automation.
-The function uses the New-WordObject helper to locate the Word executable.
 
 ## RELATED LINKS
 

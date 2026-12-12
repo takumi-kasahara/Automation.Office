@@ -8,7 +8,7 @@ using namespace System.Net
 
 Set-StrictMode -Version Latest
 
-function Get-AccessTable {
+function Get-DatabaseTable {
   <#
   .SYNOPSIS
     Gets tables in Access database files.
@@ -27,35 +27,35 @@ function Get-AccessTable {
 
   .EXAMPLE
     ```powershell
-    Get-AccessTable -Path '$env:TEMP\Database.accdb'
+    Get-DatabaseTable -Path '$env:TEMP\Database.accdb'
     ```
 
     Gets all tables in the specified Access database file.
 
   .EXAMPLE
     ```powershell
-    Get-AccessTable -LiteralPath '$env:TEMP\Database.accdb'
+    Get-DatabaseTable -LiteralPath '$env:TEMP\Database.accdb'
     ```
 
     Gets all tables using a literal path (wildcards not interpreted).
 
   .EXAMPLE
     ```powershell
-    '$env:TEMP\Database.accdb' | Get-AccessTable
+    '$env:TEMP\Database.accdb' | Get-DatabaseTable
     ```
 
     Gets all tables by piping the file path to the cmdlet.
 
   .EXAMPLE
     ```powershell
-    Get-AccessTable -Path '$env:TEMP\*.accdb'
+    Get-DatabaseTable -Path '$env:TEMP\*.accdb'
     ```
 
     Gets all tables from all .accdb files in the specified directory using wildcards.
 
   .EXAMPLE
     ```powershell
-    Get-AccessTable -LiteralPath '$env:TEMP\Database.mdb'
+    Get-DatabaseTable -LiteralPath '$env:TEMP\Database.mdb'
     ```
 
     Gets all tables from an .mdb format database file.
@@ -63,7 +63,7 @@ function Get-AccessTable {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-AccessTable -LiteralPath '$env:TEMP\Database.accdb' -Password $password
+    Get-DatabaseTable -LiteralPath '$env:TEMP\Database.accdb' -Password $password
     ```
 
     Gets all tables from a password-protected database.
@@ -120,7 +120,7 @@ function Get-AccessTable {
     }
   }
 }
-function Get-AccessTableColumn {
+function Get-DatabaseTableColumn {
   <#
   .SYNOPSIS
     Gets table column metadata in Access database files.
@@ -142,35 +142,35 @@ function Get-AccessTableColumn {
 
   .EXAMPLE
     ```powershell
-    Get-AccessTableColumn -Path '$env:TEMP\Database.accdb' -Table 'Employees'
+    Get-DatabaseTableColumn -Path '$env:TEMP\Database.accdb' -Table 'Employees'
     ```
 
     Gets column metadata for the Employees table in the specified Access database file.
 
   .EXAMPLE
     ```powershell
-    Get-AccessTableColumn -LiteralPath '$env:TEMP\Database.accdb' -Table 'Employees'
+    Get-DatabaseTableColumn -LiteralPath '$env:TEMP\Database.accdb' -Table 'Employees'
     ```
 
     Gets column metadata using a literal path (wildcards not interpreted).
 
   .EXAMPLE
     ```powershell
-    '$env:TEMP\Database.accdb' | Get-AccessTableColumn -Table 'Employees'
+    '$env:TEMP\Database.accdb' | Get-DatabaseTableColumn -Table 'Employees'
     ```
 
     Gets column metadata by piping the file path to the cmdlet.
 
   .EXAMPLE
     ```powershell
-    Get-AccessTableColumn -Path '$env:TEMP\*.accdb' -Table 'Employees'
+    Get-DatabaseTableColumn -Path '$env:TEMP\*.accdb' -Table 'Employees'
     ```
 
     Gets column metadata from all .accdb files in the specified directory using wildcards.
 
   .EXAMPLE
     ```powershell
-    Get-AccessTableColumn -LiteralPath '$env:TEMP\Database.mdb' -Table 'Employees'
+    Get-DatabaseTableColumn -LiteralPath '$env:TEMP\Database.mdb' -Table 'Employees'
     ```
 
     Gets column metadata from an .mdb format database file.
@@ -178,7 +178,7 @@ function Get-AccessTableColumn {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-AccessTableColumn -LiteralPath '$env:TEMP\Database.accdb' -Table 'Employees' -Password $password
+    Get-DatabaseTableColumn -LiteralPath '$env:TEMP\Database.accdb' -Table 'Employees' -Password $password
     ```
 
     Gets column metadata from a password-protected database.
@@ -244,7 +244,7 @@ function Get-AccessTableColumn {
     }
   }
 }
-function Get-AccessView {
+function Get-DatabaseView {
   <#
   .SYNOPSIS
     Gets views in Access database files.
@@ -263,35 +263,35 @@ function Get-AccessView {
 
   .EXAMPLE
     ```powershell
-    Get-AccessView -Path '$env:TEMP\Database.accdb'
+    Get-DatabaseView -Path '$env:TEMP\Database.accdb'
     ```
 
     Gets all views in the specified Access database file.
 
   .EXAMPLE
     ```powershell
-    Get-AccessView -LiteralPath '$env:TEMP\Database.accdb'
+    Get-DatabaseView -LiteralPath '$env:TEMP\Database.accdb'
     ```
 
     Gets all views using a literal path (wildcards not interpreted).
 
   .EXAMPLE
     ```powershell
-    '$env:TEMP\Database.accdb' | Get-AccessView
+    '$env:TEMP\Database.accdb' | Get-DatabaseView
     ```
 
     Gets all views by piping the file path to the cmdlet.
 
   .EXAMPLE
     ```powershell
-    Get-AccessView -Path '$env:TEMP\*.accdb'
+    Get-DatabaseView -Path '$env:TEMP\*.accdb'
     ```
 
     Gets all views from all .accdb files in the specified directory using wildcards.
 
   .EXAMPLE
     ```powershell
-    Get-AccessView -LiteralPath '$env:TEMP\Legacy.mdb'
+    Get-DatabaseView -LiteralPath '$env:TEMP\Legacy.mdb'
     ```
 
     Gets all views from an .mdb format database file.
@@ -299,7 +299,7 @@ function Get-AccessView {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-AccessView -LiteralPath '$env:TEMP\Protected.accdb' -Password $password
+    Get-DatabaseView -LiteralPath '$env:TEMP\Protected.accdb' -Password $password
     ```
 
     Gets views from a password-protected database.
@@ -352,7 +352,7 @@ function Get-AccessView {
     }
   }
 }
-function Get-AccessViewColumn {
+function Get-DatabaseViewColumn {
   <#
   .SYNOPSIS
     Gets view column metadata in Access database files.
@@ -374,35 +374,35 @@ function Get-AccessViewColumn {
 
   .EXAMPLE
     ```powershell
-    Get-AccessViewColumn -Path '$env:TEMP\Database.accdb' -View vwSalesEmployees
+    Get-DatabaseViewColumn -Path '$env:TEMP\Database.accdb' -View vwSalesEmployees
     ```
 
     Gets column metadata for the vwSalesEmployees view in the specified Access database file.
 
   .EXAMPLE
     ```powershell
-    Get-AccessViewColumn -LiteralPath '$env:TEMP\Database.accdb' -View vwSalesEmployees
+    Get-DatabaseViewColumn -LiteralPath '$env:TEMP\Database.accdb' -View vwSalesEmployees
     ```
 
     Gets column metadata using a literal path (wildcards not interpreted).
 
   .EXAMPLE
     ```powershell
-    '$env:TEMP\Database.accdb' | Get-AccessViewColumn -View vwSalesEmployees
+    '$env:TEMP\Database.accdb' | Get-DatabaseViewColumn -View vwSalesEmployees
     ```
 
     Gets column metadata by piping the file path to the cmdlet.
 
   .EXAMPLE
     ```powershell
-    Get-AccessViewColumn -Path '$env:TEMP\*.accdb' -View vwSalesEmployees
+    Get-DatabaseViewColumn -Path '$env:TEMP\*.accdb' -View vwSalesEmployees
     ```
 
     Gets column metadata from all .accdb files in the specified directory using wildcards.
 
   .EXAMPLE
     ```powershell
-    Get-AccessViewColumn -LiteralPath '$env:TEMP\Database.mdb' -View vwSalesEmployees
+    Get-DatabaseViewColumn -LiteralPath '$env:TEMP\Database.mdb' -View vwSalesEmployees
     ```
 
     Gets column metadata from an .mdb format database file.
@@ -410,7 +410,7 @@ function Get-AccessViewColumn {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-AccessViewColumn -LiteralPath '$env:TEMP\Database.accdb' -View vwSalesEmployees -Password $password
+    Get-DatabaseViewColumn -LiteralPath '$env:TEMP\Database.accdb' -View vwSalesEmployees -Password $password
     ```
 
     Gets column metadata from a password-protected database.
@@ -476,7 +476,7 @@ function Get-AccessViewColumn {
     }
   }
 }
-function Invoke-AccessQuery {
+function Invoke-DatabaseQuery {
   <#
   .SYNOPSIS
     Executes a SQL statement against Access database files and returns rows or affected-row metadata.
@@ -511,49 +511,49 @@ function Invoke-AccessQuery {
 
   .EXAMPLE
     ```powershell
-    Invoke-AccessQuery -LiteralPath '$env:TEMP\Database.accdb' -Table 'Employees'
+    Invoke-DatabaseQuery -LiteralPath '$env:TEMP\Database.accdb' -Table 'Employees'
     ```
 
     Gets all rows from the Employees table in the specified Access database.
 
   .EXAMPLE
     ```powershell
-    Invoke-AccessQuery -LiteralPath '$env:TEMP\Database.accdb' -Table 'Employees' -Columns Id, Name, Department
+    Invoke-DatabaseQuery -LiteralPath '$env:TEMP\Database.accdb' -Table 'Employees' -Columns Id, Name, Department
     ```
 
     Gets only the Id, Name, and Department columns from the Employees table.
 
   .EXAMPLE
     ```powershell
-    Invoke-AccessQuery -LiteralPath '$env:TEMP\Database.accdb' -Query 'SELECT [Id], [Name] FROM Employees WHERE [Department] = "Sales"'
+    Invoke-DatabaseQuery -LiteralPath '$env:TEMP\Database.accdb' -Query 'SELECT [Id], [Name] FROM Employees WHERE [Department] = "Sales"'
     ```
 
     Executes a custom SQL query against the database.
 
   .EXAMPLE
     ```powershell
-    Invoke-AccessQuery -LiteralPath '$env:TEMP\Database.accdb' -Query "INSERT INTO [Employees] (Id, Name, Department) VALUES (4, 'David', 'Marketing')"
+    Invoke-DatabaseQuery -LiteralPath '$env:TEMP\Database.accdb' -Query "INSERT INTO [Employees] (Id, Name, Department) VALUES (4, 'David', 'Marketing')"
     ```
 
     Inserts a new row and returns the number of affected rows.
 
   .EXAMPLE
     ```powershell
-    Invoke-AccessQuery -LiteralPath '$env:TEMP\Database.accdb' -Query "UPDATE [Employees] SET [Department] = 'Sales' WHERE [Id] = 4"
+    Invoke-DatabaseQuery -LiteralPath '$env:TEMP\Database.accdb' -Query "UPDATE [Employees] SET [Department] = 'Sales' WHERE [Id] = 4"
     ```
 
     Updates existing rows and returns the number of affected rows.
 
   .EXAMPLE
     ```powershell
-    Invoke-AccessQuery -LiteralPath '$env:TEMP\Database.accdb' -Query 'DELETE FROM [Employees] WHERE [Id] = 4'
+    Invoke-DatabaseQuery -LiteralPath '$env:TEMP\Database.accdb' -Query 'DELETE FROM [Employees] WHERE [Id] = 4'
     ```
 
     Deletes rows and returns the number of affected rows.
 
   .EXAMPLE
     ```powershell
-    Invoke-AccessQuery -LiteralPath '$env:TEMP\Database.accdb' -View vwSalesEmployees
+    Invoke-DatabaseQuery -LiteralPath '$env:TEMP\Database.accdb' -View vwSalesEmployees
     ```
 
     Gets all rows from the vwSalesEmployees view.
@@ -561,7 +561,7 @@ function Invoke-AccessQuery {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Invoke-AccessQuery -LiteralPath '$env:TEMP\Protected.accdb' -Query 'SELECT * FROM Employees' -Password $password
+    Invoke-DatabaseQuery -LiteralPath '$env:TEMP\Protected.accdb' -Query 'SELECT * FROM Employees' -Password $password
     ```
 
     Executes a query against a password-protected database.

@@ -38,9 +38,9 @@ if (-not (Test-Path -LiteralPath $bin)) {
 
 try {
   $target = $bin | Join-Path -ChildPath "Personal.$config.xlsb"
-  New-ExcelFile -Path $target -FileFormat xlExcel12 -Force -Hidden
+  New-WorkbookFile -Path $target -FileFormat xlExcel12 -Force -Hidden
   $source = Resolve-Path -LiteralPath ".\Apps\Personal.xlsb\VBProject.$config.json"
-  Import-ExcelVBProject -Path $target -Source $source
+  Import-WorkbookVBProject -Path $target -Source $source
 } catch {
   Get-Process |
   Where-Object -Property Name -EQ 'EXCEL' |
@@ -51,9 +51,9 @@ try {
 
 try {
   $target = $bin | Join-Path -ChildPath "Normal.$config.dotm"
-  New-WordFile -Path $target -FileFormat wdFormatXMLTemplateMacroEnabled -Force
+  New-DocumentFile -Path $target -FileFormat wdFormatXMLTemplateMacroEnabled -Force
   $source = Resolve-Path -LiteralPath ".\Apps\Normal.dotm\VBProject.$config.json"
-  Import-WordVBProject -Path $target -Source $source
+  Import-DocumentVBProject -Path $target -Source $source
 } catch {
   Get-Process |
   Where-Object -Property Name -EQ 'WINWORD' |

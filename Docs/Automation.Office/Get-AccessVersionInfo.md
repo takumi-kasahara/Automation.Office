@@ -55,7 +55,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## NOTES
 
 Requires Access to be installed and accessible via COM automation.
-The function uses the New-AccessObject helper to locate the Access executable.
 
 ## RELATED LINKS
 

@@ -41,7 +41,7 @@ try {
   if ((Test-Path -LiteralPath $source)) {
     $destination = Resolve-Path -LiteralPath '.\Apps\Personal.xlsb'
     $componentRoot = $destination | Join-Path -ChildPath 'VBProject'
-    Export-ExcelVBProject -Path $source -Destination ($destination | Join-Path -ChildPath "VBProject.$config.json") -ComponentRoot $componentRoot
+    Export-WorkbookVBProject -Path $source -Destination ($destination | Join-Path -ChildPath "VBProject.$config.json") -ComponentRoot $componentRoot
   } else {
     Write-Warning -Message "$source not found."
   }
@@ -61,7 +61,7 @@ try {
   if ((Test-Path -LiteralPath $source)) {
     $destination = Resolve-Path -LiteralPath '.\Apps\Normal.dotm'
     $componentRoot = $destination | Join-Path -ChildPath 'VBProject'
-    Export-WordVBProject -Path $source -Destination ($destination | Join-Path -ChildPath "VBProject.$config.json") -ComponentRoot $componentRoot
+    Export-DocumentVBProject -Path $source -Destination ($destination | Join-Path -ChildPath "VBProject.$config.json") -ComponentRoot $componentRoot
   } else {
     Write-Warning -Message "$source not found."
   }

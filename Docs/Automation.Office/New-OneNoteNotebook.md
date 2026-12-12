@@ -39,7 +39,6 @@ Returns the object ID of the created notebook.
 ### EXAMPLE 1
 
 ```powershell
-
 $notebookPath = "$env:TEMP\MyNotebook"
 $notebookId = New-OneNoteNotebook -Path $notebookPath
 $notebookId
@@ -50,7 +49,6 @@ Creates a new OneNote notebook and returns its object ID.
 ### EXAMPLE 2
 
 ```powershell
-
 $notebookId = New-OneNoteNotebook -Path 'C:\Notes\Work'
 $sectionId = New-OneNoteSection -Path 'C:\Notes\Work\Tasks.one' -ParentId $notebookId
 ```

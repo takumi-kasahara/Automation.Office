@@ -39,7 +39,6 @@ Returns the parsed XML document element.
 ### EXAMPLE 1
 
 ```powershell
-
 $notebookId = New-OneNoteNotebook -Path 'C:\Notes\Work'
 $hierarchy = Get-OneNoteHierarchy -Id $notebookId
 $hierarchy
@@ -50,7 +49,6 @@ Retrieves the hierarchy of the specified notebook.
 ### EXAMPLE 2
 
 ```powershell
-
 $hierarchy = Get-OneNoteHierarchy -Id $notebookId -HierarchyScope hsPages
 $hierarchy.Section.Page | Select-Object -ExpandProperty name
 ```

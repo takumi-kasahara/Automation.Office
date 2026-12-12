@@ -10,15 +10,15 @@ ForEach-Object { . $_.FullName }
 
 # https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/register-argumentcompleter?view=powershell-5.1
 Register-ArgumentCompleter -CommandName @(
-  'Get-ExcelDocumentProperty'
-  'Get-ExcelDocumentPropertyValue'
-  'Set-ExcelDocumentProperty'
-  'Get-WordDocumentProperty'
-  'Get-WordDocumentPropertyValue'
-  'Set-WordDocumentProperty'
-  'Get-PowerPointDocumentProperty'
-  'Get-PowerPointDocumentPropertyValue'
-  'Set-PowerPointDocumentProperty'
+  'Get-WorkbookProperty'
+  'Get-WorkbookPropertyValue'
+  'Set-WorkbookProperty'
+  'Get-DocumentProperty'
+  'Get-DocumentPropertyValue'
+  'Set-DocumentProperty'
+  'Get-PresentationProperty'
+  'Get-PresentationPropertyValue'
+  'Set-PresentationProperty'
 ) -ParameterName 'Name' -ScriptBlock {
   param (
     [string]

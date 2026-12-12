@@ -4,7 +4,7 @@ using namespace System.Text
 
 Set-StrictMode -Version Latest
 
-function Export-WordVBProject {
+function Export-DocumentVBProject {
   <#
   .SYNOPSIS
     Exports VBA project metadata and components from a Word document.
@@ -38,7 +38,7 @@ function Export-WordVBProject {
 
   .EXAMPLE
     ```powershell
-    Export-WordVBProject -Path "$env:TEMP\Document.docm" -Destination "$env:TEMP\VBProject.json"
+    Export-DocumentVBProject -Path "$env:TEMP\Document.docm" -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project metadata and components from a Word document to VBProject.json and creates a companion component folder.
@@ -46,7 +46,7 @@ function Export-WordVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Export-WordVBProject -Path "$env:TEMP\Document.docm" -PasswordToOpen $password -Destination "$env:TEMP\VBProject.json"
+    Export-DocumentVBProject -Path "$env:TEMP\Document.docm" -PasswordToOpen $password -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project from a document protected with an open password.
@@ -54,14 +54,14 @@ function Export-WordVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Export-WordVBProject -Path "$env:TEMP\Document.docm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
+    Export-DocumentVBProject -Path "$env:TEMP\Document.docm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project from a document protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Export-WordVBProject -Path "$env:TEMP\Document.docm" -Destination "$env:TEMP\VBProject.json" -WhatIf
+    Export-DocumentVBProject -Path "$env:TEMP\Document.docm" -Destination "$env:TEMP\VBProject.json" -WhatIf
     ```
 
     Shows what would happen if the command were executed without actually exporting the VBA project.
@@ -93,7 +93,7 @@ function Export-WordVBProject {
     if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($Path, "Export VBProject to $Destination"))) {
       return
     }
-    $app = New-WordObject
+    $app = New-DocumentObject
     $arguments = @{
       Destination   = $Destination
       ComponentRoot = $ComponentRoot
@@ -101,7 +101,7 @@ function Export-WordVBProject {
       NoClobber     = $NoClobber
     }
     try {
-      Open-WordFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+      Open-DocumentFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
         param (
           [Microsoft.Office.Interop.Word.Document]
           $Document
@@ -123,7 +123,7 @@ function Export-WordVBProject {
     }
   }
 }
-function Import-WordVBProject {
+function Import-DocumentVBProject {
   <#
   .SYNOPSIS
     Imports VBA project metadata and components into a Word document.
@@ -145,7 +145,7 @@ function Import-WordVBProject {
 
   .EXAMPLE
     ```powershell
-    Import-WordVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json"
+    Import-DocumentVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json"
     ```
 
     Imports VBA project from JSON file to Word document.
@@ -153,7 +153,7 @@ function Import-WordVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString -Prompt 'Enter password'
-    Import-WordVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json" -PasswordToOpen $password
+    Import-DocumentVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json" -PasswordToOpen $password
     ```
 
     Imports into document protected with an open password.
@@ -161,14 +161,14 @@ function Import-WordVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Import-WordVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json" -PasswordToModify $password
+    Import-DocumentVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json" -PasswordToModify $password
     ```
 
     Imports into document protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Import-WordVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json"
+    Import-DocumentVBProject -Path "$env:TEMP\Document.docm" -Source "$env:TEMP\VBProject.json"
     ```
 
     Imports while keeping the Word window hidden.
@@ -197,9 +197,9 @@ function Import-WordVBProject {
     if ((Get-Item -LiteralPath $Path -Force).IsReadOnly) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $Path))
     }
-    $app = New-WordObject
+    $app = New-DocumentObject
     try {
-      Open-WordFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+      Open-DocumentFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
         param (
           [Microsoft.Office.Interop.Word.Document]
           $Document

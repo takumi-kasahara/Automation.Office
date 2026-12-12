@@ -4,7 +4,7 @@ external help file: Compile.OfficeMacros.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 12/13/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Compile.OfficeMacros.ps1
 ---

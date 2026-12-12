@@ -55,7 +55,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## NOTES
 
 Requires PowerPoint to be installed and accessible via COM automation.
-The function uses the New-PowerPointObject helper to locate the PowerPoint executable.
 
 ## RELATED LINKS
 

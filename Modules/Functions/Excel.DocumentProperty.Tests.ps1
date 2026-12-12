@@ -42,7 +42,7 @@ InModuleScope 'Automation.Office' {
       }
     }
   }
-  Describe 'Get-ExcelDocumentProperty' {
+  Describe 'Get-WorkbookProperty' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -51,77 +51,77 @@ InModuleScope 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'reads built-in properties by Path' {
-        $pathSet.ChildItem | ForEach-Object { New-ExcelFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-WorkbookFile -Path $_ }
 
-        $properties = @(Get-ExcelDocumentProperty -Path $pathSet.Path)
+        $properties = @(Get-WorkbookProperty -Path $pathSet.Path)
 
         $properties.Count | Should-Be 2
         $properties | ForEach-Object { @($_.PSObject.Properties).Count | Should-BeGreaterThan 0 }
       }
       It 'reads built-in properties by Path with ValueFromPipeline' {
-        $pathSet.ChildItem | ForEach-Object { New-ExcelFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-WorkbookFile -Path $_ }
 
-        $properties = @($pathSet.Path | Get-ExcelDocumentProperty)
+        $properties = @($pathSet.Path | Get-WorkbookProperty)
 
         $properties.Count | Should-Be 2
         $properties | ForEach-Object { @($_.PSObject.Properties).Count | Should-BeGreaterThan 0 }
       }
       It 'reads built-in properties by LiteralPath' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = Get-ExcelDocumentProperty -LiteralPath $path
+        $properties = Get-WorkbookProperty -LiteralPath $path
 
         @($properties.PSObject.Properties).Count | Should-BeGreaterThan 0
       }
       It 'reads built-in properties by LiteralPath with ValueFromPipelineByPropertyName' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = [PSCustomObject]@{ PSPath = $path } | Get-ExcelDocumentProperty
+        $properties = [PSCustomObject]@{ PSPath = $path } | Get-WorkbookProperty
 
         @($properties.PSObject.Properties).Count | Should-BeGreaterThan 0
       }
     }
     Context 'Other parameters' {
       It 'filters properties by Name' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = Get-ExcelDocumentProperty -LiteralPath $path -Name $name
+        $properties = Get-WorkbookProperty -LiteralPath $path -Name $name
 
         @($properties.PSObject.Properties).Count | Should-Be 1
         @($properties.PSObject.Properties.Name) | Should-ContainCollection $name
       }
       It 'reads properties from a file protected with PasswordToOpen' {
-        New-ExcelFile -Path $path -PasswordToOpen $password
+        New-WorkbookFile -Path $path -PasswordToOpen $password
 
-        { Get-ExcelDocumentProperty -LiteralPath $path } | Should-Throw
-        { Get-ExcelDocumentProperty -LiteralPath $path -PasswordToOpen (Get-Password) } | Should-Throw
-        { Get-ExcelDocumentProperty -LiteralPath $path -PasswordToOpen $password } | Should -Not -Throw
+        { Get-WorkbookProperty -LiteralPath $path } | Should-Throw
+        { Get-WorkbookProperty -LiteralPath $path -PasswordToOpen (Get-Password) } | Should-Throw
+        { Get-WorkbookProperty -LiteralPath $path -PasswordToOpen $password } | Should -Not -Throw
       }
       It 'reads properties from a file protected with PasswordToModify' {
-        New-ExcelFile -Path $path -PasswordToModify (Get-Password)
+        New-WorkbookFile -Path $path -PasswordToModify (Get-Password)
 
-        { Get-ExcelDocumentProperty -LiteralPath $path } | Should -Not -Throw
-        { Get-ExcelDocumentProperty -LiteralPath $path -PasswordToModify (Get-Password) } | Should -Not -Throw
+        { Get-WorkbookProperty -LiteralPath $path } | Should -Not -Throw
+        { Get-WorkbookProperty -LiteralPath $path -PasswordToModify (Get-Password) } | Should -Not -Throw
       }
     }
     Context 'Edge cases' {
       It 'throws when invalid Name is specified' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        { Get-ExcelDocumentProperty -LiteralPath $path -Name 'Dummy' } | Should-Throw
-        { Get-ExcelDocumentProperty -LiteralPath $path -Name 'Dummy', 'Title' } | Should-Throw
-        { Get-ExcelDocumentProperty -LiteralPath $path -Name 'Dummy' -Custom } | Should-Throw
+        { Get-WorkbookProperty -LiteralPath $path -Name 'Dummy' } | Should-Throw
+        { Get-WorkbookProperty -LiteralPath $path -Name 'Dummy', 'Title' } | Should-Throw
+        { Get-WorkbookProperty -LiteralPath $path -Name 'Dummy' -Custom } | Should-Throw
       }
       It 'does not return properties when Custom is specified' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $properties = Get-ExcelDocumentProperty -LiteralPath $path -Custom
+        $properties = Get-WorkbookProperty -LiteralPath $path -Custom
 
         @($properties.PSObject.Properties).Count | Should-Be 0
       }
     }
   }
-  Describe 'Get-ExcelDocumentProperty' -Tag 'CI', 'Mock' {
+  Describe 'Get-WorkbookProperty' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
@@ -129,20 +129,20 @@ InModuleScope 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'Get-ExcelDocumentPropertyValue' -Tag 'CI', 'Mock' {
+  Describe 'Get-WorkbookPropertyValue' -Tag 'CI', 'Mock' {
     BeforeAll {
       $name = 'Title'
       Mock -CommandName Test-Path -MockWith { $true }
     }
     Context 'ParameterSetName' {
-      It 'returns null when Get-ExcelDocumentProperty returns null' {
-        Mock -CommandName Get-ExcelDocumentProperty
+      It 'returns null when Get-WorkbookProperty returns null' {
+        Mock -CommandName Get-WorkbookProperty
 
-        $result = Get-ExcelDocumentPropertyValue -LiteralPath 'dummy.xlsx' -Name $name
+        $result = Get-WorkbookPropertyValue -LiteralPath 'dummy.xlsx' -Name $name
         $result | Should-BeNull
       }
-      It 'returns property values from Get-ExcelDocumentProperty output' {
-        Mock -CommandName Get-ExcelDocumentProperty -MockWith {
+      It 'returns property values from Get-WorkbookProperty output' {
+        Mock -CommandName Get-WorkbookProperty -MockWith {
           [PSCustomObject]@{
             $name = 'A'
           },
@@ -151,14 +151,14 @@ InModuleScope 'Automation.Office' {
           }
         }
 
-        $result = @(Get-ExcelDocumentPropertyValue -LiteralPath 'dummy.xlsx' -Name $name)
+        $result = @(Get-WorkbookPropertyValue -LiteralPath 'dummy.xlsx' -Name $name)
 
         $result.Count | Should-Be 2
         $result | Should-BeCollection @('A', 'B')
       }
     }
   }
-  Describe 'Set-ExcelDocumentProperty' {
+  Describe 'Set-WorkbookProperty' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -168,132 +168,132 @@ InModuleScope 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'sets a built-in property by Path' {
-        $pathSet.ChildItem | ForEach-Object { New-ExcelFile -Path $_ }
-        Set-ExcelDocumentProperty -Path $pathSet.Path -Name $name -Value $value
+        $pathSet.ChildItem | ForEach-Object { New-WorkbookFile -Path $_ }
+        Set-WorkbookProperty -Path $pathSet.Path -Name $name -Value $value
 
-        $values = @(Get-ExcelDocumentPropertyValue -Path $pathSet.Path -Name $name)
+        $values = @(Get-WorkbookPropertyValue -Path $pathSet.Path -Name $name)
 
         $values | Should-BeCollection (@($value) * $pathSet.ChildItem.Count)
       }
       It 'sets a built-in property by Path with ValueFromPipeline' {
-        $pathSet.ChildItem | ForEach-Object { New-ExcelFile -Path $_ }
-        $pathSet.Path | Set-ExcelDocumentProperty -Name $name -Value $value
+        $pathSet.ChildItem | ForEach-Object { New-WorkbookFile -Path $_ }
+        $pathSet.Path | Set-WorkbookProperty -Name $name -Value $value
 
-        $values = @(Get-ExcelDocumentPropertyValue -Path $pathSet.Path -Name $name)
+        $values = @(Get-WorkbookPropertyValue -Path $pathSet.Path -Name $name)
 
         $values | Should-BeCollection (@($value) * $pathSet.ChildItem.Count)
       }
       It 'sets multiple built-in properties by Path with InputObject' {
-        $pathSet.ChildItem | ForEach-Object { New-ExcelFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-WorkbookFile -Path $_ }
         $properties = [PSCustomObject]@{
           Title   = [guid]::NewGuid().ToString('N')
           Subject = [guid]::NewGuid().ToString('N')
         }
 
-        Set-ExcelDocumentProperty -Path $pathSet.Path -InputObject $properties
+        Set-WorkbookProperty -Path $pathSet.Path -InputObject $properties
 
         $properties.PSObject.Properties.Name |
         ForEach-Object {
-          @(Get-ExcelDocumentPropertyValue -Path $pathSet.Path -Name $_) | Should-BeCollection (@($properties.$_) * $pathSet.ChildItem.Count)
+          @(Get-WorkbookPropertyValue -Path $pathSet.Path -Name $_) | Should-BeCollection (@($properties.$_) * $pathSet.ChildItem.Count)
         }
       }
       It 'sets a built-in property by LiteralPath' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-Be $value
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-Be $value
       }
       It 'sets a built-in property by LiteralPath with ValueFromPipelineByPropertyName' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        [PSCustomObject]@{ PSPath = $path } | Set-ExcelDocumentProperty -Name $name -Value $value
+        [PSCustomObject]@{ PSPath = $path } | Set-WorkbookProperty -Name $name -Value $value
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-Be $value
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-Be $value
       }
       It 'sets multiple built-in properties by LiteralPath with InputObject' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
         $properties = [PSCustomObject]@{
           Title   = [guid]::NewGuid().ToString('N')
           Subject = [guid]::NewGuid().ToString('N')
         }
 
-        Set-ExcelDocumentProperty -LiteralPath $path -InputObject $properties
+        Set-WorkbookProperty -LiteralPath $path -InputObject $properties
 
         $properties.PSObject.Properties.Name |
         ForEach-Object {
-          Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $_ | Should-Be $properties.$_
+          Get-WorkbookPropertyValue -LiteralPath $path -Name $_ | Should-Be $properties.$_
         }
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not update properties when WhatIf is specified' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value 'ante value'
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value 'post value' -Force -WhatIf
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value 'ante value'
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value 'post value' -Force -WhatIf
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-BeString 'ante value'
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-BeString 'ante value'
       }
       It 'updates a read-only recommended workbook when Force is specified' {
-        New-ExcelFile -Path $path -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -ReadOnlyRecommended
 
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -Force -Confirm
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -Force -Confirm
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-Be $value
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-Be $value
       }
     }
     Context 'Other parameters' {
       It 'updates a file protected with PasswordToOpen' {
-        New-ExcelFile -Path $path -PasswordToOpen $password
+        New-WorkbookFile -Path $path -PasswordToOpen $password
 
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name -PasswordToOpen $password | Should-Be $value
+        { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
+        { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name -PasswordToOpen $password | Should-Be $value
       }
       It 'updates a file protected with PasswordToModify' {
-        New-ExcelFile -Path $path -PasswordToModify $password
+        New-WorkbookFile -Path $path -PasswordToModify $password
 
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name -PasswordToModify $password | Should-Be $value
+        { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
+        { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name -PasswordToModify $password | Should-Be $value
       }
       It 'returns the updated built-in property when PassThru is specified' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        $property = Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -PassThru
+        $property = Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -PassThru
 
         $property | Should-HaveType ([PSCustomObject])
         $property.$name | Should-Be $value
       }
       It 'returns updated properties when PassThru is specified with InputObject' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
         $properties = [PSCustomObject]@{
           Title   = [guid]::NewGuid().ToString('N')
           Subject = [guid]::NewGuid().ToString('N')
         }
-        $property = Set-ExcelDocumentProperty -LiteralPath $path -InputObject $properties -PassThru
+        $property = Set-WorkbookProperty -LiteralPath $path -InputObject $properties -PassThru
 
         $property | Should-HaveType ([PSCustomObject])
         $properties.PSObject.Properties.Name |
         ForEach-Object { $property.$_ | Should-Be $properties.$_ }
       }
       It 'sets a custom property' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
         $name = 'MyProperty'
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -Custom
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -Custom
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name -Custom | Should-Be $value
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name -Custom | Should-Be $value
       }
       It 'returns the updated custom property when PassThru is specified' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
         $name = 'MyProperty'
-        $property = Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -Custom -PassThru
+        $property = Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -Custom -PassThru
 
         $property | Should-HaveType ([PSCustomObject])
         $property.$name | Should-Be $value
@@ -301,11 +301,11 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'throws when invalid Name is specified' {
-        New-ExcelFile -Path $path
+        New-WorkbookFile -Path $path
 
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
+        { Set-WorkbookProperty -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
         {
-          Set-ExcelDocumentProperty -LiteralPath $path -InputObject (
+          Set-WorkbookProperty -LiteralPath $path -InputObject (
             [PSCustomObject]@{
               Dummy = [guid]::NewGuid().ToString('N')
               Title = [guid]::NewGuid().ToString('N')
@@ -314,43 +314,43 @@ InModuleScope 'Automation.Office' {
         } | Should-Throw
       }
       It 'throws when read-only recommended workbook without Force' {
-        New-ExcelFile -Path $path -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -ReadOnlyRecommended
 
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
       }
     }
   }
-  Describe 'Set-ExcelDocumentProperty' -Tag 'CI', 'Mock' {
+  Describe 'Set-WorkbookProperty' -Tag 'CI', 'Mock' {
     BeforeEach {
       $name = 'Title'
       $value = [guid]::NewGuid().ToString('N')
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
 
-      Mock -CommandName New-ExcelObject -MockWith {
+      Mock -CommandName New-WorkbookObject -MockWith {
         $app = [PSCustomObject]@{}
         $app | Add-Member -MemberType ScriptMethod -Name Quit -Value { }
         return $app
       }
-      Mock -CommandName Open-ExcelFile
+      Mock -CommandName Open-WorkbookFile
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -WhatIf
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Should-NotInvoke -CommandName Open-ExcelFile
+        Should-NotInvoke -CommandName Open-WorkbookFile
       }
     }
     Context 'Edge cases' {
       It 'throws when the target is read-only' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
-        { Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        Should-NotInvoke -CommandName Open-ExcelFile
+        { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        Should-NotInvoke -CommandName Open-WorkbookFile
       }
     }
   }
-  Describe 'Remove-ExcelDocumentProperty' {
+  Describe 'Remove-WorkbookProperty' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -360,121 +360,121 @@ InModuleScope 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'removes built-in properties by Path' {
-        $pathSet.ChildItem | ForEach-Object { New-ExcelFile -Path $_ }
-        Set-ExcelDocumentProperty -Path $pathSet.Path -Name $name -Value $value
+        $pathSet.ChildItem | ForEach-Object { New-WorkbookFile -Path $_ }
+        Set-WorkbookProperty -Path $pathSet.Path -Name $name -Value $value
 
-        Remove-ExcelDocumentProperty -Path $pathSet.Path
-        $values = Get-ExcelDocumentPropertyValue -Path $pathSet.Path -Name $name
+        Remove-WorkbookProperty -Path $pathSet.Path
+        $values = Get-WorkbookPropertyValue -Path $pathSet.Path -Name $name
 
         $values.Count | Should-Be $pathSet.ChildItem.Count
         $values | ForEach-Object { $_ | Should-BeEmptyString }
       }
       It 'removes built-in properties by Path with ValueFromPipeline' {
-        $pathSet.ChildItem | ForEach-Object { New-ExcelFile -Path $_ }
-        Set-ExcelDocumentProperty -Path $pathSet.Path -Name $name -Value $value
+        $pathSet.ChildItem | ForEach-Object { New-WorkbookFile -Path $_ }
+        Set-WorkbookProperty -Path $pathSet.Path -Name $name -Value $value
 
-        $pathSet.Path | Remove-ExcelDocumentProperty
-        $values = Get-ExcelDocumentPropertyValue -Path $pathSet.Path -Name $name
+        $pathSet.Path | Remove-WorkbookProperty
+        $values = Get-WorkbookPropertyValue -Path $pathSet.Path -Name $name
 
         $values.Count | Should-Be $pathSet.ChildItem.Count
         $values | ForEach-Object { $_ | Should-BeEmptyString }
       }
       It 'removes built-in properties by LiteralPath' {
-        New-ExcelFile -Path $path
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value
+        New-WorkbookFile -Path $path
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value
 
-        Remove-ExcelDocumentProperty -LiteralPath $path
+        Remove-WorkbookProperty -LiteralPath $path
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
       }
       It 'removes built-in properties by LiteralPath with ValueFromPipelineByPropertyName' {
-        New-ExcelFile -Path $path
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value
+        New-WorkbookFile -Path $path
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value
 
-        [PSCustomObject]@{ PSPath = $path } | Remove-ExcelDocumentProperty
+        [PSCustomObject]@{ PSPath = $path } | Remove-WorkbookProperty
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not remove properties when WhatIf is specified' {
-        New-ExcelFile -Path $path
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value
+        New-WorkbookFile -Path $path
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value
 
-        Remove-ExcelDocumentProperty -LiteralPath $path -Force -WhatIf
+        Remove-WorkbookProperty -LiteralPath $path -Force -WhatIf
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-Be $value
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-Be $value
       }
       It 'removes properties from a read-only recommended workbook when Force is specified' {
-        New-ExcelFile -Path $path -ReadOnlyRecommended
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -Force -Confirm
+        New-WorkbookFile -Path $path -ReadOnlyRecommended
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -Force -Confirm
 
-        Remove-ExcelDocumentProperty -LiteralPath $path -Force -Confirm
+        Remove-WorkbookProperty -LiteralPath $path -Force -Confirm
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
       }
     }
     Context 'Other parameters' {
       It 'removes properties from a file protected with PasswordToOpen' {
-        New-ExcelFile -Path $path -PasswordToOpen $password
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password
+        New-WorkbookFile -Path $path -PasswordToOpen $password
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password
 
-        { Remove-ExcelDocumentProperty -LiteralPath $path } | Should-Throw
-        { Remove-ExcelDocumentProperty -LiteralPath $path -PasswordToOpen (Get-Password) } | Should-Throw
-        { Remove-ExcelDocumentProperty -LiteralPath $path -PasswordToOpen $password } | Should -Not -Throw
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeEmptyString
+        { Remove-WorkbookProperty -LiteralPath $path } | Should-Throw
+        { Remove-WorkbookProperty -LiteralPath $path -PasswordToOpen (Get-Password) } | Should-Throw
+        { Remove-WorkbookProperty -LiteralPath $path -PasswordToOpen $password } | Should -Not -Throw
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeEmptyString
       }
       It 'removes properties from a file protected with PasswordToModify' {
-        New-ExcelFile -Path $path -PasswordToModify $password
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password
+        New-WorkbookFile -Path $path -PasswordToModify $password
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password
 
-        { Remove-ExcelDocumentProperty -LiteralPath $path } | Should-Throw
-        { Remove-ExcelDocumentProperty -LiteralPath $path -PasswordToModify (Get-Password) } | Should-Throw
-        { Remove-ExcelDocumentProperty -LiteralPath $path -PasswordToModify $password } | Should -Not -Throw
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeEmptyString
+        { Remove-WorkbookProperty -LiteralPath $path } | Should-Throw
+        { Remove-WorkbookProperty -LiteralPath $path -PasswordToModify (Get-Password) } | Should-Throw
+        { Remove-WorkbookProperty -LiteralPath $path -PasswordToModify $password } | Should -Not -Throw
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeEmptyString
       }
       It 'uses RemoveDocInfoType when removing properties' {
-        New-ExcelFile -Path $path
-        Set-ExcelDocumentProperty -LiteralPath $path -Name $name -Value $value
+        New-WorkbookFile -Path $path
+        Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value
 
-        Remove-ExcelDocumentProperty -LiteralPath $path -RemoveDocInfoType xlRDIAll
+        Remove-WorkbookProperty -LiteralPath $path -RemoveDocInfoType xlRDIAll
 
-        Get-ExcelDocumentPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
+        Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
       }
     }
     Context 'Edge cases' {
       It 'throws an error when read-only recommended workbook without Force' {
-        New-ExcelFile -Path $path -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -ReadOnlyRecommended
 
-        { Remove-ExcelDocumentProperty -LiteralPath $path } | Should-Throw
+        { Remove-WorkbookProperty -LiteralPath $path } | Should-Throw
       }
     }
   }
-  Describe 'Remove-ExcelDocumentProperty' -Tag 'CI', 'Mock' {
+  Describe 'Remove-WorkbookProperty' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
 
-      Mock -CommandName New-ExcelObject -MockWith {
+      Mock -CommandName New-WorkbookObject -MockWith {
         $app = [PSCustomObject]@{}
         $app | Add-Member -MemberType ScriptMethod -Name Quit -Value { }
         return $app
       }
-      Mock -CommandName Open-ExcelFile
+      Mock -CommandName Open-WorkbookFile
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
-        Remove-ExcelDocumentProperty -LiteralPath $path -WhatIf
+        Remove-WorkbookProperty -LiteralPath $path -WhatIf
 
-        Should-NotInvoke -CommandName Open-ExcelFile
+        Should-NotInvoke -CommandName Open-WorkbookFile
       }
     }
     Context 'Edge cases' {
       It 'throws when the target is read-only' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
-        { Remove-ExcelDocumentProperty -LiteralPath $path } | Should-Throw
-        Should-NotInvoke -CommandName Open-ExcelFile
+        { Remove-WorkbookProperty -LiteralPath $path } | Should-Throw
+        Should-NotInvoke -CommandName Open-WorkbookFile
       }
     }
   }

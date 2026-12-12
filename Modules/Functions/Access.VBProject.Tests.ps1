@@ -58,12 +58,12 @@ InModuleScope 'Automation.Office' {
       $tempDir = $TestDrive | Join-Path -ChildPath ([guid]::NewGuid().ToString('N'))
       $destination = $tempDir | Join-Path -ChildPath 'VBProject.json'
       New-Item -Path $tempDir -ItemType Directory | Out-Null
-      Export-AccessVBProject -Path $LiteralPath -Destination $destination -Password $Password | Out-Null
+      Export-DatabaseVBProject -Path $LiteralPath -Destination $destination -Password $Password | Out-Null
       return Get-ComparableVBProjectFromJson -LiteralPath $destination
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Database.accdb'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Database\VBProject.json'
-    New-AccessFile -Path $fixture -RemovePersonalInformation -Force -InitializeDb {
+    New-DatabaseFile -Path $fixture -RemovePersonalInformation -Force -InitializeDb {
       param (
         [Microsoft.Office.Interop.Access.Dao.Database]
         $Database
@@ -85,13 +85,13 @@ InModuleScope 'Automation.Office' {
       $Project.Application.DoCmd.Save([Microsoft.Office.Interop.Access.AcObjectType]::acReport, $report.Name)
     }
     try {
-      Import-AccessVBProject -Path $fixture -Source $source
+      Import-DatabaseVBProject -Path $fixture -Source $source
     } catch {
       Remove-Item -LiteralPath $fixture -Force
       throw $_
     }
   }
-  Describe 'Export-AccessVBProject' {
+  Describe 'Export-DatabaseVBProject' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -100,7 +100,7 @@ InModuleScope 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'exports VBProject by Path as JSON' {
-        $item = Export-AccessVBProject -Path $fixture -Destination $destination
+        $item = Export-DatabaseVBProject -Path $fixture -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -109,7 +109,7 @@ InModuleScope 'Automation.Office' {
         @($exported.References).Count | Should-BeGreaterThan 0
       }
       It 'exports VBProject by Path with ValueFromPipeline' {
-        $item = $fixture | Export-AccessVBProject -Destination $destination
+        $item = $fixture | Export-DatabaseVBProject -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -118,7 +118,7 @@ InModuleScope 'Automation.Office' {
         @($exported.References).Count | Should-BeGreaterThan 0
       }
       It 'exports VBProject by Path with ValueFromPipelineByPropertyName' {
-        $item = [PSCustomObject]@{ Path = $fixture } | Export-AccessVBProject -Destination $destination
+        $item = [PSCustomObject]@{ Path = $fixture } | Export-DatabaseVBProject -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -128,7 +128,7 @@ InModuleScope 'Automation.Office' {
       }
       It 'exports VBProject components to the specified ComponentRoot' {
         $customRoot = $TestDrive | Join-Path -ChildPath "VBComponents.$([guid]::NewGuid().ToString('N'))"
-        $item = Export-AccessVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
+        $item = Export-DatabaseVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $customRoot -PathType Container | Should-BeTrue
@@ -140,7 +140,7 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not create outputs when WhatIf is specified' {
-        Export-AccessVBProject -Path $fixture -Destination $destination -Force -WhatIf
+        Export-DatabaseVBProject -Path $fixture -Destination $destination -Force -WhatIf
 
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeFalse
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
@@ -148,8 +148,8 @@ InModuleScope 'Automation.Office' {
       It 'overwrites an existing read-only destination when Force is specified' {
         (New-Item -Path $destination -ItemType File).IsReadOnly = $true
 
-        { Export-AccessVBProject -Path $fixture -Destination $destination } | Should-Throw
-        { Export-AccessVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
         (Get-Item -LiteralPath $destination -Force).IsReadOnly | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
@@ -158,10 +158,10 @@ InModuleScope 'Automation.Office' {
         $bas = New-Item -Path ($componentRoot | Join-Path -ChildPath 'Module1.bas') -ItemType File
         $bas.IsReadOnly = $true
 
-        { Export-AccessVBProject -Path $fixture -Destination $destination } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination } | Should-Throw
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeFalse
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
-        { Export-AccessVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
         $bas.IsReadOnly | Should-BeTrue
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -169,8 +169,8 @@ InModuleScope 'Automation.Office' {
       It 'throws and keeps the existing destination content unchanged when NoClobber is specified' {
         New-Item -Path $destination -ItemType File | Out-Null
 
-        { Export-AccessVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-AccessVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         (Get-Item -LiteralPath $destination).Length | Should-Be 0
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
       }
@@ -178,24 +178,24 @@ InModuleScope 'Automation.Office' {
         New-Item -Path $componentRoot -ItemType Directory | Out-Null
         New-Item -Path ($componentRoot | Join-Path -ChildPath 'Module1.bas') -ItemType File | Out-Null
 
-        { Export-AccessVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-AccessVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         Test-Path -LiteralPath ($componentRoot | Join-Path -ChildPath 'Module1.bas') -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
     }
     Context 'Other parameters' {
       It 'exports VBProject from a file protected with Password' {
-        New-AccessFile -Path $path -Password $password
+        New-DatabaseFile -Path $path -Password $password
 
-        { Export-AccessVBProject -Path $path -Destination $destination -Password (Get-Password) } | Should-Throw
-        { Export-AccessVBProject -Path $path -Destination $destination -Password $password } | Should -Not -Throw
+        { Export-DatabaseVBProject -Path $path -Destination $destination -Password (Get-Password) } | Should-Throw
+        { Export-DatabaseVBProject -Path $path -Destination $destination -Password $password } | Should -Not -Throw
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
       It 'exports VBProject with filtered AcObjectType when IncludeAcObjectType is specified' {
         $include = [Microsoft.Office.Interop.Access.AcObjectType[]]@([Microsoft.Office.Interop.Access.AcObjectType]::acForm)
-        Export-AccessVBProject -Path $fixture -Destination $destination -IncludeAcObjectType $include
+        Export-DatabaseVBProject -Path $fixture -Destination $destination -IncludeAcObjectType $include
 
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
         @($exported.VBComponents).Count | Should-BeGreaterThan 0
@@ -204,7 +204,7 @@ InModuleScope 'Automation.Office' {
       }
       It 'exports VBProject with filtered AcObjectType when ExcludeAcObjectType is specified' {
         $exclude = [Microsoft.Office.Interop.Access.AcObjectType[]]@([Microsoft.Office.Interop.Access.AcObjectType]::acForm)
-        Export-AccessVBProject -Path $fixture -Destination $destination -ExcludeAcObjectType $exclude
+        Export-DatabaseVBProject -Path $fixture -Destination $destination -ExcludeAcObjectType $exclude
 
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
         @($exported.VBComponents).Count | Should-BeGreaterThan 0
@@ -214,7 +214,7 @@ InModuleScope 'Automation.Office' {
       It 'exports VBProject with filtered AcObjectType when both IncludeAcObjectType and ExcludeAcObjectType are specified' {
         $include = [Microsoft.Office.Interop.Access.AcObjectType[]]@([Microsoft.Office.Interop.Access.AcObjectType]::acForm, [Microsoft.Office.Interop.Access.AcObjectType]::acReport)
         $exclude = [Microsoft.Office.Interop.Access.AcObjectType[]]@([Microsoft.Office.Interop.Access.AcObjectType]::acForm)
-        Export-AccessVBProject -Path $fixture -Destination $destination -IncludeAcObjectType $include -ExcludeAcObjectType $exclude
+        Export-DatabaseVBProject -Path $fixture -Destination $destination -IncludeAcObjectType $include -ExcludeAcObjectType $exclude
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         @($exported.VBComponents).Count | Should-BeGreaterThan 0
@@ -227,27 +227,27 @@ InModuleScope 'Automation.Office' {
       It 'throws when destination is an existing directory' {
         New-Item -Path $destination -ItemType Directory | Out-Null
 
-        { Export-AccessVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
         Test-Path -LiteralPath $destination -PathType Container | Should-BeTrue
       }
       It 'throws when destination path already exists as a directory' {
         New-Item -Path $destination -ItemType Directory | Out-Null
 
-        { Export-AccessVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-AccessVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         Test-Path -LiteralPath $destination -PathType Container | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
       }
       It 'throws when the component directory path already exists as a file' {
         New-Item -Path $componentRoot -ItemType File | Out-Null
 
-        { Export-AccessVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
+        { Export-DatabaseVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
         Test-Path -LiteralPath $componentRoot -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $destination | Should-BeFalse
       }
     }
   }
-  Describe 'Export-AccessVBProject' -Tag 'Mock' {
+  Describe 'Export-DatabaseVBProject' -Tag 'Mock' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $PathType -ne 'Container' }
     }
@@ -256,42 +256,42 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not call the program when WhatIf is specified' {
-        Mock -CommandName New-AccessObject -MockWith { throw }
+        Mock -CommandName New-DatabaseObject -MockWith { throw }
 
-        Export-AccessVBProject -Path $fixture -Destination $destination -WhatIf
+        Export-DatabaseVBProject -Path $fixture -Destination $destination -WhatIf
 
-        Should-NotInvoke -CommandName New-AccessObject
+        Should-NotInvoke -CommandName New-DatabaseObject
       }
     }
   }
-  Describe 'Import-AccessVBProject' {
+  Describe 'Import-DatabaseVBProject' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {
-        New-AccessFile -Path $path -RemovePersonalInformation
+        New-DatabaseFile -Path $path -RemovePersonalInformation
 
-        Import-AccessVBProject -Path $path -Source $source
+        Import-DatabaseVBProject -Path $path -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipeline' {
-        New-AccessFile -Path $path -RemovePersonalInformation
+        New-DatabaseFile -Path $path -RemovePersonalInformation
 
-        $path | Import-AccessVBProject -Source $source
+        $path | Import-DatabaseVBProject -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
-        New-AccessFile -Path $path -RemovePersonalInformation
+        New-DatabaseFile -Path $path -RemovePersonalInformation
 
-        [PSCustomObject]@{ Path = $path } | Import-AccessVBProject -Source $source
+        [PSCustomObject]@{ Path = $path } | Import-DatabaseVBProject -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -300,9 +300,9 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not import VBProject when WhatIf is specified' {
-        New-AccessFile -Path $path -RemovePersonalInformation
+        New-DatabaseFile -Path $path -RemovePersonalInformation
         $ante = Get-ComparableVBProjectFromFile -LiteralPath $path
-        Import-AccessVBProject -Path $path -Source $source -WhatIf
+        Import-DatabaseVBProject -Path $path -Source $source -WhatIf
         $post = Get-ComparableVBProjectFromFile -LiteralPath $path
 
         ($post | ConvertTo-Json) | Should-Be ($ante | ConvertTo-Json)
@@ -310,10 +310,10 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'imports VBProject into a file protected with Password' {
-        New-AccessFile -Path $path -Password $password
+        New-DatabaseFile -Path $path -Password $password
 
-        { Import-AccessVBProject -Path $path -Source $source -Password (Get-Password) } | Should-Throw
-        { Import-AccessVBProject -Path $path -Source $source -Password $password } | Should -Not -Throw
+        { Import-DatabaseVBProject -Path $path -Source $source -Password (Get-Password) } | Should-Throw
+        { Import-DatabaseVBProject -Path $path -Source $source -Password $password } | Should -Not -Throw
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path -Password $password
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
@@ -321,14 +321,14 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'throws an error when the database is read-only' {
-        New-AccessFile -Path $path -RemovePersonalInformation
+        New-DatabaseFile -Path $path -RemovePersonalInformation
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
-        { Import-AccessVBProject -Path $path -Source $source } | Should-Throw
+        { Import-DatabaseVBProject -Path $path -Source $source } | Should-Throw
       }
     }
   }
-  Describe 'Import-AccessVBProject' -Tag 'Mock' {
+  Describe 'Import-DatabaseVBProject' -Tag 'Mock' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $true }
     }
@@ -337,11 +337,11 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not call the program when WhatIf is specified' {
-        Mock -CommandName New-AccessObject -MockWith { throw }
+        Mock -CommandName New-DatabaseObject -MockWith { throw }
 
-        Import-AccessVBProject -Path $path -Source $source -WhatIf
+        Import-DatabaseVBProject -Path $path -Source $source -WhatIf
 
-        Should-NotInvoke -CommandName New-AccessObject
+        Should-NotInvoke -CommandName New-DatabaseObject
       }
     }
     Context 'Edge cases' {

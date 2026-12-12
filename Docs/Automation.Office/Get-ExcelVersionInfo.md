@@ -55,7 +55,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## NOTES
 
 Requires Excel to be installed and accessible via COM automation.
-The function uses the New-ExcelObject helper to locate the Excel executable.
 
 ## RELATED LINKS
 

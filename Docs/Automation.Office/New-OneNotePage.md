@@ -38,7 +38,6 @@ Returns the object ID of the created page.
 ### EXAMPLE 1
 
 ```powershell
-
 $path = "$env:TEMP\NoteBook.one"
 $sectionId = New-OneNoteSection -Path $path
 $pageId = New-OneNotePage -SectionId $sectionId

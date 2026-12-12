@@ -40,7 +40,6 @@ File timestamps (CreationTime, LastWriteTime) are set from the XML attributes wh
 ### EXAMPLE 1
 
 ```powershell
-
 $pageId = New-OneNotePage -SectionId $sectionId
 Export-OneNotePageContent -Id $pageId -Destination $env:TEMP
 ```
@@ -50,7 +49,6 @@ Exports the page content to $env:TEMP\<pageId>.content.xml.
 ### EXAMPLE 2
 
 ```powershell
-
 Export-OneNotePageContent -Id $pageId -Destination $env:TEMP -PageInfo piAll -UseName
 ```
 

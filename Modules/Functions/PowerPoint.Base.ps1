@@ -11,7 +11,7 @@ using namespace System.Runtime.InteropServices
 Set-StrictMode -Version Latest
 
 #region Private
-function New-PowerPointObject {
+function New-PresentationObject {
   [CmdletBinding()]
   [OutputType([__ComObject])]
   [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function creates a new COM object for PowerPoint application and does not change persistent state')]
@@ -66,14 +66,13 @@ function Get-PowerPointVersionInfo {
 
   .NOTES
     Requires PowerPoint to be installed and accessible via COM automation.
-    The function uses the New-PowerPointObject helper to locate the PowerPoint executable.
   #>
   [CmdletBinding()]
   [OutputType([System.Diagnostics.FileVersionInfo])]
   param ()
-  (New-PowerPointObject).Path | Join-Path -ChildPath 'POWERPNT.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
+  (New-PresentationObject).Path | Join-Path -ChildPath 'POWERPNT.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
 }
-function New-PowerPointFile {
+function New-PresentationFile {
   <#
   .SYNOPSIS
     Creates a new PowerPoint presentation file.
@@ -118,14 +117,14 @@ function New-PowerPointFile {
 
   .EXAMPLE
     ```powershell
-    New-PowerPointFile -Path "$env:TEMP\Presentation.pptx"
+    New-PresentationFile -Path "$env:TEMP\Presentation.pptx"
     ```
 
     Creates a new presentation.
 
   .EXAMPLE
     ```powershell
-    New-PowerPointFile -Path "$env:TEMP\Presentation.pptm" -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
+    New-PresentationFile -Path "$env:TEMP\Presentation.pptm" -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
     ```
 
     Creates or overwrites a macro-enabled presentation.
@@ -133,28 +132,28 @@ function New-PowerPointFile {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    New-PowerPointFile -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
+    New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
     ```
 
     Creates a file protected with an open password.
 
   .EXAMPLE
     ```powershell
-    New-PowerPointFile -Path "$env:TEMP\Presentation.pptx" -Hidden
+    New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -Hidden
     ```
 
     Creates a presentation without displaying a PowerPoint window.
 
   .EXAMPLE
     ```powershell
-    New-PowerPointFile -Path "$env:TEMP\Presentation.pptx" -ReadOnlyRecommended
+    New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -ReadOnlyRecommended
     ```
 
     Creates a file that recommends opening as read-only.
 
   .EXAMPLE
     ```powershell
-    New-PowerPointFile -Path "$env:TEMP\Presentation.pptx" -Initialize {
+    New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -Initialize {
       param ($Presentation)
       $Presentation.Slides.Add(1, [Microsoft.Office.Interop.PowerPoint.PpSlideLayout]::ppLayoutTitleOnly) | Out-Null
     }
@@ -215,7 +214,7 @@ function New-PowerPointFile {
     if ($exists) {
       Remove-Item -LiteralPath $resolved -Force -WhatIf:$WhatIfPreference -Confirm:$false
     }
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
     try {
       $withWindow = if ($Hidden) {
         [MsoTriState]::msoFalse
@@ -263,7 +262,7 @@ function New-PowerPointFile {
     }
   }
 }
-function Open-PowerPointFile {
+function Open-PresentationFile {
   <#
   .SYNOPSIS
     Opens a PowerPoint presentation file.
@@ -295,14 +294,14 @@ function Open-PowerPointFile {
 
   .EXAMPLE
     ```powershell
-    Open-PowerPointFile -Path "$env:TEMP\Presentation.pptx"
+    Open-PresentationFile -Path "$env:TEMP\Presentation.pptx"
     ```
 
     Opens a presentation and returns the presentation object.
 
   .EXAMPLE
     ```powershell
-    Open-PowerPointFile -Path "$env:TEMP\Presentation.pptx" -Action {
+    Open-PresentationFile -Path "$env:TEMP\Presentation.pptx" -Action {
       param ($Presentation)
       $Presentation.Slides.Add(1, [Microsoft.Office.Interop.PowerPoint.PpSlideLayout]::ppLayoutTitleOnly) | Out-Null
     }
@@ -333,7 +332,7 @@ function Open-PowerPointFile {
     $app = if ($Application) {
       $Application
     } else {
-      New-PowerPointObject
+      New-PresentationObject
     }
     $shouldDisposeApp = -not $Application
     try {
@@ -396,7 +395,7 @@ function Open-PowerPointFile {
     }
   }
 }
-function Get-PowerPointFileProperty {
+function Get-PresentationObjectProperty {
   <#
   .SYNOPSIS
     Gets presentation file properties.
@@ -426,7 +425,7 @@ function Get-PowerPointFileProperty {
 
   .EXAMPLE
     ```powershell
-    Get-PowerPointFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final
+    Get-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -Name Final
     ```
 
     Gets the `Final` file property from a file.
@@ -434,7 +433,7 @@ function Get-PowerPointFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PowerPointFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Final
+    Get-PresentationObjectProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Final
     ```
 
     Gets file properties from a file protected with an open password.
@@ -442,7 +441,7 @@ function Get-PowerPointFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PowerPointFileProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
+    Get-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
     ```
 
     Gets file properties from a file protected with a modify password.
@@ -478,7 +477,7 @@ function Get-PowerPointFileProperty {
     $Depth = 1
   )
   begin {
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
   }
   process {
     try {
@@ -492,7 +491,7 @@ function Get-PowerPointFileProperty {
       }
       $items |
       ForEach-Object {
-        Open-PowerPointFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-PresentationFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -529,7 +528,7 @@ function Get-PowerPointFileProperty {
     }
   }
 }
-function Set-PowerPointFileProperty {
+function Set-PresentationObjectProperty {
   <#
   .SYNOPSIS
     Sets presentation file properties.
@@ -567,14 +566,14 @@ function Set-PowerPointFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-PowerPointFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true
+    Set-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-PowerPointFileProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -582,14 +581,14 @@ function Set-PowerPointFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-PowerPointFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
+    Set-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
     ```
 
     Updates file properties on a protected presentation.
 
   .EXAMPLE
     ```powershell
-    Set-PowerPointFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
+    Set-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -634,7 +633,7 @@ function Set-PowerPointFileProperty {
     $PassThru
   )
   begin {
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
   }
   process {
     try {
@@ -665,14 +664,14 @@ function Set-PowerPointFileProperty {
             "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
           }
         }
-        if (-not $PSCmdlet.ShouldProcess($target, 'Set FileProperty')) {
+        if (-not $PSCmdlet.ShouldProcess($target, 'Set ObjectProperty')) {
           return
         }
         if ($item.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-PowerPointFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-PresentationFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -725,7 +724,7 @@ function Set-PowerPointFileProperty {
     }
   }
 }
-function Test-PowerPointExtension {
+function Test-PresentationExtension {
   <#
   .SYNOPSIS
     Determines whether one or more files use a PowerPoint-compatible presentation extension.
@@ -742,21 +741,21 @@ function Test-PowerPointExtension {
 
   .EXAMPLE
     ```powershell
-    Test-PowerPointExtension -Path "$env:TEMP\Presentation.pptx"
+    Test-PresentationExtension -Path "$env:TEMP\Presentation.pptx"
     ```
 
     Returns true when the specified file exists and has a supported PowerPoint extension.
 
   .EXAMPLE
     ```powershell
-    Test-PowerPointExtension -LiteralPath "$env:TEMP\Presentation.ppsx"
+    Test-PresentationExtension -LiteralPath "$env:TEMP\Presentation.ppsx"
     ```
 
     Returns true when the exact file path exists and is recognized as a PowerPoint presentation.
 
   .EXAMPLE
     ```powershell
-    Test-PowerPointExtension -Path "$env:TEMP\*.txt"
+    Test-PresentationExtension -Path "$env:TEMP\*.txt"
     ```
 
     Returns false when matched files do not use a supported PowerPoint extension.
