@@ -1,4 +1,5 @@
-﻿using module .\Json.psm1
+﻿#Requires -Modules Pester
+using module .\Json.psm1
 
 [CmdletBinding()]
 param ()

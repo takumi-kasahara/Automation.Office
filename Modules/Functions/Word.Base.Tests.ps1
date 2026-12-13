@@ -1,4 +1,5 @@
-﻿using assembly Microsoft.Office.Interop.Word
+﻿#Requires -Modules Pester
+using assembly Microsoft.Office.Interop.Word
 using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Interop.Word

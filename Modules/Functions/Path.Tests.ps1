@@ -1,4 +1,5 @@
-﻿using module .\Path.psm1
+﻿#Requires -Modules Pester
+using module .\Path.psm1
 
 [CmdletBinding()]
 [System.Diagnostics.CodeAnalysis.SuppressMessage('PSUseDeclaredVarsMoreThanAssignments', '', Justification = 'Test scripts often use variables for setup and verification that may not be assigned in a way that satisfies this rule')]

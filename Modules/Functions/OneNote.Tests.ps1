@@ -1,4 +1,5 @@
-﻿using module .\..\Automation.Office.psd1
+﻿#Requires -Modules Pester
+using module .\..\Automation.Office.psd1
 using module .\Path.psm1
 using namespace Microsoft.Office.Interop.OneNote
 using namespace System.Collections.Generic

@@ -1,4 +1,5 @@
-﻿using assembly System.Web
+﻿#Requires -Modules Pester
+using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace System.Diagnostics.CodeAnalysis
 using namespace System.IO

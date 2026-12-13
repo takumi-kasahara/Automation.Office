@@ -1,4 +1,5 @@
-﻿using assembly Microsoft.Office.Interop.Excel
+﻿#Requires -Modules Pester
+using assembly Microsoft.Office.Interop.Excel
 using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Interop.Excel

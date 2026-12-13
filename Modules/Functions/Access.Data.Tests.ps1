@@ -1,4 +1,5 @@
-﻿using assembly Microsoft.Office.Interop.Access
+﻿#Requires -Modules Pester
+using assembly Microsoft.Office.Interop.Access
 using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Interop.Access
