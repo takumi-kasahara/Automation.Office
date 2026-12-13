@@ -35,6 +35,10 @@ Line endings are normalized to LF and the files are written as UTF-8 without a b
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

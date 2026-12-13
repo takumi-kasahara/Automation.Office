@@ -273,7 +273,7 @@ function Export-PresentationAsFixedFormat {
   )
   process {
     if ($PSCmdlet.ShouldProcess($Path, "Export as Fixed Format to $Destination")) {
-      $resolvedDestination = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination))
+      $resolvedDestination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
       # By default, ExportAsFixedFormat overwrites.
       if ((Test-Path -LiteralPath $resolvedDestination) -and ($NoClobber -or -not $Force)) {
         $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolvedDestination))

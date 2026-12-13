@@ -44,7 +44,7 @@ InModuleScope -ModuleName 'Path' {
 
         $result = Wait-Path -LiteralPath 'C:\a.txt'
         $result | Should-BeTrue
-        $result | Should-HaveType ([bool])
+        $result | Should-HaveType -Expected [bool]
         Should-Invoke -CommandName Test-Path -Times 3 -Exactly
         Should-Invoke -CommandName Start-Sleep -Times 2 -Exactly
       }

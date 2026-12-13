@@ -35,6 +35,10 @@ When compilation fails, the script stops the Office application and removes the 
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### -Release

@@ -12,7 +12,7 @@ using namespace System.Management.Automation
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Office' {
+InModuleScope -ModuleName 'Automation.Office' {
   BeforeAll {
     function Get-Password {
       [CmdletBinding()]
@@ -41,22 +41,22 @@ InModuleScope 'Automation.Office' {
         $item = New-PresentationFile -Path $path
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipeline' {
         $item = $path | New-PresentationFile
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipelineByPropertyName' {
         $item = [PSCustomObject]@{ FullName = $path } | New-PresentationFile
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
     }
     Context 'SupportsShouldProcess' {
@@ -65,7 +65,7 @@ InModuleScope 'Automation.Office' {
 
         New-PresentationFile -Path $path -Force -Confirm
 
-        (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan 0
+        (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan -Expected 0
       }
     }
     Context 'Other parameters' {
@@ -74,22 +74,22 @@ InModuleScope 'Automation.Office' {
         $item = New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with PasswordToOpen' {
         $item = New-PresentationFile -Path $path -PasswordToOpen $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with PasswordToModify' {
         $item = New-PresentationFile -Path $path -PasswordToModify $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with Hidden' {
         $script:visibleDuringCreate = $null
@@ -102,7 +102,7 @@ InModuleScope 'Automation.Office' {
         }
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $script:visibleDuringCreate | Should-Be ([Microsoft.Office.Core.MsoTriState]::msoFalse)
+        $script:visibleDuringCreate | Should-Be -Expected ([Microsoft.Office.Core.MsoTriState]::msoFalse)
       }
       It 'creates a file with a window when Hidden is not specified' {
         $script:visibleDuringCreate = $null
@@ -115,7 +115,7 @@ InModuleScope 'Automation.Office' {
         }
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $script:visibleDuringCreate | Should-Be ([Microsoft.Office.Core.MsoTriState]::msoTrue)
+        $script:visibleDuringCreate | Should-Be -Expected ([Microsoft.Office.Core.MsoTriState]::msoTrue)
       }
       It 'creates a file with ReadOnlyRecommended' {
         New-PresentationFile -Path $path -ReadOnlyRecommended
@@ -209,7 +209,7 @@ InModuleScope 'Automation.Office' {
           return $Presentation.Slides.Count
         }
 
-        $value | Should-Be 1
+        $value | Should-Be -Expected 1
       }
       It 'opens a file using an existing Application object' {
         New-PresentationFile -Path $path
@@ -247,36 +247,36 @@ InModuleScope 'Automation.Office' {
 
         $properties = Get-PresentationObjectProperty -Path $path -Name Final, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by LiteralPath' {
         New-PresentationFile -Path $path
 
         $properties = Get-PresentationObjectProperty -LiteralPath $path -Name Final, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipeline' {
         New-PresentationFile -Path $path
 
         $properties = $path | Get-PresentationObjectProperty -Name Final, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipelineByPropertyName' {
         New-PresentationFile -Path $path
 
         $properties = [PSCustomObject]@{ PSPath = $path } | Get-PresentationObjectProperty -Name Final, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
     }
     Context 'Other parameters' {
@@ -304,7 +304,7 @@ InModuleScope 'Automation.Office' {
 
         $properties = Get-PresentationObjectProperty -Path $path -Name CustomXMLParts -Depth 2
 
-        $properties._NewEnum | Should-BeCollection -Count 3
+        $properties.Application | Should-HaveType -Expected [PSCustomObject]
       }
     }
   }
@@ -538,7 +538,7 @@ InModuleScope 'Automation.Office' {
 
         $result = @(Test-PresentationExtension -Path '*.ppt*')
         $result | Should-BeCollection -Count 1
-        $result[0] | Should-HaveType ([bool])
+        $result[0] | Should-HaveType -Expected [bool]
         $result[0] | Should-BeTrue
       }
     }

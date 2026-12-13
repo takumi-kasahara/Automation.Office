@@ -200,7 +200,7 @@ function Export-VBProjectComponent {
   )
   $activity = 'Getting Components'
   try {
-    $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination))
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
     if ((Test-Path -LiteralPath $resolved) -and $NoClobber) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolved))
     }
@@ -379,7 +379,7 @@ function Import-VBProjectComponent {
   )
   $activity = 'Importing Components'
   try {
-    $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $ComponentRoot))
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ComponentRoot)
     if (-not (Test-Path -LiteralPath $resolved -PathType Container)) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemNotFound' -TargetObject $resolved))
     }
@@ -396,9 +396,9 @@ function Import-VBProjectComponent {
       Where-Object { $_.Type -ne [AcObjectType]::acTable -or [Path]::GetFileName($_.Path) -ne 'TableDefs.accdb' } |
       ForEach-Object {
         $_.Path = [string]$_.Path
-        $path = Join-Path -Path $resolved -ChildPath $_.Path
+        $path = $resolved | Join-Path -ChildPath $_.Path
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-          $fallbackPath = Join-Path -Path $resolved -ChildPath ([Path]::GetFileName($_.Path))
+          $fallbackPath = $resolved | Join-Path -ChildPath ([Path]::GetFileName($_.Path))
           if (Test-Path -LiteralPath $fallbackPath -PathType Leaf) {
             $path = $fallbackPath
           }
@@ -486,9 +486,9 @@ function Import-VBProjectComponent {
     $components |
     Where-Object -Property Type -In ([Enum]::GetValues([vbext_ComponentType])) |
     ForEach-Object {
-      $path = Join-Path -Path $resolved -ChildPath $_.Path
+      $path = $resolved | Join-Path -ChildPath $_.Path
       if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-        $fallbackPath = Join-Path -Path $resolved -ChildPath ([Path]::GetFileName($_.Path))
+        $fallbackPath = $resolved | Join-Path -ChildPath ([Path]::GetFileName($_.Path))
         if (Test-Path -LiteralPath $fallbackPath -PathType Leaf) {
           $path = $fallbackPath
         }
@@ -578,7 +578,7 @@ function Export-VBProject {
   $activity = 'Exporting VBProject'
   $resolvedDestination = $null
   try {
-    $resolvedDestination = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination))
+    $resolvedDestination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
     if (Test-Path -LiteralPath $resolvedDestination -PathType Container) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolvedDestination))
     }
@@ -593,7 +593,7 @@ function Export-VBProject {
       $destinationName = [Path]::GetFileNameWithoutExtension($resolvedDestination)
       $destinationDirectory | Join-Path -ChildPath $destinationName
     } else {
-      [Path]::GetFullPath([Path]::Combine($PWD.Path, $ComponentRoot))
+      $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ComponentRoot)
     }
 
     Write-Progress -Activity $activity -Status 'Exporting references'
@@ -621,7 +621,7 @@ function Export-VBProject {
     }
     $components = @($components) |
     ForEach-Object {
-      $resolvedComponentPath = [Path]::GetFullPath(($resolvedComponentRoot | Join-Path -ChildPath $_.Path))
+      $resolvedComponentPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(($resolvedComponentRoot | Join-Path -ChildPath $_.Path))
       [VBComponentInfo]@{
         Name = $_.Name
         Path = [PathCompatibility]::GetRelativePath($destinationDirectory, $resolvedComponentPath)
@@ -667,8 +667,8 @@ function Import-VBProject {
   $dialogSuppressor = Start-DialogSuppressor -TargetExe $TargetExe
   $activity = 'Importing VBProject'
   try {
-    $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Source))
-    $sourceDirectory = $resolved | Split-Path -Parent
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Source)
+    $sourceDirectory = [Path]::GetDirectoryName($resolved)
 
     $metadata = Get-Content -LiteralPath $resolved -Encoding UTF8 -Raw | ConvertFrom-Json
     $components = @($metadata.VBComponents) |

@@ -24,28 +24,28 @@ This repository is a collection of PowerShell modules for automating Microsoft O
 
 Prefer the `psscriptanalyzer` task defined in [tasks.json](./.vscode/tasks.json) when using VS Code.
 
-Run PSScriptAnalyzer with [analyze.cmd](./.agents/skills/powershell-5/scripts/analyze.cmd) only when invoking directly outside of VS Code tasks:
+Run PSScriptAnalyzer with [Analyze.cmd](./.agents/skills/powershell-5/scripts/Analyze.cmd) only when invoking directly outside of VS Code tasks:
 
 ```bat
-".agents\skills\powershell-5\scripts\analyze.cmd" -Path "Modules" -Recurse
+".agents\skills\powershell-5\scripts\Analyze.cmd" -Path "Modules" -Recurse
 ```
 
 ```powershell
-& '.\.agents\skills\powershell-5\scripts\analyze.cmd' -Path '.\Modules\' -Recurse
+& '.\.agents\skills\powershell-5\scripts\Analyze.cmd' -Path '.\Modules\' -Recurse
 ```
 
 #### Pester Invocation
 
 Prefer the `pester` task defined in [tasks.json](./.vscode/tasks.json) when using VS Code.
 
-Run Pester with [pester.cmd](./.agents/skills/powershell-5/scripts/pester.cmd) only when invoking directly outside of VS Code tasks:
+Run Pester with [Pester.cmd](./.agents/skills/powershell-5/scripts/Pester.cmd) only when invoking directly outside of VS Code tasks:
 
 ```bat
-".agents\skills\powershell-5\scripts\pester.cmd" -Path "Modules\Functions" -Parallel
+".agents\skills\powershell-5\scripts\Pester.cmd" -Path "Modules\Functions" -Parallel
 ```
 
 ```powershell
-& '.\.agents\skills\powershell-5\scripts\pester.cmd' -Path '.\Modules\Functions\' -Parallel
+& '.\.agents\skills\powershell-5\scripts\Pester.cmd' -Path '.\Modules\Functions\' -Parallel
 ```
 
 ### VBA development cycle

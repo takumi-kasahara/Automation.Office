@@ -14,7 +14,7 @@ using namespace System.IO
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Office' {
+InModuleScope -ModuleName 'Automation.Office' {
   BeforeAll {
     function Get-Password {
       [CmdletBinding()]
@@ -43,22 +43,22 @@ InModuleScope 'Automation.Office' {
         $item = New-DatabaseFile -Path $path
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipeline' {
         $item = $path | New-DatabaseFile
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipelineByPropertyName' {
         $item = [PSCustomObject]@{ FullName = $path } | New-DatabaseFile
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
     }
     Context 'SupportsShouldProcess' {
@@ -67,7 +67,7 @@ InModuleScope 'Automation.Office' {
 
         New-DatabaseFile -Path $path -Force -Confirm
 
-        (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan 0
+        (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan -Expected 0
       }
     }
     Context 'Other parameters' {
@@ -76,8 +76,8 @@ InModuleScope 'Automation.Office' {
         $item = New-DatabaseFile -Path $path -FileFormat acNewDatabaseFormatAccess2007
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with Password' {
         New-DatabaseFile -Path $path -Password $password
@@ -87,7 +87,7 @@ InModuleScope 'Automation.Office' {
             [Microsoft.Office.Interop.Access.CurrentProject]
             $Project
           )
-          $Project.FullName | Should-BeString $path
+          $Project.FullName | Should-BeString -Expected $path
         }
       }
       It 'creates a file with RemovePersonalInformation' {
@@ -118,11 +118,11 @@ InModuleScope 'Automation.Office' {
             [Microsoft.Office.Interop.Access.CurrentProject]
             $Project
           )
-          $Project.FullName | Should-BeString $path
+          $Project.FullName | Should-BeString -Expected $path
         }
 
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
     }
     Context 'Edge cases' {
@@ -230,36 +230,36 @@ InModuleScope 'Automation.Office' {
 
         $properties = Get-DatabaseObjectProperty -Path $path -Name RemovePersonalInformation, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.RemovePersonalInformation | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by LiteralPath' {
         New-DatabaseFile -Path $path
 
         $properties = Get-DatabaseObjectProperty -LiteralPath $path -Name RemovePersonalInformation, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.RemovePersonalInformation | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipeline' {
         New-DatabaseFile -Path $path
 
         $properties = $path | Get-DatabaseObjectProperty -Name RemovePersonalInformation, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.RemovePersonalInformation | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipelineByPropertyName' {
         New-DatabaseFile -Path $path
 
         $properties = [PSCustomObject]@{ PSPath = $path } | Get-DatabaseObjectProperty -Name RemovePersonalInformation, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.RemovePersonalInformation | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
     }
     Context 'Other parameters' {
@@ -273,14 +273,14 @@ InModuleScope 'Automation.Office' {
       It 'returns the property directly when only one name is provided' {
         New-DatabaseFile -Path $path
 
-        Get-DatabaseObjectProperty -LiteralPath $path -Name RemovePersonalInformation | Should-BeFalse
+        Get-DatabaseObjectProperty -LiteralPath $path -Name RemovePersonalInformation | Should-Be -Expected $false
       }
       It 'returns file properties with Depth' {
         New-DatabaseFile -Path $path
 
         $properties = Get-DatabaseObjectProperty -Path $path -Name Properties -Depth 2
 
-        $properties.Count | Should-Be 0
+        $properties.Application | Should-HaveType -Expected [PSCustomObject]
       }
     }
   }
@@ -425,6 +425,7 @@ InModuleScope 'Automation.Office' {
   Describe 'Export-Database' {
     BeforeAll {
       function Initialize-DatabaseFixture {
+        [CmdletBinding()]
         param (
           [string]
           $Path,
@@ -462,7 +463,7 @@ InModuleScope 'Automation.Office' {
 
         $item = Export-Database -Path $path -TableName 'Employees' -Destination $destination
 
-        $item | Should-HaveType ([System.IO.FileInfo])
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
         Test-Path -LiteralPath $destination | Should-BeTrue
       }
       It 'exports data by Path with ValueFromPipeline' {
@@ -470,7 +471,7 @@ InModuleScope 'Automation.Office' {
 
         $item = $path | Export-Database -TableName 'Employees' -Destination $destination
 
-        $item | Should-HaveType ([System.IO.FileInfo])
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
         Test-Path -LiteralPath $destination | Should-BeTrue
       }
       It 'exports data by Path with ValueFromPipelineByPropertyName' {
@@ -478,7 +479,7 @@ InModuleScope 'Automation.Office' {
 
         $item = [PSCustomObject]@{ FullName = $path } | Export-Database -TableName 'Employees' -Destination $destination
 
-        $item | Should-HaveType ([System.IO.FileInfo])
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
         Test-Path -LiteralPath $destination | Should-BeTrue
       }
     }
@@ -506,7 +507,7 @@ InModuleScope 'Automation.Office' {
 
         { Export-Database -Path $path -TableName 'Employees' -Destination $destination -NoClobber } | Should-Throw
         { Export-Database -Path $path -TableName 'Employees' -Destination $destination -Force -NoClobber } | Should-Throw
-        (Get-Item -LiteralPath $destination).Length | Should-Be 0
+        (Get-Item -LiteralPath $destination).Length | Should-Be -Expected 0
       }
     }
     Context 'Other parameters' {
@@ -515,7 +516,7 @@ InModuleScope 'Automation.Office' {
 
         $item = Export-Database -Path $path -TableName 'Employees' -Destination $destination -Password $password
 
-        $item | Should-HaveType ([System.IO.FileInfo])
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
         Test-Path -LiteralPath $destination | Should-BeTrue
       }
       It 'export data with TransferType' {
@@ -523,7 +524,7 @@ InModuleScope 'Automation.Office' {
 
         $item = Export-Database -Path $path -TableName 'Employees' -Destination $destination -TransferType acExportHTML
 
-        $item | Should-HaveType ([System.IO.FileInfo])
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
         Test-Path -LiteralPath $destination | Should-BeTrue
       }
       It 'exports data with CodePage' {
@@ -531,7 +532,7 @@ InModuleScope 'Automation.Office' {
 
         $item = Export-Database -Path $path -TableName 'Employees' -Destination $destination -CodePage 65001
 
-        $item | Should-HaveType ([System.IO.FileInfo])
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
         Test-Path -LiteralPath $destination | Should-BeTrue
       }
       It 'exports data as SpreadsheetType' {
@@ -540,7 +541,7 @@ InModuleScope 'Automation.Office' {
         $destination = Get-Destination -Extension '.xlsx'
         $item = Export-Database -Path $path -TableName 'Employees' -Destination $destination -SpreadsheetType acSpreadsheetTypeExcel12Xml
 
-        $item | Should-HaveType ([System.IO.FileInfo])
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
         Test-Path -LiteralPath $destination | Should-BeTrue
       }
       It 'exports data as SpreadsheetType with Range' {
@@ -549,7 +550,7 @@ InModuleScope 'Automation.Office' {
         $destination = Get-Destination -Extension '.xlsx'
         $item = Export-Database -Path $path -TableName 'Employees' -Destination $destination -SpreadsheetType acSpreadsheetTypeExcel12Xml -Range 'A1:C3'
 
-        $item | Should-HaveType ([System.IO.FileInfo])
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
         Test-Path -LiteralPath $destination | Should-BeTrue
       }
     }

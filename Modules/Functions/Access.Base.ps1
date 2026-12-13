@@ -183,7 +183,7 @@ function New-DatabaseFile {
     } else {
       [NetworkCredential]::new([string]::Empty, $Password).Password
     }
-    $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Path))
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
     $exists = Test-Path -LiteralPath $resolved
     if ($exists -and -not $Force) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolved))
@@ -346,7 +346,7 @@ function Open-DatabaseFile {
       New-DatabaseObject
     }
     try {
-      $resolved = (Resolve-Path -LiteralPath $Path).Path
+      $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
       $passwordString = if ($null -eq $Password) {
         $null
       } else {
@@ -840,8 +840,8 @@ function Export-Database {
     $Range
   )
   process {
-    $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Path))
-    $resolvedDestination = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination))
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    $resolvedDestination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
     $exists = Test-Path -LiteralPath $resolvedDestination
     if ($exists -and $NoClobber) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolvedDestination))
@@ -1057,8 +1057,8 @@ function Import-Database {
     $Range
   )
   process {
-    $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Path))
-    $resolvedSource = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Source))
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    $resolvedSource = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Source)
     $action = if ($PSCmdlet.ParameterSetName -eq 'SpreadsheetSet') {
       'Import spreadsheet data into Access'
     } else {
