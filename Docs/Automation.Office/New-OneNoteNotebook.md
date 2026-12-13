@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: New-OneNoteNotebook
 ---
@@ -20,7 +20,7 @@ Creates a new OneNote notebook.
 ### __AllParameterSets
 
 ```
-New-OneNoteNotebook [-Path] <string> [-WhatIf] [-Confirm]
+New-OneNoteNotebook [-Path] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -39,7 +39,6 @@ Returns the object ID of the created notebook.
 ### EXAMPLE 1
 
 ```powershell
-
 $notebookPath = "$env:TEMP\MyNotebook"
 $notebookId = New-OneNoteNotebook -Path $notebookPath
 $notebookId
@@ -50,7 +49,6 @@ Creates a new OneNote notebook and returns its object ID.
 ### EXAMPLE 2
 
 ```powershell
-
 $notebookId = New-OneNoteNotebook -Path 'C:\Notes\Work'
 $sectionId = New-OneNoteSection -Path 'C:\Notes\Work\Tasks.one' -ParentId $notebookId
 ```

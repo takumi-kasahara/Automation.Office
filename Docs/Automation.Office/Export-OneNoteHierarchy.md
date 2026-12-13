@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Export-OneNoteHierarchy
 ---
@@ -21,7 +21,7 @@ Exports a OneNote hierarchy as an XML file.
 
 ```
 Export-OneNoteHierarchy [-Id] <string> [-Destination] <string> [[-HierarchyScope] <HierarchyScope>]
- [-Force] [-NoClobber] [-UseName] [-WhatIf] [-Confirm]
+ [-Force] [-NoClobber] [-UseName] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -23,7 +23,7 @@ $target = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\Curre
 if (-not (Test-Path -LiteralPath $target)) {
   throw [ItemNotFoundException]::new("$target not found.")
 }
-Get-ChildItem -LiteralPath $target -Filter '*.osts' |
+Get-ChildItem -LiteralPath $target -File -Filter '*.osts' |
 ForEach-Object {
   $destination = $root | Join-Path -ChildPath "$([Path]::GetFileNameWithoutExtension($_.FullName)).ts"
   $content = Get-Content -LiteralPath $_.FullName -Encoding UTF8 -Raw | ConvertFrom-Json

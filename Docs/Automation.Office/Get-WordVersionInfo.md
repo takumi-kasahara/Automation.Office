@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-WordVersionInfo
 ---
@@ -20,7 +20,7 @@ Retrieves the version information of the Word application.
 ### __AllParameterSets
 
 ```
-Get-WordVersionInfo
+Get-WordVersionInfo [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -55,7 +55,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## NOTES
 
 Requires Word to be installed and accessible via COM automation.
-The function uses the New-WordObject helper to locate the Word executable.
 
 ## RELATED LINKS
 

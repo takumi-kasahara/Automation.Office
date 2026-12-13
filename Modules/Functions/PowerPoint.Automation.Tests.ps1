@@ -30,7 +30,7 @@ InModuleScope 'Automation.Office' {
       )
       return $TestDrive | Join-Path -ChildPath "Presentation.$([guid]::NewGuid().ToString('N'))$Extension"
     }
-    function New-PowerPointFileWithSpeakerNote {
+    function New-PresentationFileWithSpeakerNote {
       [CmdletBinding()]
       [OutputType([void])]
       [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function creates a new COM object for PowerPoint application and does not change persistent state')]
@@ -48,7 +48,7 @@ InModuleScope 'Automation.Office' {
         [int]
         $SlideCount
       )
-      New-PowerPointFile -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Initialize {
+      New-PresentationFile -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Initialize {
         param (
           [Microsoft.Office.Interop.PowerPoint.Presentation]
           $Presentation
@@ -59,7 +59,7 @@ InModuleScope 'Automation.Office' {
         }
       } | Out-Null
     }
-    function New-PowerPointFileWithHiddenSpeakerNote {
+    function New-PresentationFileWithHiddenSpeakerNote {
       [CmdletBinding()]
       [OutputType([void])]
       [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function creates a new COM object for PowerPoint application and does not change persistent state')]
@@ -72,7 +72,7 @@ InModuleScope 'Automation.Office' {
         [SecureString]
         $PasswordToModify
       )
-      New-PowerPointFile @PSBoundParameters -Initialize {
+      New-PresentationFile @PSBoundParameters -Initialize {
         param (
           [Microsoft.Office.Interop.PowerPoint.Presentation]
           $Presentation
@@ -86,16 +86,16 @@ InModuleScope 'Automation.Office' {
       } | Out-Null
     }
   }
-  Describe 'Get-PowerPointSpeakerNote' {
+  Describe 'Get-PresentationSpeakerNote' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'returns speaker notes by Path' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
 
-        $result = Get-PowerPointSpeakerNote -Path $path
+        $result = Get-PresentationSpeakerNote -Path $path
 
         $result | Should-NotBeNull
         $result.Path | Should-Be ([Path]::GetFullPath($path))
@@ -104,18 +104,18 @@ InModuleScope 'Automation.Office' {
         $result.Items[0].Text | Should-BeString 'page 1 note'
       }
       It 'returns speaker notes by LiteralPath' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
 
-        $result = Get-PowerPointSpeakerNote -LiteralPath $path
+        $result = Get-PresentationSpeakerNote -LiteralPath $path
 
         $result | Should-NotBeNull
         $result.Items[1].Page | Should-Be 2
         $result.Items[1].Text | Should-BeString 'page 2 note'
       }
       It 'returns speaker notes by ValueFromPipelineByPropertyName' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
 
-        $result = [PSCustomObject]@{ PSPath = $path } | Get-PowerPointSpeakerNote
+        $result = [PSCustomObject]@{ PSPath = $path } | Get-PresentationSpeakerNote
 
         $result | Should-NotBeNull
         $result.Items[0].Page | Should-Be 1
@@ -124,9 +124,9 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'does not return notes from hidden slides by default' {
-        New-PowerPointFileWithHiddenSpeakerNote -Path $path
+        New-PresentationFileWithHiddenSpeakerNote -Path $path
 
-        $result = Get-PowerPointSpeakerNote -Path $path
+        $result = Get-PresentationSpeakerNote -Path $path
 
         $result | Should-NotBeNull
         $result.Items.Count | Should-Be 1
@@ -134,9 +134,9 @@ InModuleScope 'Automation.Office' {
         $result.Items[0].Text | Should-BeString 'visible note'
       }
       It 'returns notes from hidden slides when Force is specified' {
-        New-PowerPointFileWithHiddenSpeakerNote -Path $path
+        New-PresentationFileWithHiddenSpeakerNote -Path $path
 
-        $result = Get-PowerPointSpeakerNote -Path $path -Force
+        $result = Get-PresentationSpeakerNote -Path $path -Force
 
         $result | Should-NotBeNull
         $result.Items.Count | Should-Be 2
@@ -144,59 +144,59 @@ InModuleScope 'Automation.Office' {
         $result.Items[1].Text | Should-BeString 'hidden note'
       }
       It 'throws when PasswordToOpen is incorrect' {
-        New-PowerPointFile -Path $path -PasswordToOpen $password | Out-Null
+        New-PresentationFile -Path $path -PasswordToOpen $password | Out-Null
 
-        { Get-PowerPointSpeakerNote -Path $path -PasswordToOpen (Get-Password) } | Should-Throw
+        { Get-PresentationSpeakerNote -Path $path -PasswordToOpen (Get-Password) } | Should-Throw
       }
       It 'returns notes only for requested discrete and range mix' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 8
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 8
 
-        $result = Get-PowerPointSpeakerNote -Path $path -Range '1-3, 5, 7-8'
+        $result = Get-PresentationSpeakerNote -Path $path -Range '1-3, 5, 7-8'
 
         $result | Should-NotBeNull
         $result.Items.Page | Should-BeCollection @(1, 2, 3, 5, 7, 8)
         $result.Items.Text | Should-BeCollection @('page 1 note', 'page 2 note', 'page 3 note', 'page 5 note', 'page 7 note', 'page 8 note')
       }
       It 'supports spaces in range expression' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 6
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 6
 
-        $result = Get-PowerPointSpeakerNote -Path $path -Range '2, 4-5'
+        $result = Get-PresentationSpeakerNote -Path $path -Range '2, 4-5'
 
         $result | Should-NotBeNull
         $result.Items.Page | Should-BeCollection @(2, 4, 5)
       }
       It 'works with non sorted range token order' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 6
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 6
 
-        $result = Get-PowerPointSpeakerNote -Path $path -Range '4-6, 2'
+        $result = Get-PresentationSpeakerNote -Path $path -Range '4-6, 2'
 
         $result | Should-NotBeNull
         $result.Items.Page | Should-BeCollection @(4, 5, 6, 2)
       }
       It 'supports reverse order range' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 5
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 5
 
-        $result = Get-PowerPointSpeakerNote -Path $path -Range '3-1'
+        $result = Get-PresentationSpeakerNote -Path $path -Range '3-1'
 
         $result | Should-NotBeNull
         $result.Items.Page | Should-BeCollection @(3, 2, 1)
       }
     }
   }
-  Describe 'Get-PowerPointSpeakerNote' -Tag 'CI', 'Mock' {
+  Describe 'Get-PresentationSpeakerNote' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
     }
     Context 'Edge cases' {
       It 'throws for invalid characters in Range' {
-        { Get-PowerPointSpeakerNote -Path $path -Range 'a' } | Should-Throw
-        { Get-PowerPointSpeakerNote -Path $path -Range '1-' } | Should-Throw
-        { Get-PowerPointSpeakerNote -Path $path -Range '1:2' } | Should-Throw
+        { Get-PresentationSpeakerNote -Path $path -Range 'a' } | Should-Throw
+        { Get-PresentationSpeakerNote -Path $path -Range '1-' } | Should-Throw
+        { Get-PresentationSpeakerNote -Path $path -Range '1:2' } | Should-Throw
       }
     }
   }
-  Describe 'Export-PowerPointAsFixedFormat' {
+  Describe 'Export-PresentationAsFixedFormat' {
     BeforeEach {
       $path = Get-TempFile
       $passwordToOpen = Get-Password
@@ -206,18 +206,18 @@ InModuleScope 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'exports a presentation to PDF by default' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
 
-        $result = Export-PowerPointAsFixedFormat -Path $path -Destination $pdf
+        $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf
 
         $result | Should-NotBeNull
         $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
       It 'exports by ValueFromPipelineByPropertyName using FullName alias' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
 
-        $result = [PSCustomObject]@{ FullName = $path } | Export-PowerPointAsFixedFormat -Destination $pdf
+        $result = [PSCustomObject]@{ FullName = $path } | Export-PresentationAsFixedFormat -Destination $pdf
 
         $result | Should-NotBeNull
         $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
@@ -226,62 +226,62 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportShouldProcess' {
       It 'does not create file when WhatIf is specified' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
 
-        Export-PowerPointAsFixedFormat -Path $path -Destination $pdf -WhatIf
+        Export-PresentationAsFixedFormat -Path $path -Destination $pdf -WhatIf
 
         Test-Path -LiteralPath $pdf | Should-BeFalse
       }
       It 'overwrites existing file when Force is specified' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
 
-        Export-PowerPointAsFixedFormat -Path $path -Destination $pdf
+        Export-PresentationAsFixedFormat -Path $path -Destination $pdf
 
-        $result = Export-PowerPointAsFixedFormat -Path $path -Destination $pdf -Force
+        $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf -Force
         $result | Should-NotBeNull
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
       It 'throws when file exists and NoClobber is specified' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
 
-        Export-PowerPointAsFixedFormat -Path $path -Destination $pdf
+        Export-PresentationAsFixedFormat -Path $path -Destination $pdf
 
-        { Export-PowerPointAsFixedFormat -Path $path -Destination $pdf -NoClobber } | Should-Throw
+        { Export-PresentationAsFixedFormat -Path $path -Destination $pdf -NoClobber } | Should-Throw
       }
     }
     Context 'Other parameters' {
       It 'exports a presentation to PDF with PasswordToOpen' {
-        New-PowerPointFileWithSpeakerNote -Path $path -PasswordToOpen $passwordToOpen -SlideCount 2
-        $result = Export-PowerPointAsFixedFormat -Path $path -Destination $pdf -PasswordToOpen $passwordToOpen
+        New-PresentationFileWithSpeakerNote -Path $path -PasswordToOpen $passwordToOpen -SlideCount 2
+        $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf -PasswordToOpen $passwordToOpen
 
         $result | Should-NotBeNull
         $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
       It 'exports a presentation to PDF with PasswordToModify' {
-        New-PowerPointFileWithSpeakerNote -Path $path -PasswordToModify $passwordToModify -SlideCount 2
-        $result = Export-PowerPointAsFixedFormat -Path $path -Destination $pdf -PasswordToModify $passwordToModify
+        New-PresentationFileWithSpeakerNote -Path $path -PasswordToModify $passwordToModify -SlideCount 2
+        $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf -PasswordToModify $passwordToModify
 
         $result | Should-NotBeNull
         $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
       It 'throws when PasswordToOpen is incorrect' {
-        New-PowerPointFileWithSpeakerNote -Path $path -PasswordToOpen $passwordToOpen -SlideCount 2
+        New-PresentationFileWithSpeakerNote -Path $path -PasswordToOpen $passwordToOpen -SlideCount 2
 
-        { Export-PowerPointAsFixedFormat -Path $path -Destination $pdf -PasswordToOpen (Get-Password) } | Should-Throw
+        { Export-PresentationAsFixedFormat -Path $path -Destination $pdf -PasswordToOpen (Get-Password) } | Should-Throw
       }
       It 'exports a presentation with FixedFormatType' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
-        $result = Export-PowerPointAsFixedFormat -Path $path -Destination $xps -FixedFormatType ([Microsoft.Office.Interop.PowerPoint.PpFixedFormatType]::ppFixedFormatTypeXPS)
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
+        $result = Export-PresentationAsFixedFormat -Path $path -Destination $xps -FixedFormatType ([Microsoft.Office.Interop.PowerPoint.PpFixedFormatType]::ppFixedFormatTypeXPS)
 
         $result | Should-NotBeNull
         $result.FullName | Should-Be ([Path]::GetFullPath($xps))
         Test-Path -LiteralPath $xps | Should-BeTrue
       }
       It 'exports a presentation with IncludeDocumentProperties' {
-        New-PowerPointFileWithSpeakerNote -Path $path -SlideCount 2
-        $result = Export-PowerPointAsFixedFormat -Path $path -Destination $pdf -IncludeDocumentProperties
+        New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
+        $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf -IncludeDocumentProperties
 
         $result | Should-NotBeNull
         $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
@@ -291,11 +291,11 @@ InModuleScope 'Automation.Office' {
     Context 'Edge cases' {
       It 'throws when source file does not exist' {
         $invalidPath = $TestDrive | Join-Path -ChildPath 'NonExistent.pptx'
-        { Export-PowerPointAsFixedFormat -Path $invalidPath -Destination $pdf } | Should-Throw
+        { Export-PresentationAsFixedFormat -Path $invalidPath -Destination $pdf } | Should-Throw
       }
       It 'throws when destination is an invalid path' {
         $invalidDest = 'Z:\Invalid\Path\File.pdf'
-        { Export-PowerPointAsFixedFormat -Path $path -Destination $invalidDest } | Should-Throw
+        { Export-PresentationAsFixedFormat -Path $path -Destination $invalidDest } | Should-Throw
       }
     }
   }

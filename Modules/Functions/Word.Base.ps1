@@ -10,7 +10,7 @@ using namespace System.Runtime.InteropServices
 Set-StrictMode -Version Latest
 
 #region Private
-function New-WordObject {
+function New-DocumentObject {
   [CmdletBinding()]
   [OutputType([__ComObject])]
   [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function creates a new COM object for Word application and does not change persistent state')]
@@ -67,14 +67,13 @@ function Get-WordVersionInfo {
 
   .NOTES
     Requires Word to be installed and accessible via COM automation.
-    The function uses the New-WordObject helper to locate the Word executable.
   #>
   [CmdletBinding()]
   [OutputType([System.Diagnostics.FileVersionInfo])]
   param ()
-  (New-WordObject).Path | Join-Path -ChildPath 'WINWORD.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
+  (New-DocumentObject).Path | Join-Path -ChildPath 'WINWORD.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
 }
-function New-WordFile {
+function New-DocumentFile {
   <#
   .SYNOPSIS
     Creates a new Word document file.
@@ -115,14 +114,14 @@ function New-WordFile {
 
   .EXAMPLE
     ```powershell
-    New-WordFile -Path "$env:TEMP\Document.docx"
+    New-DocumentFile -Path "$env:TEMP\Document.docx"
     ```
 
     Creates a new document.
 
   .EXAMPLE
     ```powershell
-    New-WordFile -Path "$env:TEMP\Document.docm" -FileFormat wdFormatXMLDocumentMacroEnabled -Force
+    New-DocumentFile -Path "$env:TEMP\Document.docm" -FileFormat wdFormatXMLDocumentMacroEnabled -Force
     ```
 
     Creates or overwrites a macro-enabled document.
@@ -130,21 +129,21 @@ function New-WordFile {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    New-WordFile -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
+    New-DocumentFile -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
     ```
 
     Creates a file protected with an open password.
 
   .EXAMPLE
     ```powershell
-    New-WordFile -Path "$env:TEMP\Document.docx" -ReadOnlyRecommended
+    New-DocumentFile -Path "$env:TEMP\Document.docx" -ReadOnlyRecommended
     ```
 
     Creates a file that recommends opening as read-only.
 
   .EXAMPLE
     ```powershell
-    New-WordFile -Path "$env:TEMP\Document.docx" -Initialize {
+    New-DocumentFile -Path "$env:TEMP\Document.docx" -Initialize {
       param ($Document)
       $Document.Range().Text = 'Hello, World!'
     }
@@ -203,7 +202,7 @@ function New-WordFile {
     if ($exists) {
       Remove-Item -LiteralPath $resolved -Force -WhatIf:$WhatIfPreference -Confirm:$false
     }
-    $app = New-WordObject
+    $app = New-DocumentObject
     try {
       # https://learn.microsoft.com/en-us/office/vba/api/word.documents.add
       $document = $app.Documents.Add()
@@ -243,7 +242,7 @@ function New-WordFile {
     }
   }
 }
-function Open-WordFile {
+function Open-DocumentFile {
   <#
   .SYNOPSIS
     Opens a Word document file.
@@ -275,14 +274,14 @@ function Open-WordFile {
 
   .EXAMPLE
     ```powershell
-    Open-WordFile -Path "$env:TEMP\Document.docx"
+    Open-DocumentFile -Path "$env:TEMP\Document.docx"
     ```
 
     Opens a document and returns the document object.
 
   .EXAMPLE
     ```powershell
-    Open-WordFile -Path "$env:TEMP\Document.docx" -Action {
+    Open-DocumentFile -Path "$env:TEMP\Document.docx" -Action {
       param ($Document)
       $Document.Range().Text = 'Hello, World!'
     }
@@ -313,7 +312,7 @@ function Open-WordFile {
     $app = if ($Application) {
       $Application
     } else {
-      New-WordObject
+      New-DocumentObject
     }
     $shouldDisposeApp = -not $Application
     try {
@@ -376,7 +375,7 @@ function Open-WordFile {
     }
   }
 }
-function Get-WordFileProperty {
+function Get-DocumentObjectProperty {
   <#
   .SYNOPSIS
     Gets document file properties.
@@ -406,7 +405,7 @@ function Get-WordFileProperty {
 
   .EXAMPLE
     ```powershell
-    Get-WordFileProperty -Path "$env:TEMP\Document.docx" -Name RemovePersonalInformation
+    Get-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name RemovePersonalInformation
     ```
 
     Gets the `RemovePersonalInformation` file property from a file.
@@ -414,7 +413,7 @@ function Get-WordFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WordFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
+    Get-DocumentObjectProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with an open password.
@@ -422,7 +421,7 @@ function Get-WordFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WordFileProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
+    Get-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with a modify password.
@@ -458,7 +457,7 @@ function Get-WordFileProperty {
     $Depth = 1
   )
   begin {
-    $app = New-WordObject
+    $app = New-DocumentObject
   }
   process {
     try {
@@ -472,7 +471,7 @@ function Get-WordFileProperty {
       }
       $items |
       ForEach-Object {
-        Open-WordFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-DocumentFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document
@@ -509,7 +508,7 @@ function Get-WordFileProperty {
     }
   }
 }
-function Set-WordFileProperty {
+function Set-DocumentObjectProperty {
   <#
   .SYNOPSIS
     Sets document file properties.
@@ -547,14 +546,14 @@ function Set-WordFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-WordFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true
+    Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-WordFileProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -562,14 +561,14 @@ function Set-WordFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-WordFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
+    Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
     ```
 
     Updates file properties on a protected document.
 
   .EXAMPLE
     ```powershell
-    Set-WordFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
+    Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -614,7 +613,7 @@ function Set-WordFileProperty {
     $PassThru
   )
   begin {
-    $app = New-WordObject
+    $app = New-DocumentObject
   }
   process {
     try {
@@ -645,14 +644,14 @@ function Set-WordFileProperty {
             "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
           }
         }
-        if (-not $PSCmdlet.ShouldProcess($target, 'Set FileProperty')) {
+        if (-not $PSCmdlet.ShouldProcess($target, 'Set ObjectProperty')) {
           return
         }
         if ($item.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-WordFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-DocumentFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document
@@ -705,7 +704,7 @@ function Set-WordFileProperty {
     }
   }
 }
-function Test-WordExtension {
+function Test-DocumentExtension {
   <#
   .SYNOPSIS
     Determines whether one or more files use a Word-compatible document extension.
@@ -722,21 +721,21 @@ function Test-WordExtension {
 
   .EXAMPLE
     ```powershell
-    Test-WordExtension -Path "$env:TEMP\Document.docx"
+    Test-DocumentExtension -Path "$env:TEMP\Document.docx"
     ```
 
     Returns true when the specified document exists and has a supported Word extension.
 
   .EXAMPLE
     ```powershell
-    Test-WordExtension -LiteralPath "$env:TEMP\Document.docm"
+    Test-DocumentExtension -LiteralPath "$env:TEMP\Document.docm"
     ```
 
     Returns true when the exact file path exists and is recognized as a Word document.
 
   .EXAMPLE
     ```powershell
-    Test-WordExtension -Path "$env:TEMP\*.txt"
+    Test-DocumentExtension -Path "$env:TEMP\*.txt"
     ```
 
     Returns false when matched files do not use a supported Word extension.

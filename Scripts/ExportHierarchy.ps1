@@ -30,7 +30,7 @@ if (-not (Test-Path -LiteralPath $config.Output)) {
 }
 
 if (Test-Path -LiteralPath $config.Output) {
-  Get-ChildItem -LiteralPath $config.Output -Filter '*.csv' | Remove-Item
+  Get-ChildItem -LiteralPath $config.Output -File -Filter '*.csv' | Remove-Item
 } else {
   New-Item -Path $config.Output -ItemType Directory | Out-Null
 }
@@ -82,7 +82,7 @@ Export-Csv -LiteralPath $csv -NoTypeInformation -Encoding UTF8
 
 $output = $config.Output | Join-Path -ChildPath 'Hierarchy'
 if (Test-Path -LiteralPath $output) {
-  Get-ChildItem -LiteralPath $output -Filter '*.xml' | Remove-Item
+  Get-ChildItem -LiteralPath $output -File -Filter '*.xml' | Remove-Item
 } else {
   New-Item -Path $output -ItemType Directory | Out-Null
 }
@@ -92,6 +92,6 @@ ForEach-Object {
   $destination = Resolve-Path -LiteralPath $output
   Export-OneNoteHierarchy -Id $_.GetAttribute('ID') -Destination $destination
 }
-if (@(Get-Item -Path "$output/*").Count -gt 0) {
-  Compress-Archive -Path "$output/*" -Destination "$output.$(Get-Date -Format 'yyyyMMddHHmmss').zip"
+if (@(Get-ChildItem -LiteralPath $output -File -Filter '*.xml').Count -gt 0) {
+  Compress-Archive -LiteralPath $output -Destination "$output.$(Get-Date -Format 'yyyyMMddHHmmss').zip"
 }

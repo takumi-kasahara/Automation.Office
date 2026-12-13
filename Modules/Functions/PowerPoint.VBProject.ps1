@@ -4,7 +4,7 @@ using namespace System.Text
 
 Set-StrictMode -Version Latest
 
-function Export-PowerPointVBProject {
+function Export-PresentationVBProject {
   <#
   .SYNOPSIS
     Exports VBA project metadata and components from a PowerPoint presentation.
@@ -38,7 +38,7 @@ function Export-PowerPointVBProject {
 
   .EXAMPLE
     ```powershell
-    Export-PowerPointVBProject -Path "$env:TEMP\Presentation.pptm" -Destination "$env:TEMP\VBProject.json"
+    Export-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project metadata and components from a PowerPoint presentation to VBProject.json and creates a companion component folder.
@@ -46,7 +46,7 @@ function Export-PowerPointVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Export-PowerPointVBProject -Path "$env:TEMP\Presentation.pptm" -PasswordToOpen $password -Destination "$env:TEMP\VBProject.json"
+    Export-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -PasswordToOpen $password -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project from a presentation protected with an open password.
@@ -54,14 +54,14 @@ function Export-PowerPointVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Export-PowerPointVBProject -Path "$env:TEMP\Presentation.pptm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
+    Export-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project from a presentation protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Export-PowerPointVBProject -Path "$env:TEMP\Presentation.pptm" -Destination "$env:TEMP\VBProject.json" -WhatIf
+    Export-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -Destination "$env:TEMP\VBProject.json" -WhatIf
     ```
 
     Shows what would happen if the command were executed without actually exporting the VBA project.
@@ -93,7 +93,7 @@ function Export-PowerPointVBProject {
     if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($Path, "Export VBProject to $Destination"))) {
       return
     }
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
     $arguments = @{
       Destination   = $Destination
       ComponentRoot = $ComponentRoot
@@ -101,7 +101,7 @@ function Export-PowerPointVBProject {
       NoClobber     = $NoClobber
     }
     try {
-      Open-PowerPointFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+      Open-PresentationFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
         param (
           [Microsoft.Office.Interop.PowerPoint.Presentation]
           $Presentation
@@ -123,7 +123,7 @@ function Export-PowerPointVBProject {
     }
   }
 }
-function Import-PowerPointVBProject {
+function Import-PresentationVBProject {
   <#
   .SYNOPSIS
     Imports VBA project metadata and components into a PowerPoint presentation.
@@ -145,7 +145,7 @@ function Import-PowerPointVBProject {
 
   .EXAMPLE
     ```powershell
-    Import-PowerPointVBProject -Path "$env:TEMP\Presentation.pptm" -Source "$env:TEMP\VBProject.json"
+    Import-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -Source "$env:TEMP\VBProject.json"
     ```
 
     Imports VBA project from JSON file to PowerPoint presentation.
@@ -153,7 +153,7 @@ function Import-PowerPointVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Import-PowerPointVBProject -Path "$env:TEMP\Presentation.pptm" -Source "$env:TEMP\VBProject.json" -PasswordToOpen $password
+    Import-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -Source "$env:TEMP\VBProject.json" -PasswordToOpen $password
     ```
 
     Imports into presentation protected with an open password.
@@ -161,7 +161,7 @@ function Import-PowerPointVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Import-PowerPointVBProject -Path "$env:TEMP\Presentation.pptm" -Source "$env:TEMP\VBProject.json" -PasswordToModify $password
+    Import-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -Source "$env:TEMP\VBProject.json" -PasswordToModify $password
     ```
 
     Imports into presentation protected with a modify password.
@@ -190,9 +190,9 @@ function Import-PowerPointVBProject {
     if ((Get-Item -LiteralPath $Path -Force).IsReadOnly) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $Path))
     }
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
     try {
-      Open-PowerPointFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+      Open-PresentationFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
         param (
           [Microsoft.Office.Interop.PowerPoint.Presentation]
           $Presentation

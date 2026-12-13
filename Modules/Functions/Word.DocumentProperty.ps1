@@ -5,7 +5,7 @@ using namespace System.Diagnostics.CodeAnalysis
 
 Set-StrictMode -Version Latest
 
-function Get-WordDocumentProperty {
+function Get-DocumentProperty {
   <#
   .SYNOPSIS
     Gets document properties from documents.
@@ -35,7 +35,7 @@ function Get-WordDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Get-WordDocumentProperty -Path "$env:TEMP\Document.docx" -Name Title
+    Get-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title
     ```
 
     Gets the built-in `Title` property from a file.
@@ -43,7 +43,7 @@ function Get-WordDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WordDocumentProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name Title
+    Get-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name Title
     ```
 
     Gets properties from a file protected with an open password.
@@ -51,14 +51,14 @@ function Get-WordDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WordDocumentProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name Title
+    Get-DocumentProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name Title
     ```
 
     Gets properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-WordDocumentProperty -Path "$env:TEMP\Document.docx" -Custom -Name MyCustomProperty
+    Get-DocumentProperty -Path "$env:TEMP\Document.docx" -Custom -Name MyCustomProperty
     ```
 
     Gets a custom document property.
@@ -93,7 +93,7 @@ function Get-WordDocumentProperty {
     $Custom
   )
   begin {
-    $app = New-WordObject
+    $app = New-DocumentObject
   }
   process {
     try {
@@ -107,12 +107,12 @@ function Get-WordDocumentProperty {
       }
       $items |
       ForEach-Object {
-        Open-WordFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-DocumentFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document
           )
-          $properties = Get-DocumentProperty -InputObject $Document -Name $Name -Custom:$Custom
+          $properties = Get-CoreDocumentProperty -InputObject $Document -Name $Name -Custom:$Custom
           $missingNames = @(if ($Name) {
               @(
                 $Name |
@@ -156,13 +156,13 @@ function Get-WordDocumentProperty {
     }
   }
 }
-function Get-WordDocumentPropertyValue {
+function Get-DocumentPropertyValue {
   <#
   .SYNOPSIS
     Gets a single document property value from documents.
 
   .DESCRIPTION
-    Wrapper for `Get-WordDocumentProperty` that returns only the value of `-Name`.
+    Wrapper for `Get-DocumentProperty` that returns only the value of `-Name`.
 
   .PARAMETER Path
     Specifies document paths. Wildcards are supported.
@@ -184,11 +184,11 @@ function Get-WordDocumentPropertyValue {
 
   .EXAMPLE
     ```powershell
-    Get-WordDocumentPropertyValue -Path "$env:TEMP\Document.docx" -Name Title
+    Get-DocumentPropertyValue -Path "$env:TEMP\Document.docx" -Name Title
     ```
 
   .NOTES
-    This cmdlet calls `Get-WordDocumentProperty` internally.
+    This cmdlet calls `Get-DocumentProperty` internally.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([object])]
@@ -215,11 +215,11 @@ function Get-WordDocumentPropertyValue {
     $Custom
   )
   process {
-    Get-WordDocumentProperty @PSBoundParameters |
+    Get-DocumentProperty @PSBoundParameters |
     ForEach-Object { $_.PSObject.Properties | Select-Object -ExpandProperty Value }
   }
 }
-function Set-WordDocumentProperty {
+function Set-DocumentProperty {
   <#
   .SYNOPSIS
     Sets built-in or custom document properties on documents.
@@ -260,21 +260,21 @@ function Set-WordDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Set-WordDocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report'
+    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report'
     ```
 
     Sets the `Title` built-in document property.
 
   .EXAMPLE
     ```powershell
-    Set-WordDocumentProperty -Path "$env:TEMP\Document.docx" -Custom -Name MyProperty -Value 'Custom value'
+    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Custom -Name MyProperty -Value 'Custom value'
     ```
 
     Sets the `MyProperty` custom document property.
 
   .EXAMPLE
     ```powershell
-    Set-WordDocumentProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
     ```
 
     Updates multiple built-in document properties in a single call.
@@ -282,14 +282,14 @@ function Set-WordDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-WordDocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Protected document' -PasswordToOpen $password
+    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Protected document' -PasswordToOpen $password
     ```
 
     Updates a protected document.
 
   .EXAMPLE
     ```powershell
-    Set-WordDocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report' -PassThru
+    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report' -PassThru
     ```
 
     Updates the `Title` built-in document property and returns the updated property object.
@@ -337,7 +337,7 @@ function Set-WordDocumentProperty {
     $PassThru
   )
   begin {
-    $app = New-WordObject
+    $app = New-DocumentObject
   }
   process {
     try {
@@ -367,7 +367,7 @@ function Set-WordDocumentProperty {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-WordFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-DocumentFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document
@@ -377,10 +377,10 @@ function Set-WordDocumentProperty {
           }
           switch -Exact -CaseSensitive ($parameterSetName) {
             { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-              $Document.Saved = -not (Set-DocumentProperty -InputObject $Document -Properties ([PSCustomObject]@{ $Name = $Value }) -Custom:$Custom)
+              $Document.Saved = -not (Set-CoreDocumentProperty -InputObject $Document -Properties ([PSCustomObject]@{ $Name = $Value }) -Custom:$Custom)
             }
             { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-              $Document.Saved = -not (Set-DocumentProperty -InputObject $Document -Properties $InputObject -Custom:$Custom)
+              $Document.Saved = -not (Set-CoreDocumentProperty -InputObject $Document -Properties $InputObject -Custom:$Custom)
             }
           }
           if (-not $Document.Saved) {
@@ -389,10 +389,10 @@ function Set-WordDocumentProperty {
           if ($PassThru) {
             switch -Exact -CaseSensitive ($parameterSetName) {
               { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-                return Get-DocumentProperty -InputObject $Document -Name $Name -Custom:$Custom
+                return Get-CoreDocumentProperty -InputObject $Document -Name $Name -Custom:$Custom
               }
               { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-                return Get-DocumentProperty -InputObject $Document -Name $InputObject.PSObject.Properties.Name -Custom:$Custom
+                return Get-CoreDocumentProperty -InputObject $Document -Name $InputObject.PSObject.Properties.Name -Custom:$Custom
               }
             }
           }
@@ -427,7 +427,7 @@ function Set-WordDocumentProperty {
     }
   }
 }
-function Remove-WordDocumentProperty {
+function Remove-DocumentProperty {
   <#
   .SYNOPSIS
     Removes document properties from documents.
@@ -456,7 +456,7 @@ function Remove-WordDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Remove-WordDocumentProperty -Path "$env:TEMP\Document.docx"
+    Remove-DocumentProperty -Path "$env:TEMP\Document.docx"
     ```
 
     Removes document properties from a file.
@@ -464,14 +464,14 @@ function Remove-WordDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Remove-WordDocumentProperty -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
+    Remove-DocumentProperty -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
     ```
 
     Removes document properties from a protected document.
 
   .EXAMPLE
     ```powershell
-    Remove-WordDocumentProperty -Path "$env:TEMP\Document.docx" -RemoveDocInfoType wdRDIAll
+    Remove-DocumentProperty -Path "$env:TEMP\Document.docx" -RemoveDocInfoType wdRDIAll
     ```
 
     Removes all supported document information categories.
@@ -501,7 +501,7 @@ function Remove-WordDocumentProperty {
     $RemoveDocInfoType = [Microsoft.Office.Interop.Word.WdRemoveDocInfoType]::wdRDIDocumentProperties
   )
   begin {
-    $app = New-WordObject
+    $app = New-DocumentObject
   }
   process {
     try {
@@ -522,7 +522,7 @@ function Remove-WordDocumentProperty {
         if ($_.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
-        Open-WordFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-DocumentFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document

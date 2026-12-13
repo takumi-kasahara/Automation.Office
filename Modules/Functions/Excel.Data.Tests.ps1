@@ -27,7 +27,7 @@ InModuleScope 'Automation.Office' {
       )
       return $TestDrive | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
     }
-    function Initialize-ExcelFixture {
+    function Initialize-WorkbookFixture {
       param (
         [string]
         $Path,
@@ -43,7 +43,7 @@ InModuleScope 'Automation.Office' {
           [Microsoft.Office.Interop.Excel.XlFileFormat]::xlOpenXMLWorkbookMacroEnabled
         }
       }
-      New-ExcelFile -Path $Path -FileFormat $fileFormat -PasswordToOpen $PasswordToOpen -Initialize {
+      New-WorkbookFile -Path $Path -FileFormat $fileFormat -PasswordToOpen $PasswordToOpen -Initialize {
         param (
           [Microsoft.Office.Interop.Excel.Workbook]
           $Workbook
@@ -62,45 +62,45 @@ InModuleScope 'Automation.Office' {
       }
     }
   }
-  Describe 'Get-ExcelTable' {
+  Describe 'Get-WorkbookTable' {
     BeforeEach {
       $path = Get-TempFile -Extension '.xlsx'
     }
     Context 'ParameterSetName' {
       It 'gets tables by Path' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $tables = Get-ExcelTable -Path $path
+        $tables = Get-WorkbookTable -Path $path
 
         ($tables | Where-Object -Property Name -EQ 'Employees$') | Should-NotBeNull
       }
       It 'gets tables by LiteralPath' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $tables = Get-ExcelTable -LiteralPath $path
+        $tables = Get-WorkbookTable -LiteralPath $path
 
         ($tables | Where-Object -Property Name -EQ 'Employees$') | Should-NotBeNull
       }
       It 'gets tables by ValueFromPipeline' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $tables = $path | Get-ExcelTable
+        $tables = $path | Get-WorkbookTable
 
         ($tables | Where-Object -Property Name -EQ 'Employees$') | Should-NotBeNull
       }
       It 'gets tables by ValueFromPipelineByPropertyName' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $tables = [PSCustomObject]@{ PSPath = $path } | Get-ExcelTable
+        $tables = [PSCustomObject]@{ PSPath = $path } | Get-WorkbookTable
 
         ($tables | Where-Object -Property Name -EQ 'Employees$') | Should-NotBeNull
       }
     }
     Context 'Output' {
       It 'returns expected properties' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $table = Get-ExcelTable -LiteralPath $path | Where-Object -Property Name -EQ 'Employees$' | Select-Object -First 1
+        $table = Get-WorkbookTable -LiteralPath $path | Where-Object -Property Name -EQ 'Employees$' | Select-Object -First 1
 
         $table | Should-NotBeNull
         $table.Path | Should-BeString $path
@@ -111,16 +111,16 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'works with xlsm files' {
         $path = Get-TempFile -Extension '.xlsm'
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $tables = Get-ExcelTable -LiteralPath $path
+        $tables = Get-WorkbookTable -LiteralPath $path
 
         ($tables | Where-Object -Property Name -EQ 'Employees$') | Should-NotBeNull
       }
       It 'gets tables with ReadOnly' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $tables = Get-ExcelTable -LiteralPath $path -ReadOnly
+        $tables = Get-WorkbookTable -LiteralPath $path -ReadOnly
 
         ($tables | Where-Object -Property Name -EQ 'Employees$') | Should-NotBeNull
       }
@@ -130,49 +130,49 @@ InModuleScope 'Automation.Office' {
         $path = Get-TempFile -Extension '.txt'
         New-Item -Path $path -ItemType File -Force | Out-Null
 
-        { Get-ExcelTable -LiteralPath $path } | Should-Throw
+        { Get-WorkbookTable -LiteralPath $path } | Should-Throw
       }
     }
   }
-  Describe 'Get-ExcelTableColumn' {
+  Describe 'Get-WorkbookTableColumn' {
     BeforeEach {
       $path = Get-TempFile -Extension '.xlsx'
     }
     Context 'ParameterSetName' {
       It 'gets table columns by Path' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $columns = Get-ExcelTableColumn -Path $path -Table 'Employees$'
+        $columns = Get-WorkbookTableColumn -Path $path -Table 'Employees$'
 
         $columns | Should-NotBeNull
       }
       It 'gets table columns by LiteralPath' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $columns = Get-ExcelTableColumn -LiteralPath $path -Table 'Employees$'
+        $columns = Get-WorkbookTableColumn -LiteralPath $path -Table 'Employees$'
 
         $columns | Should-NotBeNull
       }
       It 'gets table columns by ValueFromPipeline' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $columns = $path | Get-ExcelTableColumn -Table 'Employees$'
+        $columns = $path | Get-WorkbookTableColumn -Table 'Employees$'
 
         $columns | Should-NotBeNull
       }
       It 'gets table columns by ValueFromPipelineByPropertyName' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $columns = [PSCustomObject]@{ PSPath = $path } | Get-ExcelTableColumn -Table 'Employees$'
+        $columns = [PSCustomObject]@{ PSPath = $path } | Get-WorkbookTableColumn -Table 'Employees$'
 
         $columns | Should-NotBeNull
       }
     }
     Context 'Output' {
       It 'returns expected column metadata' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $columns = Get-ExcelTableColumn -LiteralPath $path -Table 'Employees$'
+        $columns = Get-WorkbookTableColumn -LiteralPath $path -Table 'Employees$'
 
         $id = $columns | Where-Object -Property ColumnName -EQ 'Id' | Select-Object -First 1
         $id | Should-NotBeNull
@@ -195,42 +195,42 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'works with xlsm files' {
         $path = Get-TempFile -Extension '.xlsm'
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $columns = Get-ExcelTableColumn -LiteralPath $path -Table 'Employees$'
+        $columns = Get-WorkbookTableColumn -LiteralPath $path -Table 'Employees$'
 
         $columns | Should-NotBeNull
       }
       It 'gets table columns with ReadOnly' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $columns = Get-ExcelTableColumn -LiteralPath $path -Table 'Employees$' -ReadOnly
+        $columns = Get-WorkbookTableColumn -LiteralPath $path -Table 'Employees$' -ReadOnly
 
         $columns | Should-NotBeNull
       }
     }
     Context 'Edge cases' {
       It 'throws for missing table' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        { Get-ExcelTableColumn -LiteralPath $path -Table 'Dummy' } | Should-Throw
+        { Get-WorkbookTableColumn -LiteralPath $path -Table 'Dummy' } | Should-Throw
       }
       It 'throws when protected with PasswordToOpen' {
-        Initialize-ExcelFixture -Path $path -PasswordToOpen (Get-Password)
+        Initialize-WorkbookFixture -Path $path -PasswordToOpen (Get-Password)
 
-        { Get-ExcelTableColumn -LiteralPath $path -Table 'Employees$' } | Should-Throw
+        { Get-WorkbookTableColumn -LiteralPath $path -Table 'Employees$' } | Should-Throw
       }
     }
   }
-  Describe 'Invoke-ExcelQuery' {
+  Describe 'Invoke-WorkbookQuery' {
     BeforeEach {
       $path = Get-TempFile -Extension '.xlsx'
     }
     Context 'ParameterSetName' {
       It 'gets rows by Path' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -Path $path -Table 'Employees$'
+        $rows = Invoke-WorkbookQuery -Path $path -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
         $rows[0].Path | Should-BeString $path
@@ -241,9 +241,9 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Sales'
       }
       It 'gets rows by LiteralPath' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$'
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
         $rows[0].Path | Should-BeString $path
@@ -254,9 +254,9 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Sales'
       }
       It 'gets rows by ValueFromPipeline' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = $path | Invoke-ExcelQuery -Table 'Employees$'
+        $rows = $path | Invoke-WorkbookQuery -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
         $rows[0].Path | Should-BeString $path
@@ -267,9 +267,9 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Sales'
       }
       It 'gets rows by ValueFromPipelineByPropertyName' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = [PSCustomObject]@{ PSPath = $path } | Invoke-ExcelQuery -Table 'Employees$'
+        $rows = [PSCustomObject]@{ PSPath = $path } | Invoke-WorkbookQuery -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
         $rows[0].Path | Should-BeString $path
@@ -280,9 +280,9 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Sales'
       }
       It 'gets rows with selected columns' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' -Columns Id, Name
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -Columns Id, Name
 
         $rows | Should-BeCollection -Count 2
         $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Id'
@@ -290,10 +290,10 @@ InModuleScope 'Automation.Office' {
         $rows[0].PSObject.Properties.Name | Should-NotContainCollection 'Department'
       }
       It 'gets rows by Query' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
         $select = 'SELECT [Id], [Name] FROM [Employees$] WHERE [Id] = 1'
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Query $select
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Query $select
 
         $rows | Should-BeCollection -Count 1
         $rows[0].Path | Should-BeString $path
@@ -307,15 +307,15 @@ InModuleScope 'Automation.Office' {
       It 'inserts rows and returns affected count' {
         $insert = "INSERT INTO [Employees$] (Id, Name, Department) VALUES (3, 'Carol', 'Marketing')"
         $select = 'SELECT * FROM [Employees$] WHERE [Id] = 3'
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $result = Invoke-ExcelQuery -LiteralPath $path -Query $insert
+        $result = Invoke-WorkbookQuery -LiteralPath $path -Query $insert
         $result | Should-NotBeNull
         $result.Path | Should-BeString $path
         $result.ObjectType | Should-BeString 'Query'
         $result.ObjectName | Should-BeString $insert
         $result.RecordsAffected | Should-Be 1
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Query $select
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Query $select
         $rows | Should-BeCollection -Count 1
         $rows[0].Path | Should-BeString $path
         $rows[0].ObjectType | Should-BeString 'Query'
@@ -327,15 +327,15 @@ InModuleScope 'Automation.Office' {
       It 'updates rows and returns affected count' {
         $update = "UPDATE [Employees$] SET [Department] = 'Marketing' WHERE [Id] = 1"
         $select = 'SELECT * FROM [Employees$] WHERE [Id] = 1'
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $result = Invoke-ExcelQuery -LiteralPath $path -Query $update
+        $result = Invoke-WorkbookQuery -LiteralPath $path -Query $update
         $result | Should-NotBeNull
         $result.Path | Should-BeString $path
         $result.ObjectType | Should-BeString 'Query'
         $result.ObjectName | Should-BeString $update
         $result.RecordsAffected | Should-Be 1
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Query $select
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Query $select
         $rows | Should-BeCollection -Count 1
         $rows[0].Path | Should-BeString $path
         $rows[0].ObjectType | Should-BeString 'Query'
@@ -345,15 +345,15 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Marketing'
       }
       It 'throws when executing DELETE' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        { Invoke-ExcelQuery -LiteralPath $path -Query 'DELETE FROM [Employees$] WHERE [Id] = 1' } | Should-Throw
+        { Invoke-WorkbookQuery -LiteralPath $path -Query 'DELETE FROM [Employees$] WHERE [Id] = 1' } | Should-Throw
       }
       It 'returns zero affected count when no rows match' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
         $update = "UPDATE [Employees$] SET [Department] = 'Marketing' WHERE [Id] = 999"
-        $result = Invoke-ExcelQuery -LiteralPath $path -Query $update
+        $result = Invoke-WorkbookQuery -LiteralPath $path -Query $update
 
         $result | Should-NotBeNull
         $result.Path | Should-BeString $path
@@ -364,9 +364,9 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Output' {
       It 'returns row metadata and column values for table data' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $row = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' | Where-Object -Property Id -EQ 1 | Select-Object -First 1
+        $row = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' | Where-Object -Property Id -EQ 1 | Select-Object -First 1
 
         $row | Should-NotBeNull
         $row.Path | Should-BeString $path
@@ -380,22 +380,22 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'works with xlsm files' {
         $path = Get-TempFile -Extension '.xlsm'
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$'
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
       }
       It 'gets rows with address range' {
-        Initialize-ExcelFixture -Path $path
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' -Address 'A1:C2'
+        Initialize-WorkbookFixture -Path $path
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -Address 'A1:C2'
 
         $rows | Should-BeCollection -Count 1
       }
       It 'gets rows with address range and selected columns' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' -Address 'A1:B3' -Columns Id, Name
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -Address 'A1:B3' -Columns Id, Name
 
         $rows | Should-BeCollection -Count 2
         $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Id'
@@ -403,15 +403,15 @@ InModuleScope 'Automation.Office' {
         $rows[0].PSObject.Properties.Name | Should-NotContainCollection 'Department'
       }
       It 'throws when address count does not match table count' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        { Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$', 'Other$' -Address 'A1:C2' } | Should-Throw
+        { Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$', 'Other$' -Address 'A1:C2' } | Should-Throw
       }
       It 'gets rows with NoHeader' {
         $path = Get-TempFile -Extension '.xlsm'
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' -NoHeader
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -NoHeader
 
         $rows | Should-BeCollection -Count 3
         $rows[0].PSObject.Properties.Name | Should-ContainCollection 'F1'
@@ -419,40 +419,40 @@ InModuleScope 'Automation.Office' {
         $rows[0].PSObject.Properties.Name | Should-ContainCollection 'F3'
       }
       It 'gets rows with NoIMEX' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' -NoIMEX
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -NoIMEX
 
         $rows | Should-BeCollection -Count 2
       }
       It 'gets rows with NoHeader and NoIMEX' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' -NoHeader -NoIMEX
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -NoHeader -NoIMEX
 
         $rows | Should-BeCollection -Count 2
       }
       It 'gets rows with ReadOnly' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        $rows = Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' -ReadOnly
+        $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -ReadOnly
 
         $rows | Should-BeCollection -Count 2
       }
     }
     Context 'Edge cases' {
       It 'throws when Query is used with Columns' {
-        { Invoke-ExcelQuery -LiteralPath $path -Query 'SELECT * FROM Employees' -Columns Id } | Should-Throw
+        { Invoke-WorkbookQuery -LiteralPath $path -Query 'SELECT * FROM Employees' -Columns Id } | Should-Throw
       }
       It 'throws for missing table' {
-        Initialize-ExcelFixture -Path $path
+        Initialize-WorkbookFixture -Path $path
 
-        { Invoke-ExcelQuery -LiteralPath $path -Table 'Dummy' } | Should-Throw
+        { Invoke-WorkbookQuery -LiteralPath $path -Table 'Dummy' } | Should-Throw
       }
       It 'throws when protected with PasswordToOpen' {
-        New-ExcelFile -Path $path -PasswordToOpen (Get-Password)
+        New-WorkbookFile -Path $path -PasswordToOpen (Get-Password)
 
-        { Invoke-ExcelQuery -LiteralPath $path -Table 'Employees$' } | Should-Throw
+        { Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' } | Should-Throw
       }
     }
   }

@@ -4,7 +4,7 @@ external help file: Compile.OfficeMacros.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Compile.OfficeMacros.ps1
 ---
@@ -20,7 +20,7 @@ Compiles the VBA projects into Office files.
 ### __AllParameterSets
 
 ```
-Compile.OfficeMacros.ps1 [-Release]
+Compile.OfficeMacros.ps1 [-Release] [<CommonParameters>]
 ```
 
 ## ALIASES

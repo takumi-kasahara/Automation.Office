@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-OneNoteHierarchy
 ---
@@ -20,7 +20,7 @@ Retrieves the OneNote hierarchy as XML nodes.
 ### __AllParameterSets
 
 ```
-Get-OneNoteHierarchy [[-Id] <string>] [[-HierarchyScope] <HierarchyScope>]
+Get-OneNoteHierarchy [[-Id] <string>] [[-HierarchyScope] <HierarchyScope>] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -39,7 +39,6 @@ Returns the parsed XML document element.
 ### EXAMPLE 1
 
 ```powershell
-
 $notebookId = New-OneNoteNotebook -Path 'C:\Notes\Work'
 $hierarchy = Get-OneNoteHierarchy -Id $notebookId
 $hierarchy
@@ -50,7 +49,6 @@ Retrieves the hierarchy of the specified notebook.
 ### EXAMPLE 2
 
 ```powershell
-
 $hierarchy = Get-OneNoteHierarchy -Id $notebookId -HierarchyScope hsPages
 $hierarchy.Section.Page | Select-Object -ExpandProperty name
 ```

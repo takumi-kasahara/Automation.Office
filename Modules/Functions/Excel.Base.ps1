@@ -10,7 +10,7 @@ using namespace System.Runtime.InteropServices
 Set-StrictMode -Version Latest
 
 #region Private
-function New-ExcelObject {
+function New-WorkbookObject {
   [CmdletBinding()]
   [OutputType([__ComObject])]
   [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function creates a new COM object for Excel application and does not change persistent state')]
@@ -67,14 +67,13 @@ function Get-ExcelVersionInfo {
 
   .NOTES
     Requires Excel to be installed and accessible via COM automation.
-    The function uses the New-ExcelObject helper to locate the Excel executable.
   #>
   [CmdletBinding()]
   [OutputType([System.Diagnostics.FileVersionInfo])]
   param ()
-  (New-ExcelObject).Path | Join-Path -ChildPath 'EXCEL.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
+  (New-WorkbookObject).Path | Join-Path -ChildPath 'EXCEL.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
 }
-function New-ExcelFile {
+function New-WorkbookFile {
   <#
   .SYNOPSIS
     Creates a new Excel workbook file.
@@ -118,14 +117,14 @@ function New-ExcelFile {
 
   .EXAMPLE
     ```powershell
-    New-ExcelFile -Path "$env:TEMP\Book.xlsx"
+    New-WorkbookFile -Path "$env:TEMP\Book.xlsx"
     ```
 
     Creates a new workbook.
 
   .EXAMPLE
     ```powershell
-    New-ExcelFile -Path "$env:TEMP\Book.xlsm" -FileFormat xlOpenXMLWorkbookMacroEnabled -Force
+    New-WorkbookFile -Path "$env:TEMP\Book.xlsm" -FileFormat xlOpenXMLWorkbookMacroEnabled -Force
     ```
 
     Creates or overwrites a macro-enabled workbook.
@@ -133,28 +132,28 @@ function New-ExcelFile {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    New-ExcelFile -Path "$env:TEMP\Book.xlsx" -PasswordToOpen $password
+    New-WorkbookFile -Path "$env:TEMP\Book.xlsx" -PasswordToOpen $password
     ```
 
     Creates a file protected with an open password.
 
   .EXAMPLE
     ```powershell
-    New-ExcelFile -Path "$env:TEMP\Book.xlsx" -Hidden
+    New-WorkbookFile -Path "$env:TEMP\Book.xlsx" -Hidden
     ```
 
     Creates a workbook whose window stays hidden when opened.
 
   .EXAMPLE
     ```powershell
-    New-ExcelFile -Path "$env:TEMP\Book.xlsx" -ReadOnlyRecommended
+    New-WorkbookFile -Path "$env:TEMP\Book.xlsx" -ReadOnlyRecommended
     ```
 
     Creates a file that recommends opening as read-only.
 
   .EXAMPLE
     ```powershell
-    New-ExcelFile -Path "$env:TEMP\Book.xlsx" -Initialize {
+    New-WorkbookFile -Path "$env:TEMP\Book.xlsx" -Initialize {
       param ($Workbook)
       $Workbook.Worksheets.Item(1).Name = 'Data'
     }
@@ -215,7 +214,7 @@ function New-ExcelFile {
     if ($exists) {
       Remove-Item -LiteralPath $resolved -Force -WhatIf:$WhatIfPreference -Confirm:$false
     }
-    $app = New-ExcelObject
+    $app = New-WorkbookObject
     try {
       # https://learn.microsoft.com/en-us/office/vba/api/excel.workbooks.add
       $workbook = $app.Workbooks.Add()
@@ -258,7 +257,7 @@ function New-ExcelFile {
     }
   }
 }
-function Open-ExcelFile {
+function Open-WorkbookFile {
   <#
   .SYNOPSIS
     Opens an Excel workbook file.
@@ -293,14 +292,14 @@ function Open-ExcelFile {
 
   .EXAMPLE
     ```powershell
-    Open-ExcelFile -Path "$env:TEMP\Book.xlsx"
+    Open-WorkbookFile -Path "$env:TEMP\Book.xlsx"
     ```
 
     Opens a workbook and returns the workbook object.
 
   .EXAMPLE
     ```powershell
-    Open-ExcelFile -Path "$env:TEMP\Book.xlsx" -Action {
+    Open-WorkbookFile -Path "$env:TEMP\Book.xlsx" -Action {
       param ($Workbook)
       $Workbook.Worksheets.Item(1).Name = 'Sheet1'
     }
@@ -310,8 +309,8 @@ function Open-ExcelFile {
 
   .EXAMPLE
     ```powershell
-    $app = New-ExcelObject
-    Open-ExcelFile -Application $app -Path "$env:TEMP\Book.xlsx" -Action {
+    $app = New-WorkbookObject
+    Open-WorkbookFile -Application $app -Path "$env:TEMP\Book.xlsx" -Action {
       param ($Workbook)
       $Workbook.Worksheets.Item(1).Name = 'Sheet1'
     }
@@ -345,7 +344,7 @@ function Open-ExcelFile {
     $app = if ($Application) {
       $Application
     } else {
-      New-ExcelObject
+      New-WorkbookObject
     }
     $shouldDisposeApp = -not $Application
     try {
@@ -406,7 +405,7 @@ function Open-ExcelFile {
     }
   }
 }
-function Get-ExcelFileProperty {
+function Get-WorkbookObjectProperty {
   <#
   .SYNOPSIS
     Gets workbook file properties.
@@ -436,7 +435,7 @@ function Get-ExcelFileProperty {
 
   .EXAMPLE
     ```powershell
-    Get-ExcelFileProperty -Path "$env:TEMP\Book.xlsx" -Name SaveLinkValues
+    Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name SaveLinkValues
     ```
 
     Gets the `SaveLinkValues` workbook property from a file.
@@ -444,7 +443,7 @@ function Get-ExcelFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-ExcelFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
+    Get-WorkbookObjectProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
     ```
 
     Gets file properties from a file protected with an open password.
@@ -452,14 +451,14 @@ function Get-ExcelFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-ExcelFileProperty -Path "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
+    Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
     ```
 
     Gets file properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelFileProperty -Path "$env:TEMP\Book.xlsx" -Depth 2
+    Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Depth 2
     ```
 
     Gets file properties including nested COM object properties up to 2 levels deep.
@@ -495,7 +494,7 @@ function Get-ExcelFileProperty {
     $Depth = 1
   )
   begin {
-    $app = New-ExcelObject
+    $app = New-WorkbookObject
   }
   process {
     try {
@@ -509,7 +508,7 @@ function Get-ExcelFileProperty {
       }
       $items |
       ForEach-Object {
-        Open-ExcelFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-WorkbookFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -546,7 +545,7 @@ function Get-ExcelFileProperty {
     }
   }
 }
-function Set-ExcelFileProperty {
+function Set-WorkbookObjectProperty {
   <#
   .SYNOPSIS
     Sets workbook file properties.
@@ -588,14 +587,14 @@ function Set-ExcelFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-ExcelFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true
+    Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true
     ```
 
     Sets a single workbook property.
 
   .EXAMPLE
     ```powershell
-    Set-ExcelFileProperty -Path "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple workbook properties in a single call.
@@ -603,14 +602,14 @@ function Set-ExcelFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-ExcelFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
+    Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
     ```
 
     Updates file properties on a protected workbook.
 
   .EXAMPLE
     ```powershell
-    Set-ExcelFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
+    Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -657,7 +656,7 @@ function Set-ExcelFileProperty {
     $Force
   )
   begin {
-    $app = New-ExcelObject
+    $app = New-WorkbookObject
   }
   process {
     try {
@@ -688,14 +687,14 @@ function Set-ExcelFileProperty {
             "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
           }
         }
-        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($target, 'Set FileProperty'))) {
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($target, 'Set ObjectProperty'))) {
           return
         }
         if ($item.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-ExcelFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+        Open-WorkbookFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -748,7 +747,7 @@ function Set-ExcelFileProperty {
     }
   }
 }
-function Test-ExcelExtension {
+function Test-WorkbookExtension {
   <#
   .SYNOPSIS
     Checks whether the specified file paths are Excel-compatible documents.
@@ -765,21 +764,21 @@ function Test-ExcelExtension {
 
   .EXAMPLE
     ```powershell
-    Test-ExcelExtension -Path "$env:TEMP\Book.xlsx"
+    Test-WorkbookExtension -Path "$env:TEMP\Book.xlsx"
     ```
 
     Returns true when the specified file exists and has a supported Excel extension.
 
   .EXAMPLE
     ```powershell
-    Test-ExcelExtension -LiteralPath "$env:TEMP\Book.xlsx"
+    Test-WorkbookExtension -LiteralPath "$env:TEMP\Book.xlsx"
     ```
 
     Returns true when the exact file path exists and is recognized as a Excel presentation.
 
   .EXAMPLE
     ```powershell
-    Test-ExcelExtension -Path "$env:TEMP\*.txt"
+    Test-WorkbookExtension -Path "$env:TEMP\*.txt"
     ```
 
     Returns false when matched files do not use a supported Excel extension.

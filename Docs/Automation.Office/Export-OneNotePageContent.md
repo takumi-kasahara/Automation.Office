@@ -4,7 +4,7 @@ external help file: Automation.Office-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Office
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Export-OneNotePageContent
 ---
@@ -21,7 +21,7 @@ Exports a OneNote page's content as an XML file.
 
 ```
 Export-OneNotePageContent [-Id] <string> [-Destination] <string> [[-PageInfo] <PageInfo>] [-Force]
- [-NoClobber] [-UseName] [-WhatIf] [-Confirm]
+ [-NoClobber] [-UseName] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -40,7 +40,6 @@ File timestamps (CreationTime, LastWriteTime) are set from the XML attributes wh
 ### EXAMPLE 1
 
 ```powershell
-
 $pageId = New-OneNotePage -SectionId $sectionId
 Export-OneNotePageContent -Id $pageId -Destination $env:TEMP
 ```
@@ -50,7 +49,6 @@ Exports the page content to $env:TEMP\<pageId>.content.xml.
 ### EXAMPLE 2
 
 ```powershell
-
 Export-OneNotePageContent -Id $pageId -Destination $env:TEMP -PageInfo piAll -UseName
 ```
 

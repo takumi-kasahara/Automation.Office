@@ -29,14 +29,14 @@ InModuleScope 'Automation.Office' {
       )
       return $TestDrive | Join-Path -ChildPath "Database.$([guid]::NewGuid().ToString('N'))$Extension"
     }
-    function Initialize-AccessFixture {
+    function Initialize-DatabaseFixture {
       param (
         [string]
         $Path,
         [SecureString]
         $Password = $null
       )
-      New-AccessFile -Path $Path -Password $Password -Force -InitializeDb {
+      New-DatabaseFile -Path $Path -Password $Password -Force -InitializeDb {
         param (
           [Microsoft.Office.Interop.Access.Dao.Database]
           $Database
@@ -48,46 +48,46 @@ InModuleScope 'Automation.Office' {
       }
     }
   }
-  Describe 'Get-AccessTable' {
+  Describe 'Get-DatabaseTable' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
     }
     Context 'ParameterSetName' {
       It 'gets tables by Path' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $tables = Get-AccessTable -Path $path
+        $tables = Get-DatabaseTable -Path $path
 
         ($tables | Where-Object -Property Name -EQ 'Employees') | Should-NotBeNull
       }
       It 'gets tables by LiteralPath' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $tables = Get-AccessTable -LiteralPath $path
+        $tables = Get-DatabaseTable -LiteralPath $path
 
         ($tables | Where-Object -Property Name -EQ 'Employees') | Should-NotBeNull
       }
       It 'gets tables by ValueFromPipeline' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $tables = $path | Get-AccessTable
+        $tables = $path | Get-DatabaseTable
 
         ($tables | Where-Object -Property Name -EQ 'Employees') | Should-NotBeNull
       }
       It 'gets tables by ValueFromPipelineByPropertyName' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $tables = [PSCustomObject]@{ PSPath = $path } | Get-AccessTable
+        $tables = [PSCustomObject]@{ PSPath = $path } | Get-DatabaseTable
 
         ($tables | Where-Object -Property Name -EQ 'Employees') | Should-NotBeNull
       }
     }
     Context 'Output' {
       It 'returns expected properties' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $table = Get-AccessTable -LiteralPath $path | Where-Object -Property Name -EQ 'Employees' | Select-Object -First 1
+        $table = Get-DatabaseTable -LiteralPath $path | Where-Object -Property Name -EQ 'Employees' | Select-Object -First 1
 
         $table | Should-NotBeNull
         $table.Path | Should-BeString $path
@@ -98,18 +98,18 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'works with mdb files' {
         $path = Get-TempFile -Extension '.mdb'
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $tables = Get-AccessTable -LiteralPath $path
+        $tables = Get-DatabaseTable -LiteralPath $path
 
         ($tables | Where-Object -Property Name -EQ 'Employees') | Should-NotBeNull
       }
       It 'gets tables from a file protected with Password' {
-        Initialize-AccessFixture -Path $path -Password $password
+        Initialize-DatabaseFixture -Path $path -Password $password
 
-        { Get-AccessTable -LiteralPath $path } | Should-Throw
-        { Get-AccessTable -LiteralPath $path -Password (Get-Password) } | Should-Throw
-        { Get-AccessTable -LiteralPath $path -Password $password } | Should -Not -Throw
+        { Get-DatabaseTable -LiteralPath $path } | Should-Throw
+        { Get-DatabaseTable -LiteralPath $path -Password (Get-Password) } | Should-Throw
+        { Get-DatabaseTable -LiteralPath $path -Password $password } | Should -Not -Throw
       }
     }
     Context 'Edge cases' {
@@ -117,50 +117,50 @@ InModuleScope 'Automation.Office' {
         $path = Get-TempFile -Extension '.txt'
         New-Item -Path $path -ItemType File -Force | Out-Null
 
-        { Get-AccessTable -LiteralPath $path } | Should-Throw
+        { Get-DatabaseTable -LiteralPath $path } | Should-Throw
       }
     }
   }
-  Describe 'Get-AccessTableColumn' {
+  Describe 'Get-DatabaseTableColumn' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
     }
     Context 'ParameterSetName' {
       It 'gets table columns by Path' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = Get-AccessTableColumn -Path $path -Table 'Employees'
+        $columns = Get-DatabaseTableColumn -Path $path -Table 'Employees'
 
         $columns | Should-NotBeNull
       }
       It 'gets table columns by LiteralPath' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = Get-AccessTableColumn -LiteralPath $path -Table 'Employees'
+        $columns = Get-DatabaseTableColumn -LiteralPath $path -Table 'Employees'
 
         $columns | Should-NotBeNull
       }
       It 'gets table columns by ValueFromPipeline' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = $path | Get-AccessTableColumn -Table 'Employees'
+        $columns = $path | Get-DatabaseTableColumn -Table 'Employees'
 
         $columns | Should-NotBeNull
       }
       It 'gets table columns by ValueFromPipelineByPropertyName' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = [PSCustomObject]@{ PSPath = $path } | Get-AccessTableColumn -Table 'Employees'
+        $columns = [PSCustomObject]@{ PSPath = $path } | Get-DatabaseTableColumn -Table 'Employees'
 
         $columns | Should-NotBeNull
       }
     }
     Context 'Output' {
       It 'returns expected column metadata' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = Get-AccessTableColumn -LiteralPath $path -Table 'Employees'
+        $columns = Get-DatabaseTableColumn -LiteralPath $path -Table 'Employees'
 
         $id = $columns | Where-Object -Property ColumnName -EQ 'Id' | Select-Object -First 1
         $id | Should-NotBeNull
@@ -183,38 +183,38 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'works with mdb files' {
         $path = Get-TempFile -Extension '.mdb'
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = Get-AccessTableColumn -LiteralPath $path -Table 'Employees'
+        $columns = Get-DatabaseTableColumn -LiteralPath $path -Table 'Employees'
 
         $columns | Should-NotBeNull
       }
       It 'gets table columns from a file protected with Password' {
-        Initialize-AccessFixture -Path $path -Password $password
+        Initialize-DatabaseFixture -Path $path -Password $password
 
-        { Get-AccessTableColumn -LiteralPath $path -Table 'Employees' } | Should-Throw
-        { Get-AccessTableColumn -LiteralPath $path -Table 'Employees' -Password (Get-Password) } | Should-Throw
-        { Get-AccessTableColumn -LiteralPath $path -Table 'Employees' -Password $password } | Should -Not -Throw
+        { Get-DatabaseTableColumn -LiteralPath $path -Table 'Employees' } | Should-Throw
+        { Get-DatabaseTableColumn -LiteralPath $path -Table 'Employees' -Password (Get-Password) } | Should-Throw
+        { Get-DatabaseTableColumn -LiteralPath $path -Table 'Employees' -Password $password } | Should -Not -Throw
       }
     }
     Context 'Edge cases' {
       It 'throws for missing table' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        { Get-AccessTableColumn -LiteralPath $path -Table 'Dummy' } | Should-Throw
+        { Get-DatabaseTableColumn -LiteralPath $path -Table 'Dummy' } | Should-Throw
       }
     }
   }
-  Describe 'Invoke-AccessQuery' {
+  Describe 'Invoke-DatabaseQuery' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
     }
     Context 'ParameterSetName' {
       It 'gets table data by Path' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $rows = Invoke-AccessQuery -Path $path -Table 'Employees'
+        $rows = Invoke-DatabaseQuery -Path $path -Table 'Employees'
 
         $rows | Should-BeCollection -Count 2
         $rows[0].Path | Should-BeString $path
@@ -225,9 +225,9 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Sales'
       }
       It 'gets table data by LiteralPath' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $rows = Invoke-AccessQuery -LiteralPath $path -Table 'Employees'
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -Table 'Employees'
 
         $rows | Should-BeCollection -Count 2
         $rows[0].Path | Should-BeString $path
@@ -238,9 +238,9 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Sales'
       }
       It 'gets table data by ValueFromPipeline' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $rows = $path | Invoke-AccessQuery -Table 'Employees'
+        $rows = $path | Invoke-DatabaseQuery -Table 'Employees'
 
         $rows | Should-BeCollection -Count 2
         $rows[0].Path | Should-BeString $path
@@ -251,9 +251,9 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Sales'
       }
       It 'gets table data by ValueFromPipelineByPropertyName' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $rows = [PSCustomObject]@{ PSPath = $path } | Invoke-AccessQuery -Table 'Employees'
+        $rows = [PSCustomObject]@{ PSPath = $path } | Invoke-DatabaseQuery -Table 'Employees'
 
         $rows | Should-BeCollection -Count 2
         $rows[0].Path | Should-BeString $path
@@ -264,9 +264,9 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Sales'
       }
       It 'gets table data with selected columns' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $rows = Invoke-AccessQuery -LiteralPath $path -Table 'Employees' -Columns Id, Name
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -Table 'Employees' -Columns Id, Name
 
         $rows | Should-BeCollection -Count 2
         $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Id'
@@ -274,19 +274,19 @@ InModuleScope 'Automation.Office' {
         $rows[0].PSObject.Properties.Name | Should-NotContainCollection 'Department'
       }
       It 'gets view data with selected columns' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $rows = Invoke-AccessQuery -LiteralPath $path -View vwSalesEmployees -Columns Id, Name
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -View vwSalesEmployees -Columns Id, Name
 
         $rows | Should-BeCollection -Count 1
         $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Id'
         $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Name'
       }
       It 'gets data by Query' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
         $select = 'SELECT [Id], [Name] FROM Employees WHERE [Id] = 1'
-        $rows = Invoke-AccessQuery -LiteralPath $path -Query $select
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -Query $select
 
         $rows | Should-BeCollection -Count 1
         $rows[0].Path | Should-BeString $path
@@ -301,15 +301,15 @@ InModuleScope 'Automation.Office' {
       It 'inserts rows and returns affected count' {
         $insert = "INSERT INTO [Employees] (Id, Name, Department) VALUES (3, 'Carol', 'Marketing')"
         $select = 'SELECT * FROM [Employees] WHERE [Id] = 3'
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $result = Invoke-AccessQuery -LiteralPath $path -Query $insert
+        $result = Invoke-DatabaseQuery -LiteralPath $path -Query $insert
         $result | Should-NotBeNull
         $result.Path | Should-BeString $path
         $result.ObjectType | Should-BeString 'Query'
         $result.ObjectName | Should-BeString $insert
         $result.RecordsAffected | Should-Be 1
-        $rows = Invoke-AccessQuery -LiteralPath $path -Query $select
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -Query $select
         $rows | Should-BeCollection -Count 1
         $rows[0].Path | Should-BeString $path
         $rows[0].ObjectType | Should-BeString 'Query'
@@ -321,15 +321,15 @@ InModuleScope 'Automation.Office' {
       It 'updates rows and returns affected count' {
         $update = "UPDATE [Employees] SET [Department] = 'Marketing' WHERE [Id] = 1"
         $select = 'SELECT * FROM [Employees] WHERE [Id] = 1'
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $result = Invoke-AccessQuery -LiteralPath $path -Query $update
+        $result = Invoke-DatabaseQuery -LiteralPath $path -Query $update
         $result | Should-NotBeNull
         $result.Path | Should-BeString $path
         $result.ObjectType | Should-BeString 'Query'
         $result.ObjectName | Should-BeString $update
         $result.RecordsAffected | Should-Be 1
-        $rows = Invoke-AccessQuery -LiteralPath $path -Query $select
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -Query $select
         $rows | Should-BeCollection -Count 1
         $rows[0].Path | Should-BeString $path
         $rows[0].ObjectType | Should-BeString 'Query'
@@ -339,10 +339,10 @@ InModuleScope 'Automation.Office' {
         $rows[0].Department | Should-BeString 'Marketing'
       }
       It 'deletes rows and returns affected count' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
         $delete = 'DELETE FROM [Employees] WHERE [Id] = 2'
-        $result = Invoke-AccessQuery -LiteralPath $path -Query $delete
+        $result = Invoke-DatabaseQuery -LiteralPath $path -Query $delete
 
         $result | Should-NotBeNull
         $result.Path | Should-BeString $path
@@ -351,10 +351,10 @@ InModuleScope 'Automation.Office' {
         $result.RecordsAffected | Should-Be 1
       }
       It 'returns zero affected count when no rows match' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
         $delete = 'DELETE FROM [Employees] WHERE [Id] = 999'
-        $result = Invoke-AccessQuery -LiteralPath $path -Query $delete
+        $result = Invoke-DatabaseQuery -LiteralPath $path -Query $delete
 
         $result | Should-NotBeNull
         $result.Path | Should-BeString $path
@@ -365,9 +365,9 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Output' {
       It 'returns row metadata and column values for table data' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $row = Invoke-AccessQuery -LiteralPath $path -Table 'Employees' | Where-Object -Property Id -EQ 1 | Select-Object -First 1
+        $row = Invoke-DatabaseQuery -LiteralPath $path -Table 'Employees' | Where-Object -Property Id -EQ 1 | Select-Object -First 1
 
         $row | Should-NotBeNull
         $row.Path | Should-BeString $path
@@ -377,9 +377,9 @@ InModuleScope 'Automation.Office' {
         $row.Name | Should-BeString 'Alice'
       }
       It 'returns row metadata and column values for view data' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $row = Invoke-AccessQuery -LiteralPath $path -View vwSalesEmployees | Select-Object -First 1
+        $row = Invoke-DatabaseQuery -LiteralPath $path -View vwSalesEmployees | Select-Object -First 1
 
         $row | Should-NotBeNull
         $row.Path | Should-BeString $path
@@ -392,86 +392,86 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'works with mdb files' {
         $path = Get-TempFile -Extension '.mdb'
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $rows = Invoke-AccessQuery -LiteralPath $path -Table 'Employees'
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -Table 'Employees'
 
         $rows | Should-BeCollection -Count 2
       }
       It 'gets table data from a file protected with Password' {
-        Initialize-AccessFixture -Path $path -Password $password
+        Initialize-DatabaseFixture -Path $path -Password $password
 
-        $rows = Invoke-AccessQuery -LiteralPath $path -Table 'Employees' -Password $password
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -Table 'Employees' -Password $password
 
         $rows | Should-BeCollection -Count 2
       }
       It 'gets view data from a file protected with Password' {
-        Initialize-AccessFixture -Path $path -Password $password
+        Initialize-DatabaseFixture -Path $path -Password $password
 
-        $rows = Invoke-AccessQuery -LiteralPath $path -View vwSalesEmployees -Password $password
+        $rows = Invoke-DatabaseQuery -LiteralPath $path -View vwSalesEmployees -Password $password
 
         $rows | Should-BeCollection -Count 1
       }
       It 'gets query data from a file protected with Password' {
-        Initialize-AccessFixture -Path $path -Password $password
+        Initialize-DatabaseFixture -Path $path -Password $password
 
-        { Invoke-AccessQuery -LiteralPath $path -Table 'Employees' } | Should-Throw
-        { Invoke-AccessQuery -LiteralPath $path -Table 'Employees' -Password (Get-Password) } | Should-Throw
-        { Invoke-AccessQuery -LiteralPath $path -Table 'Employees' -Password $password } | Should -Not -Throw
+        { Invoke-DatabaseQuery -LiteralPath $path -Table 'Employees' } | Should-Throw
+        { Invoke-DatabaseQuery -LiteralPath $path -Table 'Employees' -Password (Get-Password) } | Should-Throw
+        { Invoke-DatabaseQuery -LiteralPath $path -Table 'Employees' -Password $password } | Should -Not -Throw
       }
     }
     Context 'Edge cases' -Tag 'CI', 'Mock' {
       It 'throws when Query is used with Columns' {
-        { Invoke-AccessQuery -LiteralPath $path -Query 'SELECT * FROM Employees' -Columns Id } | Should-Throw
+        { Invoke-DatabaseQuery -LiteralPath $path -Query 'SELECT * FROM Employees' -Columns Id } | Should-Throw
       }
       It 'throws for missing table' {
-        { Invoke-AccessQuery -LiteralPath $path -Table 'Dummy' } | Should-Throw
+        { Invoke-DatabaseQuery -LiteralPath $path -Table 'Dummy' } | Should-Throw
       }
       It 'throws for missing view' {
-        { Invoke-AccessQuery -LiteralPath $path -View 'Dummy' } | Should-Throw
+        { Invoke-DatabaseQuery -LiteralPath $path -View 'Dummy' } | Should-Throw
       }
     }
   }
-  Describe 'Get-AccessView' {
+  Describe 'Get-DatabaseView' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
     }
     Context 'ParameterSetName' {
       It 'gets views by Path' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $views = Get-AccessView -Path $path
+        $views = Get-DatabaseView -Path $path
 
         ($views | Where-Object -Property Name -EQ 'vwSalesEmployees') | Should-NotBeNull
       }
       It 'gets views by LiteralPath' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $views = Get-AccessView -LiteralPath $path
+        $views = Get-DatabaseView -LiteralPath $path
 
         ($views | Where-Object -Property Name -EQ 'vwSalesEmployees') | Should-NotBeNull
       }
       It 'gets views by ValueFromPipeline' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $views = $path | Get-AccessView
+        $views = $path | Get-DatabaseView
 
         ($views | Where-Object -Property Name -EQ 'vwSalesEmployees') | Should-NotBeNull
       }
       It 'gets views by ValueFromPipelineByPropertyName' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $views = [PSCustomObject]@{ PSPath = $path } | Get-AccessView
+        $views = [PSCustomObject]@{ PSPath = $path } | Get-DatabaseView
 
         ($views | Where-Object -Property Name -EQ 'vwSalesEmployees') | Should-NotBeNull
       }
     }
     Context 'Output' {
       It 'returns expected properties' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $view = Get-AccessView -LiteralPath $path | Where-Object -Property Name -EQ 'vwSalesEmployees' | Select-Object -First 1
+        $view = Get-DatabaseView -LiteralPath $path | Where-Object -Property Name -EQ 'vwSalesEmployees' | Select-Object -First 1
 
         $view | Should-NotBeNull
         $view.Path | Should-BeString $path
@@ -482,18 +482,18 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'works with mdb files' {
         $path = Get-TempFile -Extension '.mdb'
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $views = Get-AccessView -LiteralPath $path
+        $views = Get-DatabaseView -LiteralPath $path
 
         ($views | Where-Object -Property Name -EQ 'vwSalesEmployees') | Should-NotBeNull
       }
       It 'gets views from a file protected with Password' {
-        Initialize-AccessFixture -Path $path -Password $password
+        Initialize-DatabaseFixture -Path $path -Password $password
 
-        { Get-AccessView -LiteralPath $path } | Should-Throw
-        { Get-AccessView -LiteralPath $path -Password (Get-Password) } | Should-Throw
-        { Get-AccessView -LiteralPath $path -Password $password } | Should -Not -Throw
+        { Get-DatabaseView -LiteralPath $path } | Should-Throw
+        { Get-DatabaseView -LiteralPath $path -Password (Get-Password) } | Should-Throw
+        { Get-DatabaseView -LiteralPath $path -Password $password } | Should -Not -Throw
       }
     }
     Context 'Edge cases' {
@@ -502,50 +502,50 @@ InModuleScope 'Automation.Office' {
 
         New-Item -Path $path -ItemType File -Force | Out-Null
 
-        { Get-AccessView -LiteralPath $path } | Should-Throw
+        { Get-DatabaseView -LiteralPath $path } | Should-Throw
       }
     }
   }
-  Describe 'Get-AccessViewColumn' {
+  Describe 'Get-DatabaseViewColumn' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile -Extension '.accdb'
     }
     Context 'ParameterSetName' {
       It 'gets view columns by Path' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = Get-AccessViewColumn -Path $path -View vwSalesEmployees
+        $columns = Get-DatabaseViewColumn -Path $path -View vwSalesEmployees
 
         $columns | Should-NotBeNull
       }
       It 'gets view columns by LiteralPath' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = Get-AccessViewColumn -LiteralPath $path -View vwSalesEmployees
+        $columns = Get-DatabaseViewColumn -LiteralPath $path -View vwSalesEmployees
 
         $columns | Should-NotBeNull
       }
       It 'gets view columns by ValueFromPipeline' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = $path | Get-AccessViewColumn -View vwSalesEmployees
+        $columns = $path | Get-DatabaseViewColumn -View vwSalesEmployees
 
         $columns | Should-NotBeNull
       }
       It 'gets view columns by ValueFromPipelineByPropertyName' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = [PSCustomObject]@{ PSPath = $path } | Get-AccessViewColumn -View vwSalesEmployees
+        $columns = [PSCustomObject]@{ PSPath = $path } | Get-DatabaseViewColumn -View vwSalesEmployees
 
         $columns | Should-NotBeNull
       }
     }
     Context 'Output' {
       It 'returns expected column metadata' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = Get-AccessViewColumn -LiteralPath $path -View vwSalesEmployees
+        $columns = Get-DatabaseViewColumn -LiteralPath $path -View vwSalesEmployees
 
         $id = $columns | Where-Object -Property ColumnName -EQ 'Id' | Select-Object -First 1
         $id | Should-NotBeNull
@@ -568,25 +568,25 @@ InModuleScope 'Automation.Office' {
     Context 'Other parameters' {
       It 'works with mdb files' {
         $path = Get-TempFile -Extension '.mdb'
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        $columns = Get-AccessViewColumn -LiteralPath $path -View vwSalesEmployees
+        $columns = Get-DatabaseViewColumn -LiteralPath $path -View vwSalesEmployees
 
         $columns | Should-NotBeNull
       }
       It 'gets view columns from a file protected with Password' {
-        Initialize-AccessFixture -Path $path -Password $password
+        Initialize-DatabaseFixture -Path $path -Password $password
 
-        { Get-AccessViewColumn -LiteralPath $path -View vwSalesEmployees } | Should-Throw
-        { Get-AccessViewColumn -LiteralPath $path -View vwSalesEmployees -Password (Get-Password) } | Should-Throw
-        { Get-AccessViewColumn -LiteralPath $path -View vwSalesEmployees -Password $password } | Should -Not -Throw
+        { Get-DatabaseViewColumn -LiteralPath $path -View vwSalesEmployees } | Should-Throw
+        { Get-DatabaseViewColumn -LiteralPath $path -View vwSalesEmployees -Password (Get-Password) } | Should-Throw
+        { Get-DatabaseViewColumn -LiteralPath $path -View vwSalesEmployees -Password $password } | Should -Not -Throw
       }
     }
     Context 'Edge cases' {
       It 'throws for missing view' {
-        Initialize-AccessFixture -Path $path
+        Initialize-DatabaseFixture -Path $path
 
-        { Get-AccessViewColumn -LiteralPath $path -View 'Dummy' } | Should-Throw
+        { Get-DatabaseViewColumn -LiteralPath $path -View 'Dummy' } | Should-Throw
       }
     }
   }

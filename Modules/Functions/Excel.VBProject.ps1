@@ -4,7 +4,7 @@ using namespace System.Text
 
 Set-StrictMode -Version Latest
 
-function Export-ExcelVBProject {
+function Export-WorkbookVBProject {
   <#
   .SYNOPSIS
     Exports VBA project metadata and components from an Excel workbook.
@@ -38,7 +38,7 @@ function Export-ExcelVBProject {
 
   .EXAMPLE
     ```powershell
-    Export-ExcelVBProject -Path "$env:TEMP\Book.xlsm" -Destination "$env:TEMP\VBProject.json"
+    Export-WorkbookVBProject -Path "$env:TEMP\Book.xlsm" -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project metadata and components from an Excel workbook to VBProject.json and creates a companion component folder.
@@ -46,7 +46,7 @@ function Export-ExcelVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Export-ExcelVBProject -Path "$env:TEMP\ProtectedBook.xlsm" -PasswordToOpen $password -Destination "$env:TEMP\VBProject.json"
+    Export-WorkbookVBProject -Path "$env:TEMP\ProtectedBook.xlsm" -PasswordToOpen $password -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project from a workbook protected with an open password.
@@ -54,14 +54,14 @@ function Export-ExcelVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Export-ExcelVBProject -Path "$env:TEMP\ProtectedBook.xlsm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
+    Export-WorkbookVBProject -Path "$env:TEMP\ProtectedBook.xlsm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports VBA project from a workbook protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Export-ExcelVBProject -Path "$env:TEMP\Book.xlsm" -Destination "$env:TEMP\VBProject.json" -WhatIf
+    Export-WorkbookVBProject -Path "$env:TEMP\Book.xlsm" -Destination "$env:TEMP\VBProject.json" -WhatIf
     ```
 
     Shows what would happen if the command were executed without actually exporting the VBA project.
@@ -93,7 +93,7 @@ function Export-ExcelVBProject {
     if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($Path, "Export VBProject to $Destination"))) {
       return
     }
-    $app = New-ExcelObject
+    $app = New-WorkbookObject
     $arguments = @{
       Destination   = $Destination
       ComponentRoot = $ComponentRoot
@@ -101,7 +101,7 @@ function Export-ExcelVBProject {
       NoClobber     = $NoClobber
     }
     try {
-      Open-ExcelFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+      Open-WorkbookFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
         param (
           [Microsoft.Office.Interop.Excel.Workbook]
           $Workbook
@@ -123,7 +123,7 @@ function Export-ExcelVBProject {
     }
   }
 }
-function Import-ExcelVBProject {
+function Import-WorkbookVBProject {
   <#
   .SYNOPSIS
     Imports VBA project metadata and components into an Excel workbook.
@@ -148,7 +148,7 @@ function Import-ExcelVBProject {
 
   .EXAMPLE
     ```powershell
-    Import-ExcelVBProject -Path "$env:TEMP\Book.xlsm" -Source "$env:TEMP\VBProject.json"
+    Import-WorkbookVBProject -Path "$env:TEMP\Book.xlsm" -Source "$env:TEMP\VBProject.json"
     ```
 
     Imports VBA project from JSON file to Excel workbook.
@@ -156,7 +156,7 @@ function Import-ExcelVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Import-ExcelVBProject -Path "$env:TEMP\Book.xlsm" -Source "$env:TEMP\VBProject.json" -PasswordToOpen $password
+    Import-WorkbookVBProject -Path "$env:TEMP\Book.xlsm" -Source "$env:TEMP\VBProject.json" -PasswordToOpen $password
     ```
 
     Imports into workbook protected with an open password.
@@ -164,7 +164,7 @@ function Import-ExcelVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Import-ExcelVBProject -Path "$env:TEMP\Book.xlsm" -Source "$env:TEMP\VBProject.json" -PasswordToModify $password
+    Import-WorkbookVBProject -Path "$env:TEMP\Book.xlsm" -Source "$env:TEMP\VBProject.json" -PasswordToModify $password
     ```
 
     Imports into workbook protected with a modify password.
@@ -198,9 +198,9 @@ function Import-ExcelVBProject {
     if ((Get-Item -LiteralPath $Path -Force).IsReadOnly) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $Path))
     }
-    $app = New-ExcelObject
+    $app = New-WorkbookObject
     try {
-      Open-ExcelFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+      Open-WorkbookFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
         param (
           [Microsoft.Office.Interop.Excel.Workbook]
           $Workbook

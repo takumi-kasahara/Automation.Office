@@ -5,7 +5,7 @@ using namespace System.Text
 
 Set-StrictMode -Version Latest
 
-function Export-AccessVBProject {
+function Export-DatabaseVBProject {
   <#
   .SYNOPSIS
     Exports VBA project metadata and components from an Access database.
@@ -46,28 +46,28 @@ function Export-AccessVBProject {
 
   .EXAMPLE
     ```powershell
-    Export-AccessVBProject -Path "$env:TEMP\Database.accdb" -Destination "$env:TEMP\VBProject.json"
+    Export-DatabaseVBProject -Path "$env:TEMP\Database.accdb" -Destination "$env:TEMP\VBProject.json"
     ```
 
     Exports the VBA project from the Access database to VBProject.json and creates a companion component folder.
 
   .EXAMPLE
     ```powershell
-    Export-AccessVBProject -Path "$env:TEMP\Database.accdb" -Destination "$env:TEMP\VBProject.json" -ComponentRoot "$env:TEMP\Components"
+    Export-DatabaseVBProject -Path "$env:TEMP\Database.accdb" -Destination "$env:TEMP\VBProject.json" -ComponentRoot "$env:TEMP\Components"
     ```
 
     Exports the VBA project to VBProject.json and places component files in the specified ComponentRoot directory.
 
   .EXAMPLE
     ```powershell
-    Export-AccessVBProject -Path "$env:TEMP\Database.accdb" -Destination "$env:TEMP\VBProject.json" -IncludeAcObjectType acForm
+    Export-DatabaseVBProject -Path "$env:TEMP\Database.accdb" -Destination "$env:TEMP\VBProject.json" -IncludeAcObjectType acForm
     ```
 
     Exports only form components from the VBA project.
 
   .EXAMPLE
     ```powershell
-    Export-AccessVBProject -Path "$env:TEMP\Database.accdb" -Destination "$env:TEMP\VBProject.json" -ExcludeAcObjectType acReport
+    Export-DatabaseVBProject -Path "$env:TEMP\Database.accdb" -Destination "$env:TEMP\VBProject.json" -ExcludeAcObjectType acReport
     ```
 
     Exports all components except reports from the VBA project.
@@ -101,7 +101,7 @@ function Export-AccessVBProject {
     if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($Path, "Export VBProject to $Destination"))) {
       return
     }
-    $app = New-AccessObject
+    $app = New-DatabaseObject
     $arguments = @{
       Destination         = $Destination
       ComponentRoot       = $ComponentRoot
@@ -111,7 +111,7 @@ function Export-AccessVBProject {
       ExcludeAcObjectType = $ExcludeAcObjectType
     }
     try {
-      Open-AccessFile -Application $app -Path $Path -Password $Password
+      Open-DatabaseFile -Application $app -Path $Path -Password $Password
       try {
         return Export-VBProject -Application $app @arguments
       } finally {
@@ -132,7 +132,7 @@ function Export-AccessVBProject {
     }
   }
 }
-function Import-AccessVBProject {
+function Import-DatabaseVBProject {
   <#
   .SYNOPSIS
     Imports VBA project metadata and components into an Access database.
@@ -151,7 +151,7 @@ function Import-AccessVBProject {
 
   .EXAMPLE
     ```powershell
-    Import-AccessVBProject -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\VBProject.json"
+    Import-DatabaseVBProject -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\VBProject.json"
     ```
 
     Imports VBA project from JSON file to Access database.
@@ -159,7 +159,7 @@ function Import-AccessVBProject {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Import-AccessVBProject -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\VBProject.json" -Password $password
+    Import-DatabaseVBProject -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\VBProject.json" -Password $password
     ```
 
     Imports protected database with password.
@@ -186,9 +186,9 @@ function Import-AccessVBProject {
     if ((Get-Item -LiteralPath $Path -Force).IsReadOnly) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $Path))
     }
-    $app = New-AccessObject
+    $app = New-DatabaseObject
     try {
-      Open-AccessFile -Application $app -Path $Path -Password $Password
+      Open-DatabaseFile -Application $app -Path $Path -Password $Password
       try {
         Import-VBProject -Application $app -Source $Source -TargetExe 'MSACCESS.EXE'
       } finally {

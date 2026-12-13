@@ -7,7 +7,7 @@ using namespace System.IO
 
 Set-StrictMode -Version Latest
 
-function Get-ExcelTable {
+function Get-WorkbookTable {
   <#
   .SYNOPSIS
     Gets tables in Excel workbook files.
@@ -27,42 +27,42 @@ function Get-ExcelTable {
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTable -Path "$env:TEMP\Workbook.xlsx"
+    Get-WorkbookTable -Path "$env:TEMP\Workbook.xlsx"
     ```
 
     Gets all tables in the specified Excel workbook file.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTable -LiteralPath "$env:TEMP\Workbook.xlsx"
+    Get-WorkbookTable -LiteralPath "$env:TEMP\Workbook.xlsx"
     ```
 
     Gets all tables using a literal path (wildcards not interpreted).
 
   .EXAMPLE
     ```powershell
-    "$env:TEMP\Workbook.xlsx" | Get-ExcelTable
+    "$env:TEMP\Workbook.xlsx" | Get-WorkbookTable
     ```
 
     Gets all tables by piping the file path to the cmdlet.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTable -Path "$env:TEMP\*.xlsx"
+    Get-WorkbookTable -Path "$env:TEMP\*.xlsx"
     ```
 
     Gets all tables from all .xlsx files in the specified directory using wildcards.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTable -LiteralPath "$env:TEMP\Workbook.xls"
+    Get-WorkbookTable -LiteralPath "$env:TEMP\Workbook.xls"
     ```
 
     Gets all tables from an .xls format workbook file.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTable -LiteralPath '$env:TEMP\Workbook.xlsm' -ReadOnly
+    Get-WorkbookTable -LiteralPath '$env:TEMP\Workbook.xlsm' -ReadOnly
     ```
 
     Gets all tables from a macro-enabled workbook in read-only mode.
@@ -118,7 +118,7 @@ function Get-ExcelTable {
     }
   }
 }
-function Get-ExcelTableColumn {
+function Get-WorkbookTableColumn {
   <#
   .SYNOPSIS
     Gets table column metadata in Excel workbook files.
@@ -141,42 +141,42 @@ function Get-ExcelTableColumn {
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTableColumn -Path "$env:TEMP\Workbook.xlsx" -Table 'Employees$'
+    Get-WorkbookTableColumn -Path "$env:TEMP\Workbook.xlsx" -Table 'Employees$'
     ```
 
     Gets column metadata for the Employees$ table in the specified Excel workbook file.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTableColumn -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$'
+    Get-WorkbookTableColumn -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$'
     ```
 
     Gets column metadata using a literal path (wildcards not interpreted).
 
   .EXAMPLE
     ```powershell
-    "$env:TEMP\Workbook.xlsx" | Get-ExcelTableColumn -Table 'Employees$'
+    "$env:TEMP\Workbook.xlsx" | Get-WorkbookTableColumn -Table 'Employees$'
     ```
 
     Gets column metadata by piping the file path to the cmdlet.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTableColumn -Path "$env:TEMP\*.xlsx" -Table 'Employees$'
+    Get-WorkbookTableColumn -Path "$env:TEMP\*.xlsx" -Table 'Employees$'
     ```
 
     Gets column metadata from all .xlsx files in the specified directory using wildcards.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTableColumn -LiteralPath "$env:TEMP\Workbook.xls" -Table 'Employees$'
+    Get-WorkbookTableColumn -LiteralPath "$env:TEMP\Workbook.xls" -Table 'Employees$'
     ```
 
     Gets column metadata from an .xls format workbook file.
 
   .EXAMPLE
     ```powershell
-    Get-ExcelTableColumn -LiteralPath "$env:TEMP\Workbook.xlsm" -Table 'Employees$' -ReadOnly
+    Get-WorkbookTableColumn -LiteralPath "$env:TEMP\Workbook.xlsm" -Table 'Employees$' -ReadOnly
     ```
 
     Gets column metadata from a macro-enabled workbook in read-only mode.
@@ -244,7 +244,7 @@ function Get-ExcelTableColumn {
     }
   }
 }
-function Invoke-ExcelQuery {
+function Invoke-WorkbookQuery {
   <#
   .SYNOPSIS
     Executes a SQL statement against Excel workbook files and returns rows or affected-row metadata.
@@ -298,63 +298,63 @@ function Invoke-ExcelQuery {
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$'
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$'
     ```
 
     Gets all rows from the Employees$ table in the specified Excel workbook.
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$' -Columns Id, Name
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$' -Columns Id, Name
     ```
 
     Gets only the Id and Name columns from the Employees$ table.
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Query 'SELECT [Id], [Name] FROM [Employees$] WHERE [Id] = 1'
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Query 'SELECT [Id], [Name] FROM [Employees$] WHERE [Id] = 1'
     ```
 
     Executes a custom SQL query against the workbook.
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Query "INSERT INTO [Employees$] (Id, Name, Department) VALUES (3, 'Carol', 'Marketing')"
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Query "INSERT INTO [Employees$] (Id, Name, Department) VALUES (3, 'Carol', 'Marketing')"
     ```
 
     Inserts a new row and returns the number of affected rows.
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Query "UPDATE [Employees$] SET [Department] = 'Marketing' WHERE [Id] = 1"
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Query "UPDATE [Employees$] SET [Department] = 'Marketing' WHERE [Id] = 1"
     ```
 
     Updates existing rows and returns the number of affected rows.
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$' -Address 'A1:C2'
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$' -Address 'A1:C2'
     ```
 
     Queries a specific cell range (A1:C2) within the Employees$ table.
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$' -NoHeader
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$' -NoHeader
     ```
 
     Queries the table treating the first row as data (no header row), resulting in column names F1, F2, F3.
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$' -ReadOnly
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsx" -Table 'Employees$' -ReadOnly
     ```
 
     Queries the table in read-only mode to prevent any write operations.
 
   .EXAMPLE
     ```powershell
-    Invoke-ExcelQuery -LiteralPath "$env:TEMP\Workbook.xlsm" -Table 'Employees$'
+    Invoke-WorkbookQuery -LiteralPath "$env:TEMP\Workbook.xlsm" -Table 'Employees$'
     ```
 
     Queries a macro-enabled workbook (.xlsm format).

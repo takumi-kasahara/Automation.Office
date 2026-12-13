@@ -10,7 +10,7 @@ using namespace System.Runtime.InteropServices
 Set-StrictMode -Version Latest
 
 #region Private
-function New-AccessObject {
+function New-DatabaseObject {
   [CmdletBinding()]
   [OutputType([__ComObject])]
   [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function creates a new COM object for Access application and does not change persistent state')]
@@ -58,14 +58,13 @@ function Get-AccessVersionInfo {
 
   .NOTES
     Requires Access to be installed and accessible via COM automation.
-    The function uses the New-AccessObject helper to locate the Access executable.
   #>
   [CmdletBinding()]
   [OutputType([System.Diagnostics.FileVersionInfo])]
   param ()
-  (New-AccessObject).Path | Join-Path -ChildPath 'ACCESS.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
+  (New-DatabaseObject).Path | Join-Path -ChildPath 'ACCESS.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
 }
-function New-AccessFile {
+function New-DatabaseFile {
   <#
   .SYNOPSIS
     Creates a new Access database file.
@@ -102,14 +101,14 @@ function New-AccessFile {
 
   .EXAMPLE
     ```powershell
-    New-AccessFile -Path "$env:TEMP\Database.accdb"
+    New-DatabaseFile -Path "$env:TEMP\Database.accdb"
     ```
 
     Creates a new database in the temporary directory.
 
   .EXAMPLE
     ```powershell
-    New-AccessFile -Path "$env:TEMP\Database.mdb" -FileFormat acNewDatabaseFormatAccess2000 -Force
+    New-DatabaseFile -Path "$env:TEMP\Database.mdb" -FileFormat acNewDatabaseFormatAccess2000 -Force
     ```
 
     Creates or overwrites a legacy Access database.
@@ -117,21 +116,21 @@ function New-AccessFile {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    New-AccessFile -Path "$env:TEMP\Database.accdb" -Password $password
+    New-DatabaseFile -Path "$env:TEMP\Database.accdb" -Password $password
     ```
 
     Creates a file protected with an open password.
 
   .EXAMPLE
     ```powershell
-    New-AccessFile -Path "$env:TEMP\Database.accdb" -RemovePersonalInformation
+    New-DatabaseFile -Path "$env:TEMP\Database.accdb" -RemovePersonalInformation
     ```
 
     Creates a new database and removes personal information from a file.
 
   .EXAMPLE
     ```powershell
-    New-AccessFile -Path "$env:TEMP\Database.accdb" -InitializeDb {
+    New-DatabaseFile -Path "$env:TEMP\Database.accdb" -InitializeDb {
       param ($Database)
       $Database.Execute('CREATE TABLE Employees (Id INTEGER, Name TEXT(255))')
     }
@@ -141,7 +140,7 @@ function New-AccessFile {
 
   .EXAMPLE
     ```powershell
-    New-AccessFile -Path "$env:TEMP\Database.accdb" -InitializeProject {
+    New-DatabaseFile -Path "$env:TEMP\Database.accdb" -InitializeProject {
       param ($Project)
       return $Project.Connection
     }
@@ -200,7 +199,7 @@ function New-AccessFile {
     if ($exists) {
       Remove-Item -LiteralPath $resolved -Force -WhatIf:$WhatIfPreference -Confirm:$false
     }
-    $app = New-AccessObject
+    $app = New-DatabaseObject
     try {
       # https://learn.microsoft.com/en-us/office/vba/api/access.application.newcurrentdatabase
       $app.NewCurrentDatabase(
@@ -261,7 +260,7 @@ function New-AccessFile {
     }
   }
 }
-function Open-AccessFile {
+function Open-DatabaseFile {
   <#
   .SYNOPSIS
     Opens an Access database file.
@@ -292,14 +291,14 @@ function Open-AccessFile {
 
   .EXAMPLE
     ```powershell
-    Open-AccessFile -Path "$env:TEMP\Database.accdb"
+    Open-DatabaseFile -Path "$env:TEMP\Database.accdb"
     ```
 
     Opens a database and returns the CurrentProject object.
 
   .EXAMPLE
     ```powershell
-    Open-AccessFile -Path "$env:TEMP\Database.accdb" -ActionDb {
+    Open-DatabaseFile -Path "$env:TEMP\Database.accdb" -ActionDb {
       param ($Database)
       $Database.Execute('CREATE TABLE Employees (Id INTEGER, Name TEXT(255))')
     }
@@ -309,7 +308,7 @@ function Open-AccessFile {
 
   .EXAMPLE
     ```powershell
-    Open-AccessFile -Path "$env:TEMP\Database.accdb" -ActionProject {
+    Open-DatabaseFile -Path "$env:TEMP\Database.accdb" -ActionProject {
       param ($Project)
       return $Project.Connection
     }
@@ -344,7 +343,7 @@ function Open-AccessFile {
     $app = if ($Application) {
       $Application
     } else {
-      New-AccessObject
+      New-DatabaseObject
     }
     try {
       $resolved = (Resolve-Path -LiteralPath $Path).Path
@@ -406,7 +405,7 @@ function Open-AccessFile {
     }
   }
 }
-function Get-AccessFileProperty {
+function Get-DatabaseObjectProperty {
   <#
   .SYNOPSIS
     Gets database file properties.
@@ -433,7 +432,7 @@ function Get-AccessFileProperty {
 
   .EXAMPLE
     ```powershell
-    Get-AccessFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
+    Get-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
     ```
 
     Gets the `RemovePersonalInformation` file property from a database.
@@ -441,7 +440,7 @@ function Get-AccessFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-AccessFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
+    Get-DatabaseObjectProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with a password.
@@ -473,7 +472,7 @@ function Get-AccessFileProperty {
     $Depth = 1
   )
   begin {
-    $app = New-AccessObject
+    $app = New-DatabaseObject
   }
   process {
     try {
@@ -487,7 +486,7 @@ function Get-AccessFileProperty {
       }
       $items |
       ForEach-Object {
-        Open-AccessFile -Application $app -Path $_.FullName -Password $Password
+        Open-DatabaseFile -Application $app -Path $_.FullName -Password $Password
         try {
           return Get-ObjectProperty -InputObject $app.CurrentProject -Name $Name -Depth $Depth
         } finally {
@@ -523,7 +522,7 @@ function Get-AccessFileProperty {
     }
   }
 }
-function Set-AccessFileProperty {
+function Set-DatabaseObjectProperty {
   <#
   .SYNOPSIS
     Sets database file properties.
@@ -558,14 +557,14 @@ function Set-AccessFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-AccessFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
+    Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-AccessFileProperty -Path "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
+    Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -573,14 +572,14 @@ function Set-AccessFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-AccessFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
+    Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
     ```
 
     Updates file properties on a protected database.
 
   .EXAMPLE
     ```powershell
-    Set-AccessFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
+    Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -622,7 +621,7 @@ function Set-AccessFileProperty {
     $PassThru
   )
   begin {
-    $app = New-AccessObject
+    $app = New-DatabaseObject
   }
   process {
     try {
@@ -652,14 +651,14 @@ function Set-AccessFileProperty {
             "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
           }
         }
-        if (-not $PSCmdlet.ShouldProcess($target, 'Set FileProperty')) {
+        if (-not $PSCmdlet.ShouldProcess($target, 'Set ObjectProperty')) {
           return
         }
         if ($item.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-AccessFile -Application $app -Path $item.FullName -Password $Password
+        Open-DatabaseFile -Application $app -Path $item.FullName -Password $Password
         try {
           Set-ObjectProperty -InputObject $app.CurrentProject -Properties $properties
           if ($PassThru) {
@@ -705,7 +704,7 @@ function Set-AccessFileProperty {
     }
   }
 }
-function Export-AccessDatabase {
+function Export-Database {
   <#
   .SYNOPSIS
     Exports data from an Access database table to a text file or spreadsheet.
@@ -764,14 +763,14 @@ function Export-AccessDatabase {
 
   .EXAMPLE
     ```powershell
-    Export-AccessDatabase -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.txt"
+    Export-Database -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.txt"
     ```
 
     Exports the Employees table to a delimited text file.
 
   .EXAMPLE
     ```powershell
-    Export-AccessDatabase -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.txt" -HasFieldNames
+    Export-Database -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.txt" -HasFieldNames
     ```
 
     Exports the Employees table to a text file with field names as the first row.
@@ -779,28 +778,28 @@ function Export-AccessDatabase {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Export-AccessDatabase -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.txt" -Password $password
+    Export-Database -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.txt" -Password $password
     ```
 
     Exports data from a password-protected database.
 
   .EXAMPLE
     ```powershell
-    Export-AccessDatabase -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.html" -TransferType acExportHTML
+    Export-Database -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.html" -TransferType acExportHTML
     ```
 
     Exports the Employees table to an HTML file.
 
   .EXAMPLE
     ```powershell
-    Export-AccessDatabase -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.xlsx" -SpreadsheetType acSpreadsheetTypeExcel12Xml
+    Export-Database -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.xlsx" -SpreadsheetType acSpreadsheetTypeExcel12Xml
     ```
 
     Exports the Employees table to an Excel spreadsheet.
 
   .EXAMPLE
     ```powershell
-    Export-AccessDatabase -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.xlsx" -SpreadsheetType acSpreadsheetTypeExcel12Xml -Range 'A1:C10'
+    Export-Database -Path "$env:TEMP\Database.accdb" -TableName 'Employees' -Destination "$env:TEMP\Employees.xlsx" -SpreadsheetType acSpreadsheetTypeExcel12Xml -Range 'A1:C10'
     ```
 
     Exports the Employees table to an Excel spreadsheet with a specific range.
@@ -869,9 +868,9 @@ function Export-AccessDatabase {
     if ($exists) {
       Remove-Item -LiteralPath $resolvedDestination -Force -WhatIf:$WhatIfPreference -Confirm:$false
     }
-    $app = New-AccessObject
+    $app = New-DatabaseObject
     try {
-      Open-AccessFile -Application $app -Path $resolved -Password $Password
+      Open-DatabaseFile -Application $app -Path $resolved -Password $Password
       try {
         switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
           'TextSet' {
@@ -940,7 +939,7 @@ function Export-AccessDatabase {
     }
   }
 }
-function Import-AccessDatabase {
+function Import-Database {
   <#
   .SYNOPSIS
     Imports data from a text file or spreadsheet into an Access database table.
@@ -992,14 +991,14 @@ function Import-AccessDatabase {
 
   .EXAMPLE
     ```powershell
-    Import-AccessDatabase -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.csv" -TableName 'Employees'
+    Import-Database -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.csv" -TableName 'Employees'
     ```
 
     Imports data from a CSV file into the Employees table.
 
   .EXAMPLE
     ```powershell
-    Import-AccessDatabase -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.csv" -TableName 'Employees' -HasFieldNames
+    Import-Database -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.csv" -TableName 'Employees' -HasFieldNames
     ```
 
     Imports data from a CSV file with field names in the first row.
@@ -1007,21 +1006,21 @@ function Import-AccessDatabase {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Import-AccessDatabase -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.csv" -TableName 'Employees' -Password $password
+    Import-Database -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.csv" -TableName 'Employees' -Password $password
     ```
 
     Imports data into a password-protected database.
 
   .EXAMPLE
     ```powershell
-    Import-AccessDatabase -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.xlsx" -TableName 'Employees' -SpreadsheetType acSpreadsheetTypeExcel12Xml
+    Import-Database -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.xlsx" -TableName 'Employees' -SpreadsheetType acSpreadsheetTypeExcel12Xml
     ```
 
     Imports data from an Excel spreadsheet into the Employees table.
 
   .EXAMPLE
     ```powershell
-    Import-AccessDatabase -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.xlsx" -TableName 'Employees' -SpreadsheetType acSpreadsheetTypeExcel12Xml -Range 'A1:C10'
+    Import-Database -Path "$env:TEMP\Database.accdb" -Source "$env:TEMP\Employees.xlsx" -TableName 'Employees' -SpreadsheetType acSpreadsheetTypeExcel12Xml -Range 'A1:C10'
     ```
 
     Imports data from a specific range in an Excel spreadsheet.
@@ -1072,9 +1071,9 @@ function Import-AccessDatabase {
     if ($item.IsReadOnly) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
     }
-    $app = New-AccessObject
+    $app = New-DatabaseObject
     try {
-      Open-AccessFile -Application $app -Path $resolved -Password $Password
+      Open-DatabaseFile -Application $app -Path $resolved -Password $Password
       try {
         switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
           'TextSet' {

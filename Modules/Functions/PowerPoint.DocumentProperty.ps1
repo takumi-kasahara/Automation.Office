@@ -5,7 +5,7 @@ using namespace System.Diagnostics.CodeAnalysis
 
 Set-StrictMode -Version Latest
 
-function Get-PowerPointDocumentProperty {
+function Get-PresentationProperty {
   <#
   .SYNOPSIS
     Gets document properties from presentations.
@@ -35,7 +35,7 @@ function Get-PowerPointDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Get-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Name Title
+    Get-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title
     ```
 
     Gets the built-in `Title` property from a file.
@@ -43,7 +43,7 @@ function Get-PowerPointDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PowerPointDocumentProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Title
+    Get-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Title
     ```
 
     Gets properties from a file protected with an open password.
@@ -51,14 +51,14 @@ function Get-PowerPointDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Title
+    Get-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Title
     ```
 
     Gets properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Custom -Name MyCustomProperty
+    Get-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Custom -Name MyCustomProperty
     ```
 
     Gets a custom document property.
@@ -93,7 +93,7 @@ function Get-PowerPointDocumentProperty {
     $Custom
   )
   begin {
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
   }
   process {
     try {
@@ -107,12 +107,12 @@ function Get-PowerPointDocumentProperty {
       }
       $items |
       ForEach-Object {
-        Open-PowerPointFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-PresentationFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
           )
-          $properties = Get-DocumentProperty -InputObject $Presentation -Name $Name -Custom:$Custom
+          $properties = Get-CoreDocumentProperty -InputObject $Presentation -Name $Name -Custom:$Custom
           $missingNames = @(if ($Name) {
               @(
                 $Name |
@@ -156,13 +156,13 @@ function Get-PowerPointDocumentProperty {
     }
   }
 }
-function Get-PowerPointDocumentPropertyValue {
+function Get-PresentationPropertyValue {
   <#
   .SYNOPSIS
     Gets a single document property value from presentations.
 
   .DESCRIPTION
-    Wrapper for `Get-PowerPointDocumentProperty` that returns only the value of `-Name`.
+    Wrapper for `Get-PresentationProperty` that returns only the value of `-Name`.
 
   .PARAMETER Path
     Specifies presentation paths. Wildcards are supported.
@@ -184,11 +184,11 @@ function Get-PowerPointDocumentPropertyValue {
 
   .EXAMPLE
     ```powershell
-    Get-PowerPointDocumentPropertyValue -Path "$env:TEMP\Presentation.pptx" -Name Title
+    Get-PresentationPropertyValue -Path "$env:TEMP\Presentation.pptx" -Name Title
     ```
 
   .NOTES
-    This cmdlet calls `Get-PowerPointDocumentProperty` internally.
+    This cmdlet calls `Get-PresentationProperty` internally.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([object])]
@@ -215,11 +215,11 @@ function Get-PowerPointDocumentPropertyValue {
     $Custom
   )
   process {
-    Get-PowerPointDocumentProperty @PSBoundParameters |
+    Get-PresentationProperty @PSBoundParameters |
     ForEach-Object { $_.PSObject.Properties | Select-Object -ExpandProperty Value }
   }
 }
-function Set-PowerPointDocumentProperty {
+function Set-PresentationProperty {
   <#
   .SYNOPSIS
     Sets built-in or custom document properties on presentations.
@@ -260,21 +260,21 @@ function Set-PowerPointDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report'
+    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report'
     ```
 
     Sets the `Title` built-in document property.
 
   .EXAMPLE
     ```powershell
-    Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Custom -Name MyProperty -Value 'Custom value'
+    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Custom -Name MyProperty -Value 'Custom value'
     ```
 
     Sets the `MyProperty` custom document property.
 
   .EXAMPLE
     ```powershell
-    Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
     ```
 
     Updates multiple built-in document properties in a single call.
@@ -282,14 +282,14 @@ function Set-PowerPointDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Protected deck' -PasswordToOpen $password
+    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Protected deck' -PasswordToOpen $password
     ```
 
     Updates a protected presentation.
 
   .EXAMPLE
     ```powershell
-    Set-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report' -PassThru
+    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report' -PassThru
     ```
 
     Updates the `Title` built-in document property and returns the updated property object.
@@ -337,7 +337,7 @@ function Set-PowerPointDocumentProperty {
     $PassThru
   )
   begin {
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
   }
   process {
     try {
@@ -367,7 +367,7 @@ function Set-PowerPointDocumentProperty {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-PowerPointFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-PresentationFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -377,10 +377,10 @@ function Set-PowerPointDocumentProperty {
           }
           switch -Exact -CaseSensitive ($parameterSetName) {
             { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-              $Presentation.Saved = -not (Set-DocumentProperty -InputObject $Presentation -Properties ([PSCustomObject]@{ $Name = $Value }) -Custom:$Custom)
+              $Presentation.Saved = -not (Set-CoreDocumentProperty -InputObject $Presentation -Properties ([PSCustomObject]@{ $Name = $Value }) -Custom:$Custom)
             }
             { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-              $Presentation.Saved = -not (Set-DocumentProperty -InputObject $Presentation -Properties $InputObject -Custom:$Custom)
+              $Presentation.Saved = -not (Set-CoreDocumentProperty -InputObject $Presentation -Properties $InputObject -Custom:$Custom)
             }
           }
           if (-not $Presentation.Saved) {
@@ -389,10 +389,10 @@ function Set-PowerPointDocumentProperty {
           if ($PassThru) {
             switch -Exact -CaseSensitive ($parameterSetName) {
               { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-                return Get-DocumentProperty -InputObject $Presentation -Name $Name -Custom:$Custom
+                return Get-CoreDocumentProperty -InputObject $Presentation -Name $Name -Custom:$Custom
               }
               { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-                return Get-DocumentProperty -InputObject $Presentation -Name $InputObject.PSObject.Properties.Name -Custom:$Custom
+                return Get-CoreDocumentProperty -InputObject $Presentation -Name $InputObject.PSObject.Properties.Name -Custom:$Custom
               }
             }
           }
@@ -427,7 +427,7 @@ function Set-PowerPointDocumentProperty {
     }
   }
 }
-function Remove-PowerPointDocumentProperty {
+function Remove-PresentationProperty {
   <#
   .SYNOPSIS
     Removes document properties from presentations.
@@ -455,7 +455,7 @@ function Remove-PowerPointDocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Remove-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx"
+    Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx"
     ```
 
     Removes document properties from a file.
@@ -463,14 +463,14 @@ function Remove-PowerPointDocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Remove-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
+    Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
     ```
 
     Removes document properties from a protected presentation.
 
   .EXAMPLE
     ```powershell
-    Remove-PowerPointDocumentProperty -Path "$env:TEMP\Presentation.pptx" -RemoveDocInfoType ppRDIAll
+    Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -RemoveDocInfoType ppRDIAll
     ```
 
     Removes all supported document information categories.
@@ -500,7 +500,7 @@ function Remove-PowerPointDocumentProperty {
     $RemoveDocInfoType = [Microsoft.Office.Interop.PowerPoint.PpRemoveDocInfoType]::ppRDIDocumentProperties
   )
   begin {
-    $app = New-PowerPointObject
+    $app = New-PresentationObject
   }
   process {
     try {
@@ -521,7 +521,7 @@ function Remove-PowerPointDocumentProperty {
         if ($_.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
-        Open-PowerPointFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-PresentationFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation

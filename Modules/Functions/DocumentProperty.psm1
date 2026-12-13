@@ -32,7 +32,7 @@ function Get-MsoDocProperty {
   }
   throw [ArgumentException]::new("Unsupported:$Type")
 }
-function Get-DocumentProperty {
+function Get-CoreDocumentProperty {
   [CmdletBinding()]
   [OutputType([PSCustomObject])]
   param (
@@ -66,7 +66,7 @@ function Get-DocumentProperty {
   }
   return $values
 }
-function Set-DocumentProperty {
+function Set-CoreDocumentProperty {
   [CmdletBinding()]
   [OutputType([bool])]
   [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function updates document properties, which is the intended purpose of the utility')]

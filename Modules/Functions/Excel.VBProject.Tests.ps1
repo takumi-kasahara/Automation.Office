@@ -57,20 +57,20 @@ InModuleScope 'Automation.Office' {
       $tempDir = $TestDrive | Join-Path -ChildPath ([guid]::NewGuid().ToString('N'))
       $destination = $tempDir | Join-Path -ChildPath 'VBProject.json'
       New-Item -Path $tempDir -ItemType Directory | Out-Null
-      Export-ExcelVBProject -Path $LiteralPath -Destination $destination -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify | Out-Null
+      Export-WorkbookVBProject -Path $LiteralPath -Destination $destination -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify | Out-Null
       return Get-ComparableVBProjectFromJson -LiteralPath $destination
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Book.xlsm'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Book\VBProject.json'
-    New-ExcelFile -Path $fixture -FileFormat xlOpenXMLWorkbookMacroEnabled -Force
+    New-WorkbookFile -Path $fixture -FileFormat xlOpenXMLWorkbookMacroEnabled -Force
     try {
-      Import-ExcelVBProject -Path $fixture -Source $source
+      Import-WorkbookVBProject -Path $fixture -Source $source
     } catch {
       Remove-Item -LiteralPath $fixture -Force
       throw $_
     }
   }
-  Describe 'Export-ExcelVBProject' {
+  Describe 'Export-WorkbookVBProject' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -79,7 +79,7 @@ InModuleScope 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'exports VBProject by Path as JSON' {
-        $item = Export-ExcelVBProject -Path $fixture -Destination $destination
+        $item = Export-WorkbookVBProject -Path $fixture -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -88,7 +88,7 @@ InModuleScope 'Automation.Office' {
         @($exported.References).Count | Should-BeGreaterThan 0
       }
       It 'exports VBProject by Path with ValueFromPipeline' {
-        $item = $fixture | Export-ExcelVBProject -Destination $destination
+        $item = $fixture | Export-WorkbookVBProject -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -97,7 +97,7 @@ InModuleScope 'Automation.Office' {
         @($exported.References).Count | Should-BeGreaterThan 0
       }
       It 'exports VBProject by Path with ValueFromPipelineByPropertyName' {
-        $item = [PSCustomObject]@{ Path = $fixture } | Export-ExcelVBProject -Destination $destination
+        $item = [PSCustomObject]@{ Path = $fixture } | Export-WorkbookVBProject -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -107,7 +107,7 @@ InModuleScope 'Automation.Office' {
       }
       It 'exports VBProject components to the specified ComponentRoot' {
         $customRoot = $TestDrive | Join-Path -ChildPath "VBComponents.$([guid]::NewGuid().ToString('N'))"
-        $item = Export-ExcelVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
+        $item = Export-WorkbookVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $customRoot -PathType Container | Should-BeTrue
@@ -119,7 +119,7 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not create outputs when WhatIf is specified' {
-        Export-ExcelVBProject -Path $fixture -Destination $destination -Force -WhatIf
+        Export-WorkbookVBProject -Path $fixture -Destination $destination -Force -WhatIf
 
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeFalse
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
@@ -127,8 +127,8 @@ InModuleScope 'Automation.Office' {
       It 'overwrites an existing read-only destination when Force is specified' {
         (New-Item -Path $destination -ItemType File).IsReadOnly = $true
 
-        { Export-ExcelVBProject -Path $fixture -Destination $destination } | Should-Throw
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
         (Get-Item -LiteralPath $destination -Force).IsReadOnly | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
@@ -137,10 +137,10 @@ InModuleScope 'Automation.Office' {
         $vba = New-Item -Path ($componentRoot | Join-Path -ChildPath 'ThisWorkbook.vba') -ItemType File
         $vba.IsReadOnly = $true
 
-        { Export-ExcelVBProject -Path $fixture -Destination $destination } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination } | Should-Throw
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeFalse
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
         $vba.IsReadOnly | Should-BeTrue
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -148,8 +148,8 @@ InModuleScope 'Automation.Office' {
       It 'throws and keeps the existing destination content unchanged when NoClobber is specified' {
         New-Item -Path $destination -ItemType File | Out-Null
 
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         (Get-Item -LiteralPath $destination).Length | Should-Be 0
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
       }
@@ -157,24 +157,24 @@ InModuleScope 'Automation.Office' {
         New-Item -Path $componentRoot -ItemType Directory | Out-Null
         New-Item -Path ($componentRoot | Join-Path -ChildPath 'ThisWorkbook.vba') -ItemType File | Out-Null
 
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         Test-Path -LiteralPath ($componentRoot | Join-Path -ChildPath 'ThisWorkbook.vba') -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
     }
     Context 'Other parameters' {
       It 'exports VBProject from a file protected with PasswordToOpen' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToOpen $password
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToOpen $password
 
-        { Export-ExcelVBProject -Path $path -Destination $destination -PasswordToOpen (Get-Password) } | Should-Throw
-        { Export-ExcelVBProject -Path $path -Destination $destination -PasswordToOpen $password } | Should -Not -Throw
+        { Export-WorkbookVBProject -Path $path -Destination $destination -PasswordToOpen (Get-Password) } | Should-Throw
+        { Export-WorkbookVBProject -Path $path -Destination $destination -PasswordToOpen $password } | Should -Not -Throw
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
       It 'exports VBProject from a file protected with PasswordToModify' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToModify $password
-        Export-ExcelVBProject -Path $path -Destination $destination -PasswordToModify $password
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToModify $password
+        Export-WorkbookVBProject -Path $path -Destination $destination -PasswordToModify $password
 
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -182,8 +182,8 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'exports a workbook whose ThisWorkbook module has no code lines' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
-        Open-ExcelFile -Path $path -Action {
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        Open-WorkbookFile -Path $path -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -191,7 +191,7 @@ InModuleScope 'Automation.Office' {
           $Workbook.VBProject.VBComponents.Item('ThisWorkbook').CodeModule.DeleteLines(1, $Workbook.VBProject.VBComponents.Item('ThisWorkbook').CodeModule.CountOfLines)
           $Workbook.Save()
         }
-        Export-ExcelVBProject -Path $path -Destination $destination
+        Export-WorkbookVBProject -Path $path -Destination $destination
 
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath ($componentRoot | Join-Path -ChildPath 'ThisWorkbook.vba') -PathType Leaf | Should-BeTrue
@@ -199,28 +199,28 @@ InModuleScope 'Automation.Office' {
       It 'throws when destination is an existing directory' {
         New-Item -Path $destination -ItemType Directory | Out-Null
 
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
 
         Test-Path -LiteralPath $destination -PathType Container | Should-BeTrue
       }
       It 'throws when destination path already exists as a directory' {
         New-Item -Path $destination -ItemType Directory | Out-Null
 
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         Test-Path -LiteralPath $destination -PathType Container | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
       }
       It 'throws when the component directory path already exists as a file' {
         New-Item -Path $componentRoot -ItemType File | Out-Null
 
-        { Export-ExcelVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
+        { Export-WorkbookVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
         Test-Path -LiteralPath $componentRoot -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $destination | Should-BeFalse
       }
     }
   }
-  Describe 'Export-ExcelVBProject' -Tag 'Mock' {
+  Describe 'Export-WorkbookVBProject' -Tag 'Mock' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $PathType -ne 'Container' }
     }
@@ -229,43 +229,43 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not call the program when WhatIf is specified' {
-        Mock -CommandName New-ExcelObject -MockWith { throw }
+        Mock -CommandName New-WorkbookObject -MockWith { throw }
 
-        Export-ExcelVBProject -Path $fixture -Destination $destination -WhatIf
-        Should-NotInvoke -CommandName New-ExcelObject
+        Export-WorkbookVBProject -Path $fixture -Destination $destination -WhatIf
+        Should-NotInvoke -CommandName New-WorkbookObject
       }
     }
     Context 'Edge cases' {
     }
   }
-  Describe 'Import-ExcelVBProject' {
+  Describe 'Import-WorkbookVBProject' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
 
-        Import-ExcelVBProject -Path $path -Source $source
+        Import-WorkbookVBProject -Path $path -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipeline' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
 
-        $path | Import-ExcelVBProject -Source $source
+        $path | Import-WorkbookVBProject -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
 
-        [PSCustomObject]@{ Path = $path } | Import-ExcelVBProject -Source $source
+        [PSCustomObject]@{ Path = $path } | Import-WorkbookVBProject -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -274,17 +274,17 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not import VBProject when WhatIf is specified' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
         $ante = Get-ComparableVBProjectFromFile -LiteralPath $path
-        Import-ExcelVBProject -Path $path -Source $source -Force -WhatIf
+        Import-WorkbookVBProject -Path $path -Source $source -Force -WhatIf
         $post = Get-ComparableVBProjectFromFile -LiteralPath $path
 
         ($post | ConvertTo-Json) | Should-Be ($ante | ConvertTo-Json)
       }
       It 'imports into a read-only recommended workbook when Force is specified' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -ReadOnlyRecommended
 
-        Import-ExcelVBProject -Path $path -Source $source -Force -Confirm
+        Import-WorkbookVBProject -Path $path -Source $source -Force -Confirm
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -293,21 +293,21 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'imports VBProject into a file protected with PasswordToOpen' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToOpen $password
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToOpen $password
 
-        { Import-ExcelVBProject -Path $path -Source $source } | Should-Throw
-        { Import-ExcelVBProject -Path $path -Source $source -PasswordToOpen (Get-Password) } | Should-Throw
-        { Import-ExcelVBProject -Path $path -Source $source -PasswordToOpen $password } | Should -Not -Throw
+        { Import-WorkbookVBProject -Path $path -Source $source } | Should-Throw
+        { Import-WorkbookVBProject -Path $path -Source $source -PasswordToOpen (Get-Password) } | Should-Throw
+        { Import-WorkbookVBProject -Path $path -Source $source -PasswordToOpen $password } | Should -Not -Throw
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path -PasswordToOpen $password
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
       }
       It 'imports VBProject into a file protected with PasswordToModify' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToModify $password
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToModify $password
 
-        { Import-ExcelVBProject -Path $path -Source $source } | Should-Throw
-        { Import-ExcelVBProject -Path $path -Source $source -PasswordToModify (Get-Password) } | Should-Throw
-        { Import-ExcelVBProject -Path $path -Source $source -PasswordToModify $password } | Should -Not -Throw
+        { Import-WorkbookVBProject -Path $path -Source $source } | Should-Throw
+        { Import-WorkbookVBProject -Path $path -Source $source -PasswordToModify (Get-Password) } | Should-Throw
+        { Import-WorkbookVBProject -Path $path -Source $source -PasswordToModify $password } | Should -Not -Throw
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path -PasswordToModify $password
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
@@ -315,13 +315,13 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'throws an error when read-only recommended workbook without Force' {
-        New-ExcelFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -ReadOnlyRecommended
+        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -ReadOnlyRecommended
 
-        { Import-ExcelVBProject -Path $path -Source $source } | Should-Throw
+        { Import-WorkbookVBProject -Path $path -Source $source } | Should-Throw
       }
     }
   }
-  Describe 'Import-ExcelVBProject' -Tag 'Mock' {
+  Describe 'Import-WorkbookVBProject' -Tag 'Mock' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $true }
     }
@@ -330,11 +330,11 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not call the program when WhatIf is specified' {
-        Mock -CommandName New-ExcelObject -MockWith { throw }
+        Mock -CommandName New-WorkbookObject -MockWith { throw }
 
-        Import-ExcelVBProject -Path $path -Source $source -WhatIf
+        Import-WorkbookVBProject -Path $path -Source $source -WhatIf
 
-        Should-NotInvoke -CommandName New-ExcelObject
+        Should-NotInvoke -CommandName New-WorkbookObject
       }
     }
     Context 'Edge cases' {

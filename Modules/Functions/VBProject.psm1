@@ -115,7 +115,7 @@ function Import-VBProjectReference {
     Write-Progress -Activity $activity -Completed
   }
 }
-function Get-AccessObject {
+function Get-DatabaseObject {
   [CmdletBinding()]
   [OutputType([__ComObject[]])]
   param (
@@ -222,14 +222,14 @@ function Export-VBProjectComponent {
       }
       if ($included) {
         $tableDefs = $resolved | Join-Path -ChildPath 'TableDefs.accdb'
-        New-AccessFile -Path $tableDefs -RemovePersonalInformation -Force | Out-Null
+        New-DatabaseFile -Path $tableDefs -RemovePersonalInformation -Force | Out-Null
         $exported += [VBComponentInfo]@{
           Name = 'TableDefs'
           Path = [PathCompatibility]::GetRelativePath($resolved, $tableDefs)
           type = [AcObjectType]::acTable
         }
       }
-      Get-AccessObject -Application $Application |
+      Get-DatabaseObject -Application $Application |
       Where-Object {
         $included = $true
         if ($IncludeAcObjectType) {

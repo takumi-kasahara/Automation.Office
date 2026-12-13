@@ -31,7 +31,8 @@ ForEach-Object {
   $destination = [WildcardPattern]::Escape($PROFILE.CurrentUserAllHosts) |
   Split-Path -Parent |
   Join-Path -ChildPath 'Modules' |
-  Join-Path -ChildPath $_.BaseName
+  Join-Path -ChildPath $_.BaseName |
+  Join-Path -ChildPath (Import-PowerShellDataFile -LiteralPath $_.FullName).ModuleVersion
 
   "Create: $destination" | Out-Host
   if (-not (Test-Path -LiteralPath $destination)) {

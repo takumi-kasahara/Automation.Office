@@ -31,15 +31,15 @@ $output = $config.Output | Join-Path -ChildPath 'Publish'
 if (-not (Test-Path -LiteralPath $output)) {
   New-Item -Path $output -ItemType Directory | Out-Null
 }
-Get-ChildItem -LiteralPath $output -Filter '*.one' | Remove-Item
-Get-ChildItem -LiteralPath $output -Filter '*.onepkg' | Remove-Item
-Get-ChildItem -LiteralPath $output -Filter '*.mht' | Remove-Item
-Get-ChildItem -LiteralPath $output -Filter '*.pdf' | Remove-Item
-Get-ChildItem -LiteralPath $output -Filter '*.xps' | Remove-Item
-Get-ChildItem -LiteralPath $output -Filter '*.docx' | Remove-Item
-Get-ChildItem -LiteralPath $output -Filter '*.wbk' | Remove-Item
-Get-ChildItem -LiteralPath $output -Filter '*.emf' | Remove-Item
-Get-ChildItem -LiteralPath $output -Filter '*.html' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.one' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.onepkg' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.mht' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.pdf' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.xps' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.docx' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.wbk' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.emf' | Remove-Item
+Get-ChildItem -LiteralPath $output -File -Filter '*.html' | Remove-Item
 
 $hierarchies = Get-OneNoteHierarchy -Id $config.StartNodeId -HierarchyScope hsPages
 $hierarchies.SelectNodes('//*') |
@@ -53,6 +53,6 @@ ForEach-Object {
   $destination = Resolve-Path -LiteralPath $output
   Export-OneNotePageAsDocument -Id $_.GetAttribute('ID') -Destination $destination -PublishFormat pfOneNote
 }
-if (@(Get-Item -Path "$output/*").Count -gt 0) {
-  Compress-Archive -Path "$output/*" -Destination "$output.$(Get-Date -Format 'yyyyMMddHHmmss').zip"
+if (@(Get-ChildItem -LiteralPath $output -File).Count -gt 0) {
+  Compress-Archive -LiteralPath $output -Destination "$output.$(Get-Date -Format 'yyyyMMddHHmmss').zip"
 }

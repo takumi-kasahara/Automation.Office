@@ -4,7 +4,7 @@ external help file: Build.Docs.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Build.Docs.ps1
 ---
@@ -20,7 +20,7 @@ Generates Markdown command documentation for the repository PowerShell scripts.
 ### __AllParameterSets
 
 ```
-Build.Docs.ps1
+Build.Docs.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

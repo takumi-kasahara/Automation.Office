@@ -57,20 +57,20 @@ InModuleScope 'Automation.Office' {
       $tempDir = $TestDrive | Join-Path -ChildPath ([guid]::NewGuid().ToString('N'))
       $destination = $tempDir | Join-Path -ChildPath 'VBProject.json'
       New-Item -Path $tempDir -ItemType Directory | Out-Null
-      Export-PowerPointVBProject -Path $LiteralPath -Destination $destination -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify | Out-Null
+      Export-PresentationVBProject -Path $LiteralPath -Destination $destination -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify | Out-Null
       return Get-ComparableVBProjectFromJson -LiteralPath $destination
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Presentation.pptm'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Presentation\VBProject.json'
-    New-PowerPointFile -Path $fixture -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
+    New-PresentationFile -Path $fixture -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
     try {
-      Import-PowerPointVBProject -Path $fixture -Source $source
+      Import-PresentationVBProject -Path $fixture -Source $source
     } catch {
       Remove-Item -LiteralPath $fixture -Force
       throw $_
     }
   }
-  Describe 'Export-PowerPointVBProject' {
+  Describe 'Export-PresentationVBProject' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -79,7 +79,7 @@ InModuleScope 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'exports VBProject by Path as JSON' {
-        $item = Export-PowerPointVBProject -Path $fixture -Destination $destination
+        $item = Export-PresentationVBProject -Path $fixture -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -88,7 +88,7 @@ InModuleScope 'Automation.Office' {
         @($exported.References).Count | Should-BeGreaterThan 0
       }
       It 'exports VBProject by Path with ValueFromPipeline' {
-        $item = $fixture | Export-PowerPointVBProject -Destination $destination
+        $item = $fixture | Export-PresentationVBProject -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -97,7 +97,7 @@ InModuleScope 'Automation.Office' {
         @($exported.References).Count | Should-BeGreaterThan 0
       }
       It 'exports VBProject by Path with ValueFromPipelineByPropertyName' {
-        $item = [PSCustomObject]@{ Path = $fixture } | Export-PowerPointVBProject -Destination $destination
+        $item = [PSCustomObject]@{ Path = $fixture } | Export-PresentationVBProject -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -107,7 +107,7 @@ InModuleScope 'Automation.Office' {
       }
       It 'exports VBProject components to the specified ComponentRoot' {
         $customRoot = $TestDrive | Join-Path -ChildPath "VBComponents.$([guid]::NewGuid().ToString('N'))"
-        $item = Export-PowerPointVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
+        $item = Export-PresentationVBProject -Path $fixture -Destination $destination -ComponentRoot $customRoot
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $customRoot -PathType Container | Should-BeTrue
@@ -119,7 +119,7 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not create outputs when WhatIf is specified' {
-        Export-PowerPointVBProject -Path $fixture -Destination $destination -Force -WhatIf
+        Export-PresentationVBProject -Path $fixture -Destination $destination -Force -WhatIf
 
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeFalse
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
@@ -127,8 +127,8 @@ InModuleScope 'Automation.Office' {
       It 'overwrites an existing read-only destination when Force is specified' {
         (New-Item -Path $destination -ItemType File).IsReadOnly = $true
 
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination } | Should-Throw
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
         (Get-Item -LiteralPath $destination -Force).IsReadOnly | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
@@ -137,10 +137,10 @@ InModuleScope 'Automation.Office' {
         $bas = New-Item -Path ($componentRoot | Join-Path -ChildPath 'Module1.bas') -ItemType File
         $bas.IsReadOnly = $true
 
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination } | Should-Throw
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeFalse
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -Force -Confirm } | Should -Not -Throw
         $bas.IsReadOnly | Should-BeTrue
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -148,8 +148,8 @@ InModuleScope 'Automation.Office' {
       It 'throws and keeps the existing destination content unchanged when NoClobber is specified' {
         New-Item -Path $destination -ItemType File | Out-Null
 
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         (Get-Item -LiteralPath $destination).Length | Should-Be 0
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
       }
@@ -157,24 +157,24 @@ InModuleScope 'Automation.Office' {
         New-Item -Path $componentRoot -ItemType Directory | Out-Null
         New-Item -Path ($componentRoot | Join-Path -ChildPath 'Module1.bas') -ItemType File | Out-Null
 
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         Test-Path -LiteralPath ($componentRoot | Join-Path -ChildPath 'Module1.bas') -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
     }
     Context 'Other parameters' {
       It 'exports VBProject from a file protected with PasswordToOpen' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
 
-        { Export-PowerPointVBProject -Path $path -Destination $destination -PasswordToOpen (Get-Password) } | Should-Throw
-        { Export-PowerPointVBProject -Path $path -Destination $destination -PasswordToOpen $password } | Should -Not -Throw
+        { Export-PresentationVBProject -Path $path -Destination $destination -PasswordToOpen (Get-Password) } | Should-Throw
+        { Export-PresentationVBProject -Path $path -Destination $destination -PasswordToOpen $password } | Should -Not -Throw
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
       It 'exports VBProject from a file protected with PasswordToModify' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
-        Export-PowerPointVBProject -Path $path -Destination $destination -PasswordToModify $password
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
+        Export-PresentationVBProject -Path $path -Destination $destination -PasswordToModify $password
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
@@ -183,28 +183,28 @@ InModuleScope 'Automation.Office' {
       It 'throws when destination is an existing directory' {
         New-Item -Path $destination -ItemType Directory | Out-Null
 
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
 
         Test-Path -LiteralPath $destination -PathType Container | Should-BeTrue
       }
       It 'throws when destination path already exists as a directory' {
         New-Item -Path $destination -ItemType Directory | Out-Null
 
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
         Test-Path -LiteralPath $destination -PathType Container | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
       }
       It 'throws when the component directory path already exists as a file' {
         New-Item -Path $componentRoot -ItemType File | Out-Null
 
-        { Export-PowerPointVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
+        { Export-PresentationVBProject -Path $fixture -Destination $destination -Force } | Should-Throw
         Test-Path -LiteralPath $componentRoot -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $destination | Should-BeFalse
       }
     }
   }
-  Describe 'Export-PowerPointVBProject' -Tag 'Mock' {
+  Describe 'Export-PresentationVBProject' -Tag 'Mock' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $PathType -ne 'Container' }
     }
@@ -213,43 +213,43 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not call the program when WhatIf is specified' {
-        Mock -CommandName New-PowerPointObject -MockWith { throw }
+        Mock -CommandName New-PresentationObject -MockWith { throw }
 
-        Export-PowerPointVBProject -Path $fixture -Destination $destination -WhatIf
-        Should-NotInvoke -CommandName New-PowerPointObject
+        Export-PresentationVBProject -Path $fixture -Destination $destination -WhatIf
+        Should-NotInvoke -CommandName New-PresentationObject
       }
     }
     Context 'Edge cases' {
     }
   }
-  Describe 'Import-PowerPointVBProject' {
+  Describe 'Import-PresentationVBProject' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
-        Import-PowerPointVBProject -Path $path -Source $source
+        Import-PresentationVBProject -Path $path -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipeline' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
-        $path | Import-PowerPointVBProject -Source $source
+        $path | Import-PresentationVBProject -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
-        [PSCustomObject]@{ Path = $path } | Import-PowerPointVBProject -Source $source
+        [PSCustomObject]@{ Path = $path } | Import-PresentationVBProject -Source $source
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -258,30 +258,30 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not import VBProject when WhatIf is specified' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
         $ante = Get-ComparableVBProjectFromFile -LiteralPath $path
-        Import-PowerPointVBProject -Path $path -Source $source -WhatIf
+        Import-PresentationVBProject -Path $path -Source $source -WhatIf
         $post = Get-ComparableVBProjectFromFile -LiteralPath $path
         ($post | ConvertTo-Json) | Should-Be ($ante | ConvertTo-Json)
       }
     }
     Context 'Other parameters' {
       It 'imports VBProject into a file protected with PasswordToOpen' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
 
-        { Import-PowerPointVBProject -Path $path -Source $source } | Should-Throw
-        { Import-PowerPointVBProject -Path $path -Source $source -PasswordToOpen (Get-Password) } | Should-Throw
-        { Import-PowerPointVBProject -Path $path -Source $source -PasswordToOpen $password } | Should -Not -Throw
+        { Import-PresentationVBProject -Path $path -Source $source } | Should-Throw
+        { Import-PresentationVBProject -Path $path -Source $source -PasswordToOpen (Get-Password) } | Should-Throw
+        { Import-PresentationVBProject -Path $path -Source $source -PasswordToOpen $password } | Should -Not -Throw
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path -PasswordToOpen $password
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
       }
       It 'imports VBProject into a file protected with PasswordToModify' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
 
-        { Import-PowerPointVBProject -Path $path -Source $source } | Should-Throw
-        { Import-PowerPointVBProject -Path $path -Source $source -PasswordToModify (Get-Password) } | Should-Throw
-        { Import-PowerPointVBProject -Path $path -Source $source -PasswordToModify $password } | Should -Not -Throw
+        { Import-PresentationVBProject -Path $path -Source $source } | Should-Throw
+        { Import-PresentationVBProject -Path $path -Source $source -PasswordToModify (Get-Password) } | Should-Throw
+        { Import-PresentationVBProject -Path $path -Source $source -PasswordToModify $password } | Should -Not -Throw
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path -PasswordToModify $password
         ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
@@ -289,13 +289,13 @@ InModuleScope 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'throws an error when read-only recommended presentation' {
-        New-PowerPointFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -ReadOnlyRecommended
+        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -ReadOnlyRecommended
 
-        { Import-PowerPointVBProject -Path $path -Source $source } | Should-Throw
+        { Import-PresentationVBProject -Path $path -Source $source } | Should-Throw
       }
     }
   }
-  Describe 'Import-PowerPointVBProject' -Tag 'Mock' {
+  Describe 'Import-PresentationVBProject' -Tag 'Mock' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $true }
     }
@@ -304,11 +304,11 @@ InModuleScope 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not call the program when WhatIf is specified' {
-        Mock -CommandName New-PowerPointObject -MockWith { throw }
+        Mock -CommandName New-PresentationObject -MockWith { throw }
 
-        Import-PowerPointVBProject -Path $path -Source $source -WhatIf
+        Import-PresentationVBProject -Path $path -Source $source -WhatIf
 
-        Should-NotInvoke -CommandName New-PowerPointObject
+        Should-NotInvoke -CommandName New-PresentationObject
       }
     }
     Context 'Edge cases' {

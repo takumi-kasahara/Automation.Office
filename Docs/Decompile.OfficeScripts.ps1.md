@@ -4,7 +4,7 @@ external help file: Decompile.OfficeScripts.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Decompile.OfficeScripts.ps1
 ---
@@ -20,7 +20,7 @@ Extracts the Office Scripts sources into TypeScript files.
 ### __AllParameterSets
 
 ```
-Decompile.OfficeScripts.ps1
+Decompile.OfficeScripts.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES
