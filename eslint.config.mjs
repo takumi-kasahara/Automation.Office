@@ -4,6 +4,7 @@ import ts from 'typescript-eslint';
 
 export default defineConfig([
   globalIgnores(['.agents', 'apm_modules']),
+  globalIgnores(['.github']),
   globalIgnores(['node_modules']),
   {
     files: ['**/*.mjs'],
