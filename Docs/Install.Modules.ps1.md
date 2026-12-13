@@ -35,6 +35,10 @@ Existing files are overwritten.
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

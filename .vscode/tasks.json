@@ -159,16 +159,35 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\powershell-5\\scripts\\pester.cmd",
+        ".agents\\skills\\powershell-5\\scripts\\Pester.cmd",
         "-Path",
-        "${file}",
-        "-LineNumber",
-        "${lineNumber}"
+        "${file}"
       ],
       "problemMatcher": ["$pester"],
       "group": {
         "kind": "test",
         "isDefault": true
+      }
+    },
+    {
+      "label": "pester: all",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/D",
+        "/E:ON",
+        "/V:OFF",
+        "/S",
+        "/C",
+        "call",
+        ".agents\\skills\\powershell-5\\scripts\\Pester.cmd",
+        "-Path",
+        "Modules\\Functions",
+        "-Parallel"
+      ],
+      "problemMatcher": ["$pester"],
+      "group": {
+        "kind": "test"
       }
     },
     {
@@ -182,7 +201,7 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\powershell-5\\scripts\\analyze.cmd",
+        ".agents\\skills\\powershell-5\\scripts\\Analyze.cmd",
         "-Path",
         "${file}"
       ],
@@ -190,6 +209,58 @@
       "group": {
         "kind": "test"
       }
+    },
+    {
+      "label": "psscriptanalyzer: all",
+      "problemMatcher": [],
+      "group": {
+        "kind": "test"
+      },
+      "dependsOn": ["psscriptanalyzer: modules", "psscriptanalyzer: scripts"]
+    },
+    {
+      "label": "psscriptanalyzer: modules",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/D",
+        "/E:ON",
+        "/V:OFF",
+        "/S",
+        "/C",
+        "call",
+        ".agents\\skills\\powershell-5\\scripts\\Analyze.cmd",
+        "-Path",
+        "Modules",
+        "-IncludeSuppressed",
+        "-Recurse",
+        "-OutputPath",
+        "violations.modules.json"
+      ],
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "psscriptanalyzer: scripts",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/D",
+        "/E:ON",
+        "/V:OFF",
+        "/S",
+        "/C",
+        "call",
+        ".agents\\skills\\powershell-5\\scripts\\Analyze.cmd",
+        "-Path",
+        "Scripts",
+        "-IncludeSuppressed",
+        "-Recurse",
+        "-OutputPath",
+        "violations.scripts.json"
+      ],
+      "problemMatcher": [],
+      "hide": true
     }
   ]
 }

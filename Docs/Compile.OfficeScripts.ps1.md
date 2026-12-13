@@ -35,6 +35,10 @@ Each .osts file is rewritten as compressed JSON encoded in UTF-8 without a byte 
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

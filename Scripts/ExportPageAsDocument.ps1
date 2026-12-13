@@ -50,7 +50,7 @@ Where-Object {
   $_.LocalName -eq 'Page'
 } |
 ForEach-Object {
-  $destination = Resolve-Path -LiteralPath $output
+  $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($output)
   Export-OneNotePageAsDocument -Id $_.GetAttribute('ID') -Destination $destination -PublishFormat pfOneNote
 }
 if (@(Get-ChildItem -LiteralPath $output -File).Count -gt 0) {

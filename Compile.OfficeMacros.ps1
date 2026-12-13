@@ -1,4 +1,6 @@
-﻿<#
+﻿#Requires -PSEdition Desktop
+using module .\Modules\Automation.Office.psd1
+<#
 .SYNOPSIS
   Compiles the VBA projects into Office files.
 
@@ -13,16 +15,11 @@
   - Requires Office 2016 or later and trust access to the VBA project object model.
   - Run Install.Scripts.ps1 to enable trust access to the VBA project object model.
 #>
-using module .\Modules\Automation.Office.psd1
-
 [CmdletBinding()]
 param (
   [switch]
   $Release
 )
-if ($PSEdition -ne 'Desktop') {
-  return
-}
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 
@@ -39,7 +36,7 @@ if (-not (Test-Path -LiteralPath $bin)) {
 try {
   $target = $bin | Join-Path -ChildPath "Personal.$config.xlsb"
   New-WorkbookFile -Path $target -FileFormat xlExcel12 -Force -Hidden
-  $source = Resolve-Path -LiteralPath ".\Apps\Personal.xlsb\VBProject.$config.json"
+  $source = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(".\Apps\Personal.xlsb\VBProject.$config.json")
   Import-WorkbookVBProject -Path $target -Source $source
 } catch {
   Get-Process |
@@ -52,7 +49,7 @@ try {
 try {
   $target = $bin | Join-Path -ChildPath "Normal.$config.dotm"
   New-DocumentFile -Path $target -FileFormat wdFormatXMLTemplateMacroEnabled -Force
-  $source = Resolve-Path -LiteralPath ".\Apps\Normal.dotm\VBProject.$config.json"
+  $source = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(".\Apps\Normal.dotm\VBProject.$config.json")
   Import-DocumentVBProject -Path $target -Source $source
 } catch {
   Get-Process |

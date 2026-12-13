@@ -3,6 +3,7 @@ setlocal enableextensions disabledelayedexpansion
 cd /D "%~dp0"
 
 :begin
+set "PSModulePath="
 
 :process
 powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "Install.Modules.ps1"

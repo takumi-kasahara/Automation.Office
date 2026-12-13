@@ -1,4 +1,5 @@
-﻿<#
+﻿#Requires -PSEdition Desktop
+<#
 .SYNOPSIS
   Configures Office and installs the modules into the current user's module folder.
 
@@ -12,9 +13,6 @@
 #>
 [CmdletBinding()]
 param ()
-if ($PSEdition -ne 'Desktop') {
-  return
-}
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 
@@ -26,7 +24,7 @@ Set-Location -LiteralPath $PSScriptRoot
 Where-Object { Test-Path -LiteralPath $_ } |
 ForEach-Object { Set-ItemProperty -LiteralPath $_ -Name PreferCloudSaveLocations -Value 0 -Type DWord }
 
-Get-ChildItem -LiteralPath 'Modules' -File -Filter '*.psd1' |
+Get-ChildItem -LiteralPath '.\Modules' -File -Filter '*.psd1' |
 ForEach-Object {
   $destination = [WildcardPattern]::Escape($PROFILE.CurrentUserAllHosts) |
   Split-Path -Parent |

@@ -292,7 +292,7 @@ function New-OneNoteSection {
   try {
     switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
       'PathSet' {
-        $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Path))
+        $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
         $relativeToObjectId = [string]::Empty
       }
       'ParentIdSet' {
@@ -382,7 +382,7 @@ function New-OneNoteSectionGroup {
   try {
     switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
       'PathSet' {
-        $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Path))
+        $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
         $relativeToObjectId = [string]::Empty
       }
       'ParentIdSet' {
@@ -683,7 +683,7 @@ function Export-OneNoteHierarchy {
   } else {
     $Id
   }
-  $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination)) | Join-Path -ChildPath "$name.hierarchy.xml"
+  $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination) | Join-Path -ChildPath "$name.hierarchy.xml"
   if ((Test-Path -LiteralPath $Destination -PathType Leaf) -or (Test-Path -LiteralPath $resolved -PathType Container)) {
     $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $Destination))
   }
@@ -795,7 +795,7 @@ function Export-OneNotePageContent {
   } else {
     $Id
   }
-  $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination)) | Join-Path -ChildPath "$name.content.xml"
+  $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination) | Join-Path -ChildPath "$name.content.xml"
   if ((Test-Path -LiteralPath $Destination -PathType Leaf) -or (Test-Path -LiteralPath $resolved -PathType Container)) {
     $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $Destination))
   }
@@ -904,7 +904,7 @@ function Export-OneNotePageAsDocument {
     $Id
   }
   $ext = Get-ExtensionByPublishFormat -PublishFormat $PublishFormat
-  $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Destination)) | Join-Path -ChildPath "$name$ext"
+  $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination) | Join-Path -ChildPath "$name$ext"
   if ((Test-Path -LiteralPath $Destination -PathType Leaf) -or (Test-Path -LiteralPath $resolved -PathType Container)) {
     $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $Destination))
   }

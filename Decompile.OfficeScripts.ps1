@@ -1,4 +1,8 @@
-﻿<#
+﻿#Requires -PSEdition Desktop
+using namespace System.IO
+using namespace System.Management.Automation
+using namespace System.Text
+<#
 .SYNOPSIS
   Extracts the Office Scripts sources into TypeScript files.
 
@@ -9,16 +13,12 @@
 .NOTES
   Requires the Office Scripts folder in the user's OneDrive.
 #>
-using namespace System.IO
-using namespace System.Management.Automation
-using namespace System.Text
-
 [CmdletBinding()]
 param ()
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 
-$root = Resolve-Path -LiteralPath '.\Office Scripts'
+$root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('.\Office Scripts')
 $target = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders').Personal | Join-Path -ChildPath 'Office Scripts'
 if (-not (Test-Path -LiteralPath $target)) {
   throw [ItemNotFoundException]::new("$target not found.")

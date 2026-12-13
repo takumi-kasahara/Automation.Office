@@ -35,6 +35,10 @@ Missing release files are reported as warnings and skipped, while a missing Offi
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters
