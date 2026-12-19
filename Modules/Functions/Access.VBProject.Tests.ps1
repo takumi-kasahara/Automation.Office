@@ -1,4 +1,5 @@
-﻿using assembly Microsoft.Office.Interop.Access
+﻿#Requires -Modules Pester
+using assembly Microsoft.Office.Interop.Access
 using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Interop.Access
@@ -11,7 +12,7 @@ using namespace System.IO
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Office' {
+InModuleScope -ModuleName 'Automation.Office' {
   BeforeAll {
     function Get-Password {
       [CmdletBinding()]
@@ -104,27 +105,27 @@ InModuleScope 'Automation.Office' {
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
-        $item.FullName | Should-Be ([Path]::GetFullPath($destination))
-        @($exported.VBComponents).Count | Should-BeGreaterThan 0
-        @($exported.References).Count | Should-BeGreaterThan 0
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($destination)
+        @($exported.VBComponents).Count | Should-BeGreaterThan -Expected 0
+        @($exported.References).Count | Should-BeGreaterThan -Expected 0
       }
       It 'exports VBProject by Path with ValueFromPipeline' {
         $item = $fixture | Export-DatabaseVBProject -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
-        $item.FullName | Should-Be ([Path]::GetFullPath($destination))
-        @($exported.VBComponents).Count | Should-BeGreaterThan 0
-        @($exported.References).Count | Should-BeGreaterThan 0
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($destination)
+        @($exported.VBComponents).Count | Should-BeGreaterThan -Expected 0
+        @($exported.References).Count | Should-BeGreaterThan -Expected 0
       }
       It 'exports VBProject by Path with ValueFromPipelineByPropertyName' {
         $item = [PSCustomObject]@{ Path = $fixture } | Export-DatabaseVBProject -Destination $destination
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
-        $item.FullName | Should-Be ([Path]::GetFullPath($destination))
-        @($exported.VBComponents).Count | Should-BeGreaterThan 0
-        @($exported.References).Count | Should-BeGreaterThan 0
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($destination)
+        @($exported.VBComponents).Count | Should-BeGreaterThan -Expected 0
+        @($exported.References).Count | Should-BeGreaterThan -Expected 0
       }
       It 'exports VBProject components to the specified ComponentRoot' {
         $customRoot = $TestDrive | Join-Path -ChildPath "VBComponents.$([guid]::NewGuid().ToString('N'))"
@@ -133,9 +134,9 @@ InModuleScope 'Automation.Office' {
 
         Test-Path -LiteralPath $customRoot -PathType Container | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
-        $item.FullName | Should-Be ([Path]::GetFullPath($destination))
-        @($exported.VBComponents).Count | Should-BeGreaterThan 0
-        @($exported.References).Count | Should-BeGreaterThan 0
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($destination)
+        @($exported.VBComponents).Count | Should-BeGreaterThan -Expected 0
+        @($exported.References).Count | Should-BeGreaterThan -Expected 0
       }
     }
     Context 'SupportsShouldProcess' {
@@ -171,7 +172,7 @@ InModuleScope 'Automation.Office' {
 
         { Export-DatabaseVBProject -Path $fixture -Destination $destination -NoClobber } | Should-Throw
         { Export-DatabaseVBProject -Path $fixture -Destination $destination -Force -NoClobber } | Should-Throw
-        (Get-Item -LiteralPath $destination).Length | Should-Be 0
+        (Get-Item -LiteralPath $destination).Length | Should-Be -Expected 0
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeFalse
       }
       It 'throws and keeps the existing component content unchanged when NoClobber is specified' {
@@ -198,18 +199,18 @@ InModuleScope 'Automation.Office' {
         Export-DatabaseVBProject -Path $fixture -Destination $destination -IncludeAcObjectType $include
 
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
-        @($exported.VBComponents).Count | Should-BeGreaterThan 0
-        @($exported.References).Count | Should-BeGreaterThan 0
-        @($exported.VBComponents | Where-Object -Property Type -In $include).Count | Should-Be 1
+        @($exported.VBComponents).Count | Should-BeGreaterThan -Expected 0
+        @($exported.References).Count | Should-BeGreaterThan -Expected 0
+        @($exported.VBComponents | Where-Object -Property Type -In $include) | Should-BeCollection -Count 1
       }
       It 'exports VBProject with filtered AcObjectType when ExcludeAcObjectType is specified' {
         $exclude = [Microsoft.Office.Interop.Access.AcObjectType[]]@([Microsoft.Office.Interop.Access.AcObjectType]::acForm)
         Export-DatabaseVBProject -Path $fixture -Destination $destination -ExcludeAcObjectType $exclude
 
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
-        @($exported.VBComponents).Count | Should-BeGreaterThan 0
-        @($exported.References).Count | Should-BeGreaterThan 0
-        @($exported.VBComponents | Where-Object -Property Type -In $exclude).Count | Should-Be 0
+        @($exported.VBComponents).Count | Should-BeGreaterThan -Expected 0
+        @($exported.References).Count | Should-BeGreaterThan -Expected 0
+        @($exported.VBComponents | Where-Object -Property Type -In $exclude) | Should-BeCollection -Count 0
       }
       It 'exports VBProject with filtered AcObjectType when both IncludeAcObjectType and ExcludeAcObjectType are specified' {
         $include = [Microsoft.Office.Interop.Access.AcObjectType[]]@([Microsoft.Office.Interop.Access.AcObjectType]::acForm, [Microsoft.Office.Interop.Access.AcObjectType]::acReport)
@@ -217,10 +218,10 @@ InModuleScope 'Automation.Office' {
         Export-DatabaseVBProject -Path $fixture -Destination $destination -IncludeAcObjectType $include -ExcludeAcObjectType $exclude
         $exported = Get-Content -LiteralPath $destination -Encoding UTF8 | ConvertFrom-Json
 
-        @($exported.VBComponents).Count | Should-BeGreaterThan 0
-        @($exported.References).Count | Should-BeGreaterThan 0
-        @($exported.VBComponents | Where-Object -Property Type -In $include).Count | Should-Be 1
-        @($exported.VBComponents | Where-Object -Property Type -In $exclude).Count | Should-Be 0
+        @($exported.VBComponents).Count | Should-BeGreaterThan -Expected 0
+        @($exported.References).Count | Should-BeGreaterThan -Expected 0
+        @($exported.VBComponents | Where-Object -Property Type -In $include) | Should-BeCollection -Count 1
+        @($exported.VBComponents | Where-Object -Property Type -In $exclude) | Should-BeCollection -Count 0
       }
     }
     Context 'Edge cases' {
@@ -277,7 +278,7 @@ InModuleScope 'Automation.Office' {
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
-        ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
+        ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipeline' {
         New-DatabaseFile -Path $path -RemovePersonalInformation
@@ -286,7 +287,7 @@ InModuleScope 'Automation.Office' {
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
-        ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
+        ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
         New-DatabaseFile -Path $path -RemovePersonalInformation
@@ -295,7 +296,7 @@ InModuleScope 'Automation.Office' {
 
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path
-        ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
+        ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
     }
     Context 'SupportsShouldProcess' {
@@ -305,7 +306,7 @@ InModuleScope 'Automation.Office' {
         Import-DatabaseVBProject -Path $path -Source $source -WhatIf
         $post = Get-ComparableVBProjectFromFile -LiteralPath $path
 
-        ($post | ConvertTo-Json) | Should-Be ($ante | ConvertTo-Json)
+        ($post | ConvertTo-Json) | Should-Be -Expected ($ante | ConvertTo-Json)
       }
     }
     Context 'Other parameters' {
@@ -316,7 +317,7 @@ InModuleScope 'Automation.Office' {
         { Import-DatabaseVBProject -Path $path -Source $source -Password $password } | Should -Not -Throw
         $expected = Get-ComparableVBProjectFromJson -LiteralPath $source
         $actual = Get-ComparableVBProjectFromFile -LiteralPath $path -Password $password
-        ($actual | ConvertTo-Json) | Should-Be ($expected | ConvertTo-Json)
+        ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
     }
     Context 'Edge cases' {

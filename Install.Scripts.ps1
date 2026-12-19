@@ -1,4 +1,6 @@
-﻿<#
+﻿#Requires -PSEdition Desktop
+using namespace System.IO
+<#
 .SYNOPSIS
   Configures Office and installs the macros and Office Scripts.
 
@@ -10,13 +12,8 @@
   Requires Windows PowerShell (the Desktop edition).
   Requires Office 2016 or later.
 #>
-using namespace System.IO
-
 [CmdletBinding()]
 param ()
-if ($PSEdition -ne 'Desktop') {
-  return
-}
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 
@@ -39,11 +36,11 @@ if (Test-Path -LiteralPath $vba) {
 
 @(
   @{
-    LiteralPath = Resolve-Path -LiteralPath 'Bin' | Join-Path -ChildPath 'Personal.Release.xlsb'
+    LiteralPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('Bin') | Join-Path -ChildPath 'Personal.Release.xlsb'
     Destination = $env:APPDATA | Join-Path -ChildPath 'Microsoft\Excel\XLSTART\Personal.xlsb'
   }
   @{
-    LiteralPath = Resolve-Path -LiteralPath 'Bin' | Join-Path -ChildPath 'Normal.Release.dotm'
+    LiteralPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('Bin') | Join-Path -ChildPath 'Normal.Release.dotm'
     Destination = $env:APPDATA | Join-Path -ChildPath 'Microsoft\Templates\Normal.dotm'
   }
 ) |
@@ -59,7 +56,7 @@ ForEach-Object {
   }
 }
 
-$root = Resolve-Path -LiteralPath '.\Office Scripts'
+$root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('.\Office Scripts')
 $target = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders').Personal | Join-Path -ChildPath 'Office Scripts'
 if (-not (Test-Path -LiteralPath $target)) {
   throw [ItemNotFoundException]::new("$target not found.")

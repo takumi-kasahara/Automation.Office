@@ -1,4 +1,6 @@
-﻿<#
+﻿#Requires -Modules Microsoft.PowerShell.PlatyPS
+#Requires -PSEdition Desktop
+<#
 .SYNOPSIS
   Generates Markdown command documentation for the repository PowerShell scripts.
 

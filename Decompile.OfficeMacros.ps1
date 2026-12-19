@@ -1,4 +1,6 @@
-﻿<#
+﻿#Requires -PSEdition Desktop
+using module .\Modules\Automation.Office.psd1
+<#
 .SYNOPSIS
   Extracts the VBA projects from the Office files.
 
@@ -13,16 +15,11 @@
   - Requires Office 2016 or later and trust access to the VBA project object model.
   - Run Install.Scripts.ps1 to enable trust access to the VBA project object model.
 #>
-using module .\Modules\Automation.Office.psd1
-
 [CmdletBinding()]
 param (
   [switch]
   $Release
 )
-if ($PSEdition -ne 'Desktop') {
-  return
-}
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 
@@ -36,10 +33,10 @@ try {
   $source = if ($Release) {
     $env:APPDATA | Join-Path -ChildPath 'Microsoft\Excel\XLSTART\Personal.xlsb'
   } else {
-    Resolve-Path -LiteralPath '.\Bin\Personal.Debug.xlsb'
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('.\Bin\Personal.Debug.xlsb')
   }
   if ((Test-Path -LiteralPath $source)) {
-    $destination = Resolve-Path -LiteralPath '.\Apps\Personal.xlsb'
+    $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('.\Apps\Personal.xlsb')
     $componentRoot = $destination | Join-Path -ChildPath 'VBProject'
     Export-WorkbookVBProject -Path $source -Destination ($destination | Join-Path -ChildPath "VBProject.$config.json") -ComponentRoot $componentRoot
   } else {
@@ -56,10 +53,10 @@ try {
   $source = if ($Release) {
     $env:APPDATA | Join-Path -ChildPath 'Microsoft\Templates\Normal.dotm'
   } else {
-    Resolve-Path -LiteralPath '.\Bin\Normal.Debug.dotm'
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('.\Bin\Normal.Debug.dotm')
   }
   if ((Test-Path -LiteralPath $source)) {
-    $destination = Resolve-Path -LiteralPath '.\Apps\Normal.dotm'
+    $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('.\Apps\Normal.dotm')
     $componentRoot = $destination | Join-Path -ChildPath 'VBProject'
     Export-DocumentVBProject -Path $source -Destination ($destination | Join-Path -ChildPath "VBProject.$config.json") -ComponentRoot $componentRoot
   } else {

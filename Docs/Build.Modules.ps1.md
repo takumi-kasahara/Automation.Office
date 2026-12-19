@@ -35,6 +35,10 @@ The script changes its working directory to the script root before processing an
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

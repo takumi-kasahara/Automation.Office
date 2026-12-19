@@ -1,4 +1,5 @@
-﻿using assembly Microsoft.Office.Interop.Excel
+﻿#Requires -Modules Pester
+using assembly Microsoft.Office.Interop.Excel
 using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace System.Diagnostics.CodeAnalysis
@@ -9,7 +10,7 @@ using namespace System.IO
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Office' {
+InModuleScope -ModuleName 'Automation.Office' {
   BeforeAll {
     function Get-Password {
       [CmdletBinding()]
@@ -28,6 +29,7 @@ InModuleScope 'Automation.Office' {
       return $TestDrive | Join-Path -ChildPath "Book.$([guid]::NewGuid().ToString('N'))$Extension"
     }
     function Initialize-WorkbookFixture {
+      [CmdletBinding()]
       param (
         [string]
         $Path,
@@ -103,9 +105,9 @@ InModuleScope 'Automation.Office' {
         $table = Get-WorkbookTable -LiteralPath $path | Where-Object -Property Name -EQ 'Employees$' | Select-Object -First 1
 
         $table | Should-NotBeNull
-        $table.Path | Should-BeString $path
-        $table.Type | Should-BeString 'TABLE'
-        $table.Name | Should-BeString 'Employees$'
+        $table.Path | Should-BeString -Expected $path
+        $table.Type | Should-BeString -Expected 'TABLE'
+        $table.Name | Should-BeString -Expected 'Employees$'
       }
     }
     Context 'Other parameters' {
@@ -176,19 +178,19 @@ InModuleScope 'Automation.Office' {
 
         $id = $columns | Where-Object -Property ColumnName -EQ 'Id' | Select-Object -First 1
         $id | Should-NotBeNull
-        $id.Path | Should-BeString $path
-        $id.ObjectType | Should-BeString 'Table'
-        $id.ObjectName | Should-BeString 'Employees$'
-        $id.ColumnName | Should-BeString 'Id'
-        $id.Ordinal | Should-HaveType ([int])
+        $id.Path | Should-BeString -Expected $path
+        $id.ObjectType | Should-BeString -Expected 'Table'
+        $id.ObjectName | Should-BeString -Expected 'Employees$'
+        $id.ColumnName | Should-BeString -Expected 'Id'
+        $id.Ordinal | Should-HaveType -Expected [int]
         $id.DataType | Should-NotBeNull
         $name = $columns | Where-Object -Property ColumnName -EQ 'Name' | Select-Object -First 1
         $name | Should-NotBeNull
-        $name.Path | Should-BeString $path
-        $name.ObjectType | Should-BeString 'Table'
-        $name.ObjectName | Should-BeString 'Employees$'
-        $name.ColumnName | Should-BeString 'Name'
-        $name.Ordinal | Should-HaveType ([int])
+        $name.Path | Should-BeString -Expected $path
+        $name.ObjectType | Should-BeString -Expected 'Table'
+        $name.ObjectName | Should-BeString -Expected 'Employees$'
+        $name.ColumnName | Should-BeString -Expected 'Name'
+        $name.Ordinal | Should-HaveType -Expected [int]
         $name.DataType | Should-NotBeNull
       }
     }
@@ -233,12 +235,12 @@ InModuleScope 'Automation.Office' {
         $rows = Invoke-WorkbookQuery -Path $path -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
-        $rows[0].Path | Should-BeString $path
-        $rows[0].ObjectType | Should-BeString 'Table'
-        $rows[0].ObjectName | Should-BeString 'Employees$'
-        $rows[0].Id | Should-Be 1
-        $rows[0].Name | Should-BeString 'Alice'
-        $rows[0].Department | Should-BeString 'Sales'
+        $rows[0].Path | Should-BeString -Expected $path
+        $rows[0].ObjectType | Should-BeString -Expected 'Table'
+        $rows[0].ObjectName | Should-BeString -Expected 'Employees$'
+        $rows[0].Id | Should-Be -Expected 1
+        $rows[0].Name | Should-BeString -Expected 'Alice'
+        $rows[0].Department | Should-BeString -Expected 'Sales'
       }
       It 'gets rows by LiteralPath' {
         Initialize-WorkbookFixture -Path $path
@@ -246,12 +248,12 @@ InModuleScope 'Automation.Office' {
         $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
-        $rows[0].Path | Should-BeString $path
-        $rows[0].ObjectType | Should-BeString 'Table'
-        $rows[0].ObjectName | Should-BeString 'Employees$'
-        $rows[0].Id | Should-Be 1
-        $rows[0].Name | Should-BeString 'Alice'
-        $rows[0].Department | Should-BeString 'Sales'
+        $rows[0].Path | Should-BeString -Expected $path
+        $rows[0].ObjectType | Should-BeString -Expected 'Table'
+        $rows[0].ObjectName | Should-BeString -Expected 'Employees$'
+        $rows[0].Id | Should-Be -Expected 1
+        $rows[0].Name | Should-BeString -Expected 'Alice'
+        $rows[0].Department | Should-BeString -Expected 'Sales'
       }
       It 'gets rows by ValueFromPipeline' {
         Initialize-WorkbookFixture -Path $path
@@ -259,12 +261,12 @@ InModuleScope 'Automation.Office' {
         $rows = $path | Invoke-WorkbookQuery -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
-        $rows[0].Path | Should-BeString $path
-        $rows[0].ObjectType | Should-BeString 'Table'
-        $rows[0].ObjectName | Should-BeString 'Employees$'
-        $rows[0].Id | Should-Be 1
-        $rows[0].Name | Should-BeString 'Alice'
-        $rows[0].Department | Should-BeString 'Sales'
+        $rows[0].Path | Should-BeString -Expected $path
+        $rows[0].ObjectType | Should-BeString -Expected 'Table'
+        $rows[0].ObjectName | Should-BeString -Expected 'Employees$'
+        $rows[0].Id | Should-Be -Expected 1
+        $rows[0].Name | Should-BeString -Expected 'Alice'
+        $rows[0].Department | Should-BeString -Expected 'Sales'
       }
       It 'gets rows by ValueFromPipelineByPropertyName' {
         Initialize-WorkbookFixture -Path $path
@@ -272,12 +274,12 @@ InModuleScope 'Automation.Office' {
         $rows = [PSCustomObject]@{ PSPath = $path } | Invoke-WorkbookQuery -Table 'Employees$'
 
         $rows | Should-BeCollection -Count 2
-        $rows[0].Path | Should-BeString $path
-        $rows[0].ObjectType | Should-BeString 'Table'
-        $rows[0].ObjectName | Should-BeString 'Employees$'
-        $rows[0].Id | Should-Be 1
-        $rows[0].Name | Should-BeString 'Alice'
-        $rows[0].Department | Should-BeString 'Sales'
+        $rows[0].Path | Should-BeString -Expected $path
+        $rows[0].ObjectType | Should-BeString -Expected 'Table'
+        $rows[0].ObjectName | Should-BeString -Expected 'Employees$'
+        $rows[0].Id | Should-Be -Expected 1
+        $rows[0].Name | Should-BeString -Expected 'Alice'
+        $rows[0].Department | Should-BeString -Expected 'Sales'
       }
       It 'gets rows with selected columns' {
         Initialize-WorkbookFixture -Path $path
@@ -285,9 +287,9 @@ InModuleScope 'Automation.Office' {
         $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -Columns Id, Name
 
         $rows | Should-BeCollection -Count 2
-        $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Id'
-        $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Name'
-        $rows[0].PSObject.Properties.Name | Should-NotContainCollection 'Department'
+        $rows[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Id'
+        $rows[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Name'
+        $rows[0].PSObject.Properties.Name | Should-NotContainCollection -Expected 'Department'
       }
       It 'gets rows by Query' {
         Initialize-WorkbookFixture -Path $path
@@ -296,11 +298,11 @@ InModuleScope 'Automation.Office' {
         $rows = Invoke-WorkbookQuery -LiteralPath $path -Query $select
 
         $rows | Should-BeCollection -Count 1
-        $rows[0].Path | Should-BeString $path
-        $rows[0].ObjectType | Should-BeString 'Query'
-        $rows[0].ObjectName | Should-BeString $select
-        $rows[0].Id | Should-Be 1
-        $rows[0].Name | Should-BeString 'Alice'
+        $rows[0].Path | Should-BeString -Expected $path
+        $rows[0].ObjectType | Should-BeString -Expected 'Query'
+        $rows[0].ObjectName | Should-BeString -Expected $select
+        $rows[0].Id | Should-Be -Expected 1
+        $rows[0].Name | Should-BeString -Expected 'Alice'
       }
     }
     Context 'Input' {
@@ -311,18 +313,18 @@ InModuleScope 'Automation.Office' {
 
         $result = Invoke-WorkbookQuery -LiteralPath $path -Query $insert
         $result | Should-NotBeNull
-        $result.Path | Should-BeString $path
-        $result.ObjectType | Should-BeString 'Query'
-        $result.ObjectName | Should-BeString $insert
-        $result.RecordsAffected | Should-Be 1
+        $result.Path | Should-BeString -Expected $path
+        $result.ObjectType | Should-BeString -Expected 'Query'
+        $result.ObjectName | Should-BeString -Expected $insert
+        $result.RecordsAffected | Should-Be -Expected 1
         $rows = Invoke-WorkbookQuery -LiteralPath $path -Query $select
         $rows | Should-BeCollection -Count 1
-        $rows[0].Path | Should-BeString $path
-        $rows[0].ObjectType | Should-BeString 'Query'
-        $rows[0].ObjectName | Should-BeString $select
-        $rows[0].Id | Should-Be 3
-        $rows[0].Name | Should-BeString 'Carol'
-        $rows[0].Department | Should-BeString 'Marketing'
+        $rows[0].Path | Should-BeString -Expected $path
+        $rows[0].ObjectType | Should-BeString -Expected 'Query'
+        $rows[0].ObjectName | Should-BeString -Expected $select
+        $rows[0].Id | Should-Be -Expected 3
+        $rows[0].Name | Should-BeString -Expected 'Carol'
+        $rows[0].Department | Should-BeString -Expected 'Marketing'
       }
       It 'updates rows and returns affected count' {
         $update = "UPDATE [Employees$] SET [Department] = 'Marketing' WHERE [Id] = 1"
@@ -331,18 +333,18 @@ InModuleScope 'Automation.Office' {
 
         $result = Invoke-WorkbookQuery -LiteralPath $path -Query $update
         $result | Should-NotBeNull
-        $result.Path | Should-BeString $path
-        $result.ObjectType | Should-BeString 'Query'
-        $result.ObjectName | Should-BeString $update
-        $result.RecordsAffected | Should-Be 1
+        $result.Path | Should-BeString -Expected $path
+        $result.ObjectType | Should-BeString -Expected 'Query'
+        $result.ObjectName | Should-BeString -Expected $update
+        $result.RecordsAffected | Should-Be -Expected 1
         $rows = Invoke-WorkbookQuery -LiteralPath $path -Query $select
         $rows | Should-BeCollection -Count 1
-        $rows[0].Path | Should-BeString $path
-        $rows[0].ObjectType | Should-BeString 'Query'
-        $rows[0].ObjectName | Should-BeString $select
-        $rows[0].Id | Should-Be 1
-        $rows[0].Name | Should-BeString 'Alice'
-        $rows[0].Department | Should-BeString 'Marketing'
+        $rows[0].Path | Should-BeString -Expected $path
+        $rows[0].ObjectType | Should-BeString -Expected 'Query'
+        $rows[0].ObjectName | Should-BeString -Expected $select
+        $rows[0].Id | Should-Be -Expected 1
+        $rows[0].Name | Should-BeString -Expected 'Alice'
+        $rows[0].Department | Should-BeString -Expected 'Marketing'
       }
       It 'throws when executing DELETE' {
         Initialize-WorkbookFixture -Path $path
@@ -356,10 +358,10 @@ InModuleScope 'Automation.Office' {
         $result = Invoke-WorkbookQuery -LiteralPath $path -Query $update
 
         $result | Should-NotBeNull
-        $result.Path | Should-BeString $path
-        $result.ObjectType | Should-BeString 'Query'
-        $result.ObjectName | Should-BeString $update
-        $result.RecordsAffected | Should-Be 0
+        $result.Path | Should-BeString -Expected $path
+        $result.ObjectType | Should-BeString -Expected 'Query'
+        $result.ObjectName | Should-BeString -Expected $update
+        $result.RecordsAffected | Should-Be -Expected 0
       }
     }
     Context 'Output' {
@@ -369,12 +371,12 @@ InModuleScope 'Automation.Office' {
         $row = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' | Where-Object -Property Id -EQ 1 | Select-Object -First 1
 
         $row | Should-NotBeNull
-        $row.Path | Should-BeString $path
-        $row.ObjectType | Should-BeString 'Table'
-        $row.ObjectName | Should-BeString 'Employees$'
-        $row.Id | Should-Be 1
-        $row.Name | Should-BeString 'Alice'
-        $row.Department | Should-BeString 'Sales'
+        $row.Path | Should-BeString -Expected $path
+        $row.ObjectType | Should-BeString -Expected 'Table'
+        $row.ObjectName | Should-BeString -Expected 'Employees$'
+        $row.Id | Should-Be -Expected 1
+        $row.Name | Should-BeString -Expected 'Alice'
+        $row.Department | Should-BeString -Expected 'Sales'
       }
     }
     Context 'Other parameters' {
@@ -398,9 +400,9 @@ InModuleScope 'Automation.Office' {
         $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -Address 'A1:B3' -Columns Id, Name
 
         $rows | Should-BeCollection -Count 2
-        $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Id'
-        $rows[0].PSObject.Properties.Name | Should-ContainCollection 'Name'
-        $rows[0].PSObject.Properties.Name | Should-NotContainCollection 'Department'
+        $rows[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Id'
+        $rows[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Name'
+        $rows[0].PSObject.Properties.Name | Should-NotContainCollection -Expected 'Department'
       }
       It 'throws when address count does not match table count' {
         Initialize-WorkbookFixture -Path $path
@@ -414,9 +416,9 @@ InModuleScope 'Automation.Office' {
         $rows = Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' -NoHeader
 
         $rows | Should-BeCollection -Count 3
-        $rows[0].PSObject.Properties.Name | Should-ContainCollection 'F1'
-        $rows[0].PSObject.Properties.Name | Should-ContainCollection 'F2'
-        $rows[0].PSObject.Properties.Name | Should-ContainCollection 'F3'
+        $rows[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'F1'
+        $rows[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'F2'
+        $rows[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'F3'
       }
       It 'gets rows with NoIMEX' {
         Initialize-WorkbookFixture -Path $path

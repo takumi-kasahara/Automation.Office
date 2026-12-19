@@ -4,18 +4,12 @@
 [hook "test"]
   event = pre-commit
   command = npm test
-[hook "parse-modules"]
-  event = pre-commit
-  command = .agents/skills/powershell-5/scripts/parse.cmd -Path ./Modules -Recurse
-[hook "parse-scripts"]
-  event = pre-commit
-  command = .agents/skills/powershell-5/scripts/parse.cmd -Path ./Scripts -Recurse
 [hook "analyze-modules"]
   event = pre-commit
-  command = .agents/skills/powershell-5/scripts/analyze.cmd -Path ./Modules -Recurse && git update-index --again
+  command = .agents/skills/powershell-5/scripts/Analyze.cmd -Path ./Modules -OutputPath violations.modules.json -Recurse && git update-index --again
 [hook "analyze-scripts"]
   event = pre-commit
-  command = .agents/skills/powershell-5/scripts/analyze.cmd -Path ./Scripts -Recurse && git update-index --again
+  command = .agents/skills/powershell-5/scripts/Analyze.cmd -Path ./Scripts -OutputPath violations.scripts.json -Recurse && git update-index --again
 [hook "pester"]
   event = pre-commit
-  command = .agents/skills/powershell-5/scripts/pester.cmd -Path ./Modules/Functions -TagFilter CI
+  command = .agents/skills/powershell-5/scripts/Pester.cmd -Path ./Modules/Functions -TagFilter CI

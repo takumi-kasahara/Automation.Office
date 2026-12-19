@@ -1,4 +1,5 @@
-﻿using assembly System.Web
+﻿#Requires -Modules Pester
+using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace System.Diagnostics.CodeAnalysis
 using namespace System.IO
@@ -8,7 +9,7 @@ using namespace System.IO
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Office' {
+InModuleScope -ModuleName 'Automation.Office' {
   BeforeAll {
     function Get-Password {
       [CmdletBinding()]
@@ -55,30 +56,30 @@ InModuleScope 'Automation.Office' {
 
         $properties = @(Get-PresentationProperty -Path $pathSet.Path)
 
-        $properties.Count | Should-Be 2
-        $properties | ForEach-Object { @($_.PSObject.Properties).Count | Should-BeGreaterThan 0 }
+        $properties | Should-BeCollection -Count 2
+        $properties | Should-All { @($_.PSObject.Properties).Count | Should-BeGreaterThan -Expected 0 }
       }
       It 'reads built-in properties by Path with ValueFromPipeline' {
         $pathSet.ChildItem | ForEach-Object { New-PresentationFile -Path $_ }
 
         $properties = @($pathSet.Path | Get-PresentationProperty)
 
-        $properties.Count | Should-Be 2
-        $properties | ForEach-Object { @($_.PSObject.Properties).Count | Should-BeGreaterThan 0 }
+        $properties | Should-BeCollection -Count 2
+        $properties | Should-All { @($_.PSObject.Properties).Count | Should-BeGreaterThan -Expected 0 }
       }
       It 'reads built-in properties by LiteralPath' {
         New-PresentationFile -Path $path
 
         $properties = Get-PresentationProperty -LiteralPath $path
 
-        @($properties.PSObject.Properties).Count | Should-BeGreaterThan 0
+        @($properties.PSObject.Properties).Count | Should-BeGreaterThan -Expected 0
       }
       It 'reads built-in properties by LiteralPath with ValueFromPipelineByPropertyName' {
         New-PresentationFile -Path $path
 
         $properties = [PSCustomObject]@{ PSPath = $path } | Get-PresentationProperty
 
-        @($properties.PSObject.Properties).Count | Should-BeGreaterThan 0
+        @($properties.PSObject.Properties).Count | Should-BeGreaterThan -Expected 0
       }
     }
     Context 'Other parameters' {
@@ -87,8 +88,8 @@ InModuleScope 'Automation.Office' {
 
         $properties = Get-PresentationProperty -LiteralPath $path -Name $name
 
-        @($properties.PSObject.Properties).Count | Should-Be 1
-        @($properties.PSObject.Properties.Name) | Should-ContainCollection $name
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 1
+        @($properties.PSObject.Properties.Name) | Should-ContainCollection -Expected $name
       }
       It 'reads properties from a file protected with PasswordToOpen' {
         New-PresentationFile -Path $path -PasswordToOpen $password
@@ -117,7 +118,7 @@ InModuleScope 'Automation.Office' {
 
         $properties = Get-PresentationProperty -LiteralPath $path -Custom
 
-        @($properties.PSObject.Properties).Count | Should-Be 0
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 0
       }
     }
   }
@@ -153,8 +154,8 @@ InModuleScope 'Automation.Office' {
 
         $result = @(Get-PresentationPropertyValue -LiteralPath 'dummy.pptx' -Name $name)
 
-        $result.Count | Should-Be 2
-        $result | Should-BeCollection @('A', 'B')
+        $result | Should-BeCollection -Count 2
+        $result | Should-BeCollection -Expected @('A', 'B')
       }
     }
   }
@@ -173,7 +174,7 @@ InModuleScope 'Automation.Office' {
 
         $values = @(Get-PresentationPropertyValue -Path $pathSet.Path -Name $name)
 
-        $values | Should-BeCollection (@($value) * $pathSet.ChildItem.Count)
+        $values | Should-BeCollection -Expected (@($value) * $pathSet.ChildItem.Count)
       }
       It 'sets a built-in property by Path with ValueFromPipeline' {
         $pathSet.ChildItem | ForEach-Object { New-PresentationFile -Path $_ }
@@ -181,7 +182,7 @@ InModuleScope 'Automation.Office' {
 
         $values = @(Get-PresentationPropertyValue -Path $pathSet.Path -Name $name)
 
-        $values | Should-BeCollection (@($value) * $pathSet.ChildItem.Count)
+        $values | Should-BeCollection -Expected (@($value) * $pathSet.ChildItem.Count)
       }
       It 'sets multiple built-in properties by Path with InputObject' {
         $pathSet.ChildItem | ForEach-Object { New-PresentationFile -Path $_ }
@@ -193,8 +194,8 @@ InModuleScope 'Automation.Office' {
         Set-PresentationProperty -Path $pathSet.Path -InputObject $properties
 
         $properties.PSObject.Properties.Name |
-        ForEach-Object {
-          @(Get-PresentationPropertyValue -Path $pathSet.Path -Name $_) | Should-BeCollection (@($properties.$_) * $pathSet.ChildItem.Count)
+        Should-All {
+          @(Get-PresentationPropertyValue -Path $pathSet.Path -Name $_) | Should-BeCollection -Expected (@($properties.$_) * $pathSet.ChildItem.Count)
         }
       }
       It 'sets a built-in property by LiteralPath' {
@@ -202,14 +203,14 @@ InModuleScope 'Automation.Office' {
 
         Set-PresentationProperty -LiteralPath $path -Name $name -Value $value
 
-        Get-PresentationPropertyValue -LiteralPath $path -Name $name | Should-Be $value
+        Get-PresentationPropertyValue -LiteralPath $path -Name $name | Should-Be -Expected $value
       }
       It 'sets a built-in property by LiteralPath with ValueFromPipelineByPropertyName' {
         New-PresentationFile -Path $path
 
         [PSCustomObject]@{ PSPath = $path } | Set-PresentationProperty -Name $name -Value $value
 
-        Get-PresentationPropertyValue -LiteralPath $path -Name $name | Should-Be $value
+        Get-PresentationPropertyValue -LiteralPath $path -Name $name | Should-Be -Expected $value
       }
       It 'sets multiple built-in properties by LiteralPath with InputObject' {
         New-PresentationFile -Path $path
@@ -221,8 +222,8 @@ InModuleScope 'Automation.Office' {
         Set-PresentationProperty -LiteralPath $path -InputObject $properties
 
         $properties.PSObject.Properties.Name |
-        ForEach-Object {
-          Get-PresentationPropertyValue -LiteralPath $path -Name $_ | Should-Be $properties.$_
+        Should-All {
+          Get-PresentationPropertyValue -LiteralPath $path -Name $_ | Should-Be -Expected $properties.$_
         }
       }
     }
@@ -233,7 +234,7 @@ InModuleScope 'Automation.Office' {
         Set-PresentationProperty -LiteralPath $path -Name $name -Value 'ante value'
         Set-PresentationProperty -LiteralPath $path -Name $name -Value 'post value' -WhatIf
 
-        Get-PresentationPropertyValue -LiteralPath $path -Name $name | Should-BeString 'ante value'
+        Get-PresentationPropertyValue -LiteralPath $path -Name $name | Should-BeString -Expected 'ante value'
       }
     }
     Context 'Other parameters' {
@@ -243,7 +244,7 @@ InModuleScope 'Automation.Office' {
         { Set-PresentationProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
         { Set-PresentationProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
         { Set-PresentationProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
-        Get-PresentationPropertyValue -LiteralPath $path -Name $name -PasswordToOpen $password | Should-Be $value
+        Get-PresentationPropertyValue -LiteralPath $path -Name $name -PasswordToOpen $password | Should-Be -Expected $value
       }
       It 'updates a file protected with PasswordToModify' {
         New-PresentationFile -Path $path -PasswordToModify $password
@@ -251,15 +252,15 @@ InModuleScope 'Automation.Office' {
         { Set-PresentationProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
         { Set-PresentationProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
         { Set-PresentationProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
-        Get-PresentationPropertyValue -LiteralPath $path -Name $name -PasswordToModify $password | Should-Be $value
+        Get-PresentationPropertyValue -LiteralPath $path -Name $name -PasswordToModify $password | Should-Be -Expected $value
       }
       It 'returns the updated built-in property when PassThru is specified' {
         New-PresentationFile -Path $path
 
         $property = Set-PresentationProperty -LiteralPath $path -Name $name -Value $value -PassThru
 
-        $property | Should-HaveType ([PSCustomObject])
-        $property.$name | Should-Be $value
+        $property | Should-HaveType -Expected [PSCustomObject]
+        $property.$name | Should-Be -Expected $value
       }
       It 'returns updated properties when PassThru is specified with InputObject' {
         New-PresentationFile -Path $path
@@ -270,9 +271,8 @@ InModuleScope 'Automation.Office' {
         }
         $property = Set-PresentationProperty -LiteralPath $path -InputObject $properties -PassThru
 
-        $property | Should-HaveType ([PSCustomObject])
-        $properties.PSObject.Properties.Name |
-        ForEach-Object { $property.$_ | Should-Be $properties.$_ }
+        $property | Should-HaveType -Expected [PSCustomObject]
+        $properties.PSObject.Properties.Name | Should-All { $property.$_ | Should-Be -Expected $properties.$_ }
       }
       It 'sets a custom property' {
         New-PresentationFile -Path $path
@@ -280,7 +280,7 @@ InModuleScope 'Automation.Office' {
         $name = 'MyProperty'
         Set-PresentationProperty -LiteralPath $path -Name $name -Value $value -Custom
 
-        Get-PresentationPropertyValue -LiteralPath $path -Name $name -Custom | Should-Be $value
+        Get-PresentationPropertyValue -LiteralPath $path -Name $name -Custom | Should-Be -Expected $value
       }
       It 'returns the updated custom property when PassThru is specified' {
         New-PresentationFile -Path $path
@@ -288,8 +288,8 @@ InModuleScope 'Automation.Office' {
         $name = 'MyProperty'
         $property = Set-PresentationProperty -LiteralPath $path -Name $name -Value $value -Custom -PassThru
 
-        $property | Should-HaveType ([PSCustomObject])
-        $property.$name | Should-Be $value
+        $property | Should-HaveType -Expected [PSCustomObject]
+        $property.$name | Should-Be -Expected $value
       }
     }
     Context 'Edge cases' {
@@ -359,8 +359,8 @@ InModuleScope 'Automation.Office' {
         Remove-PresentationProperty -Path $pathSet.Path
         $values = Get-PresentationPropertyValue -Path $pathSet.Path -Name $name
 
-        $values.Count | Should-Be $pathSet.ChildItem.Count
-        $values | ForEach-Object { $_ | Should-BeEmptyString }
+        $values | Should-BeCollection -Count $pathSet.ChildItem.Count
+        $values | Should-All { $_ | Should-BeEmptyString }
       }
       It 'removes built-in properties by Path with ValueFromPipeline' {
         $pathSet.ChildItem | ForEach-Object { New-PresentationFile -Path $_ }
@@ -369,8 +369,8 @@ InModuleScope 'Automation.Office' {
         $pathSet.Path | Remove-PresentationProperty
         $values = Get-PresentationPropertyValue -Path $pathSet.Path -Name $name
 
-        $values.Count | Should-Be $pathSet.ChildItem.Count
-        $values | ForEach-Object { $_ | Should-BeEmptyString }
+        $values | Should-BeCollection -Count $pathSet.ChildItem.Count
+        $values | Should-All { $_ | Should-BeEmptyString }
       }
       It 'removes built-in properties by LiteralPath' {
         New-PresentationFile -Path $path
@@ -396,7 +396,7 @@ InModuleScope 'Automation.Office' {
 
         Remove-PresentationProperty -LiteralPath $path -WhatIf
 
-        Get-PresentationPropertyValue -LiteralPath $path -Name $name | Should-Be $value
+        Get-PresentationPropertyValue -LiteralPath $path -Name $name | Should-Be -Expected $value
       }
     }
     Context 'Other parameters' {

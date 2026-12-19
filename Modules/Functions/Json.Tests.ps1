@@ -1,4 +1,5 @@
-﻿using module .\Json.psm1
+﻿#Requires -Modules Pester
+using module .\Json.psm1
 
 [CmdletBinding()]
 param ()
@@ -42,11 +43,11 @@ Describe 'ConvertTo-UnescapedJson' {
     )
   }
   It 'should create JSON string with special characters' {
-    $text | ConvertTo-Json | ConvertFrom-Json | Should-BeString $text
-    $text | ConvertTo-Json | Should-BeString '"!\"#$%\u0026\u0027()*+,-./:;\u003c=\u003e?@[\\]^_`{|}~"'
+    $text | ConvertTo-Json | ConvertFrom-Json | Should-BeString -Expected $text
+    $text | ConvertTo-Json | Should-BeString -Expected '"!\"#$%\u0026\u0027()*+,-./:;\u003c=\u003e?@[\\]^_`{|}~"'
   }
   It 'should decode JSON string with special characters' {
-    $text | ConvertTo-UnescapedJson | ConvertFrom-Json | Should-BeString $text
-    $text | ConvertTo-UnescapedJson | Should-BeString '"!\"#$%&''()*+,-./:;<=>?@[\\]^_`{|}~"'
+    $text | ConvertTo-UnescapedJson | ConvertFrom-Json | Should-BeString -Expected $text
+    $text | ConvertTo-UnescapedJson | Should-BeString -Expected '"!\"#$%&''()*+,-./:;<=>?@[\\]^_`{|}~"'
   }
 }

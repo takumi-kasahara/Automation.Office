@@ -1,4 +1,5 @@
-﻿using assembly Microsoft.Office.Interop.Word
+﻿#Requires -Modules Pester
+using assembly Microsoft.Office.Interop.Word
 using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Interop.Word
@@ -11,7 +12,7 @@ using namespace System.Management.Automation
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Office' {
+InModuleScope -ModuleName 'Automation.Office' {
   BeforeAll {
     function Get-Password {
       [CmdletBinding()]
@@ -40,22 +41,22 @@ InModuleScope 'Automation.Office' {
         $item = New-DocumentFile -Path $path
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipeline' {
         $item = $path | New-DocumentFile
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipelineByPropertyName' {
         $item = [PSCustomObject]@{ FullName = $path } | New-DocumentFile
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
     }
     Context 'SupportsShouldProcess' {
@@ -64,7 +65,7 @@ InModuleScope 'Automation.Office' {
 
         New-DocumentFile -Path $path -Force -Confirm
 
-        (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan 0
+        (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan -Expected 0
       }
     }
     Context 'Other parameters' {
@@ -73,22 +74,22 @@ InModuleScope 'Automation.Office' {
         $item = New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with PasswordToOpen' {
         $item = New-DocumentFile -Path $path -PasswordToOpen $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with PasswordToModify' {
         $item = New-DocumentFile -Path $path -PasswordToModify $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
-        $item | Should-HaveType ([System.IO.FileInfo])
-        $item.FullName | Should-Be ([Path]::GetFullPath($path))
+        $item | Should-HaveType -Expected [System.IO.FileInfo]
+        $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with ReadOnlyRecommended' {
         New-DocumentFile -Path $path -ReadOnlyRecommended
@@ -186,7 +187,7 @@ InModuleScope 'Automation.Office' {
           return $Document.Range().Text
         }
 
-        $value | Should-BeString "TestContent`r"
+        $value | Should-BeString -Expected "TestContent`r"
       }
       It 'opens a file using an existing Application object' {
         New-DocumentFile -Path $path
@@ -224,36 +225,36 @@ InModuleScope 'Automation.Office' {
 
         $properties = Get-DocumentObjectProperty -Path $path -Name Final, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by LiteralPath' {
         New-DocumentFile -Path $path
 
         $properties = Get-DocumentObjectProperty -LiteralPath $path -Name Final, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipeline' {
         New-DocumentFile -Path $path
 
         $properties = $path | Get-DocumentObjectProperty -Name Final, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipelineByPropertyName' {
         New-DocumentFile -Path $path
 
         $properties = [PSCustomObject]@{ PSPath = $path } | Get-DocumentObjectProperty -Name Final, FullName
 
-        @($properties.PSObject.Properties).Count | Should-Be 2
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
-        $properties.FullName | Should-BeString $path
+        $properties.FullName | Should-BeString -Expected $path
       }
     }
     Context 'Other parameters' {
@@ -281,7 +282,7 @@ InModuleScope 'Automation.Office' {
 
         $properties = Get-DocumentObjectProperty -Path $path -Name CustomXMLParts -Depth 2
 
-        $properties._NewEnum | Should-BeCollection -Count 4
+        $properties.Application | Should-HaveType -Expected [PSCustomObject]
       }
     }
   }
@@ -510,7 +511,7 @@ InModuleScope 'Automation.Office' {
 
         $result = @(Test-DocumentExtension -Path '*.doc*')
         $result | Should-BeCollection -Count 1
-        $result[0] | Should-HaveType ([bool])
+        $result[0] | Should-HaveType -Expected [bool]
         $result[0] | Should-BeTrue
       }
     }

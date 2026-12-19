@@ -1,4 +1,5 @@
-﻿using module .\Path.psm1
+﻿#Requires -Modules Pester
+using module .\Path.psm1
 
 [CmdletBinding()]
 [System.Diagnostics.CodeAnalysis.SuppressMessage('PSUseDeclaredVarsMoreThanAssignments', '', Justification = 'Test scripts often use variables for setup and verification that may not be assigned in a way that satisfies this rule')]
@@ -43,7 +44,7 @@ InModuleScope -ModuleName 'Path' {
 
         $result = Wait-Path -LiteralPath 'C:\a.txt'
         $result | Should-BeTrue
-        $result | Should-HaveType ([bool])
+        $result | Should-HaveType -Expected [bool]
         Should-Invoke -CommandName Test-Path -Times 3 -Exactly
         Should-Invoke -CommandName Start-Sleep -Times 2 -Exactly
       }

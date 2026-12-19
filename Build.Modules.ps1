@@ -1,4 +1,5 @@
-﻿<#
+﻿#Requires -PSEdition Desktop
+<#
 .SYNOPSIS
   Builds the modules and creates NuGet packages.
 
@@ -14,9 +15,6 @@
 param ()
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
-if ($PSEdition -ne 'Desktop') {
-  return
-}
 
 $bin = '.\Bin'
 $modules = '.\Modules'

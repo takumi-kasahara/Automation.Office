@@ -35,6 +35,10 @@ When extraction fails, the script stops the Office application.
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### -Release

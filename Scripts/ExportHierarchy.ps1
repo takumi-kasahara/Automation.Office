@@ -34,7 +34,7 @@ if (Test-Path -LiteralPath $config.Output) {
 } else {
   New-Item -Path $config.Output -ItemType Directory | Out-Null
 }
-$csv = Resolve-Path -LiteralPath $config.Output | Join-Path -ChildPath 'Hierarchy.csv'
+$csv = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($config.Output) | Join-Path -ChildPath 'Hierarchy.csv'
 $xml = Get-OneNoteHierarchy -Id $config.StartNodeId -HierarchyScope hsPages
 $hierarchies = $xml.SelectNodes('//*') |
 Where-Object {
@@ -89,7 +89,7 @@ if (Test-Path -LiteralPath $output) {
 
 $hierarchies |
 ForEach-Object {
-  $destination = Resolve-Path -LiteralPath $output
+  $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($output)
   Export-OneNoteHierarchy -Id $_.GetAttribute('ID') -Destination $destination
 }
 if (@(Get-ChildItem -LiteralPath $output -File -Filter '*.xml').Count -gt 0) {

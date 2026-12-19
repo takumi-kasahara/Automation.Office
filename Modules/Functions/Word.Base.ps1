@@ -186,7 +186,7 @@ function New-DocumentFile {
     } else {
       [NetworkCredential]::new([string]::Empty, $PasswordToModify).Password
     }
-    $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Path))
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
     $exists = Test-Path -LiteralPath $resolved
     if ($exists -and -not $Force) {
       $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'ItemAlreadyExists' -TargetObject $resolved))
@@ -316,7 +316,7 @@ function Open-DocumentFile {
     }
     $shouldDisposeApp = -not $Application
     try {
-      $resolved = [Path]::GetFullPath([Path]::Combine($PWD.Path, $Path))
+      $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
       $passwordToOpenString = if ($null -eq $PasswordToOpen) {
         [type]::Missing
       } else {

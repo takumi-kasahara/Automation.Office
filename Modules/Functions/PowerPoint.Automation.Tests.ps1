@@ -1,4 +1,5 @@
-﻿using assembly Microsoft.Office.Interop.PowerPoint
+﻿#Requires -Modules Pester
+using assembly Microsoft.Office.Interop.PowerPoint
 using assembly System.Web
 using module .\..\Automation.Office.psd1
 using namespace Microsoft.Office.Core
@@ -12,7 +13,7 @@ using namespace System.Management.Automation
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Office' {
+InModuleScope -ModuleName 'Automation.Office' {
   BeforeAll {
     function Get-Password {
       [CmdletBinding()]
@@ -98,10 +99,10 @@ InModuleScope 'Automation.Office' {
         $result = Get-PresentationSpeakerNote -Path $path
 
         $result | Should-NotBeNull
-        $result.Path | Should-Be ([Path]::GetFullPath($path))
+        $result.Path | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
         $result.Items -is [SpeakerNote[]] | Should-BeTrue
-        $result.Items[0].Page | Should-Be 1
-        $result.Items[0].Text | Should-BeString 'page 1 note'
+        $result.Items[0].Page | Should-Be -Expected 1
+        $result.Items[0].Text | Should-BeString -Expected 'page 1 note'
       }
       It 'returns speaker notes by LiteralPath' {
         New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
@@ -109,8 +110,8 @@ InModuleScope 'Automation.Office' {
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
         $result | Should-NotBeNull
-        $result.Items[1].Page | Should-Be 2
-        $result.Items[1].Text | Should-BeString 'page 2 note'
+        $result.Items[1].Page | Should-Be -Expected 2
+        $result.Items[1].Text | Should-BeString -Expected 'page 2 note'
       }
       It 'returns speaker notes by ValueFromPipelineByPropertyName' {
         New-PresentationFileWithSpeakerNote -Path $path -SlideCount 2
@@ -118,8 +119,8 @@ InModuleScope 'Automation.Office' {
         $result = [PSCustomObject]@{ PSPath = $path } | Get-PresentationSpeakerNote
 
         $result | Should-NotBeNull
-        $result.Items[0].Page | Should-Be 1
-        $result.Items[0].Text | Should-BeString 'page 1 note'
+        $result.Items[0].Page | Should-Be -Expected 1
+        $result.Items[0].Text | Should-BeString -Expected 'page 1 note'
       }
     }
     Context 'Other parameters' {
@@ -129,9 +130,9 @@ InModuleScope 'Automation.Office' {
         $result = Get-PresentationSpeakerNote -Path $path
 
         $result | Should-NotBeNull
-        $result.Items.Count | Should-Be 1
-        $result.Items[0].Page | Should-Be 1
-        $result.Items[0].Text | Should-BeString 'visible note'
+        $result.Items | Should-BeCollection -Count 1
+        $result.Items[0].Page | Should-Be -Expected 1
+        $result.Items[0].Text | Should-BeString -Expected 'visible note'
       }
       It 'returns notes from hidden slides when Force is specified' {
         New-PresentationFileWithHiddenSpeakerNote -Path $path
@@ -139,9 +140,9 @@ InModuleScope 'Automation.Office' {
         $result = Get-PresentationSpeakerNote -Path $path -Force
 
         $result | Should-NotBeNull
-        $result.Items.Count | Should-Be 2
-        $result.Items[1].Page | Should-Be 2
-        $result.Items[1].Text | Should-BeString 'hidden note'
+        $result.Items | Should-BeCollection -Count 2
+        $result.Items[1].Page | Should-Be -Expected 2
+        $result.Items[1].Text | Should-BeString -Expected 'hidden note'
       }
       It 'throws when PasswordToOpen is incorrect' {
         New-PresentationFile -Path $path -PasswordToOpen $password | Out-Null
@@ -154,8 +155,8 @@ InModuleScope 'Automation.Office' {
         $result = Get-PresentationSpeakerNote -Path $path -Range '1-3, 5, 7-8'
 
         $result | Should-NotBeNull
-        $result.Items.Page | Should-BeCollection @(1, 2, 3, 5, 7, 8)
-        $result.Items.Text | Should-BeCollection @('page 1 note', 'page 2 note', 'page 3 note', 'page 5 note', 'page 7 note', 'page 8 note')
+        $result.Items.Page | Should-BeCollection -Expected @(1, 2, 3, 5, 7, 8)
+        $result.Items.Text | Should-BeCollection -Expected @('page 1 note', 'page 2 note', 'page 3 note', 'page 5 note', 'page 7 note', 'page 8 note')
       }
       It 'supports spaces in range expression' {
         New-PresentationFileWithSpeakerNote -Path $path -SlideCount 6
@@ -163,7 +164,7 @@ InModuleScope 'Automation.Office' {
         $result = Get-PresentationSpeakerNote -Path $path -Range '2, 4-5'
 
         $result | Should-NotBeNull
-        $result.Items.Page | Should-BeCollection @(2, 4, 5)
+        $result.Items.Page | Should-BeCollection -Expected @(2, 4, 5)
       }
       It 'works with non sorted range token order' {
         New-PresentationFileWithSpeakerNote -Path $path -SlideCount 6
@@ -171,7 +172,7 @@ InModuleScope 'Automation.Office' {
         $result = Get-PresentationSpeakerNote -Path $path -Range '4-6, 2'
 
         $result | Should-NotBeNull
-        $result.Items.Page | Should-BeCollection @(4, 5, 6, 2)
+        $result.Items.Page | Should-BeCollection -Expected @(4, 5, 6, 2)
       }
       It 'supports reverse order range' {
         New-PresentationFileWithSpeakerNote -Path $path -SlideCount 5
@@ -179,7 +180,7 @@ InModuleScope 'Automation.Office' {
         $result = Get-PresentationSpeakerNote -Path $path -Range '3-1'
 
         $result | Should-NotBeNull
-        $result.Items.Page | Should-BeCollection @(3, 2, 1)
+        $result.Items.Page | Should-BeCollection -Expected @(3, 2, 1)
       }
     }
   }
@@ -211,7 +212,7 @@ InModuleScope 'Automation.Office' {
         $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf
 
         $result | Should-NotBeNull
-        $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
+        $result.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($pdf)
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
       It 'exports by ValueFromPipelineByPropertyName using FullName alias' {
@@ -220,7 +221,7 @@ InModuleScope 'Automation.Office' {
         $result = [PSCustomObject]@{ FullName = $path } | Export-PresentationAsFixedFormat -Destination $pdf
 
         $result | Should-NotBeNull
-        $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
+        $result.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($pdf)
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
     }
@@ -255,7 +256,7 @@ InModuleScope 'Automation.Office' {
         $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf -PasswordToOpen $passwordToOpen
 
         $result | Should-NotBeNull
-        $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
+        $result.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($pdf)
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
       It 'exports a presentation to PDF with PasswordToModify' {
@@ -263,7 +264,7 @@ InModuleScope 'Automation.Office' {
         $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf -PasswordToModify $passwordToModify
 
         $result | Should-NotBeNull
-        $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
+        $result.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($pdf)
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
       It 'throws when PasswordToOpen is incorrect' {
@@ -276,7 +277,7 @@ InModuleScope 'Automation.Office' {
         $result = Export-PresentationAsFixedFormat -Path $path -Destination $xps -FixedFormatType ([Microsoft.Office.Interop.PowerPoint.PpFixedFormatType]::ppFixedFormatTypeXPS)
 
         $result | Should-NotBeNull
-        $result.FullName | Should-Be ([Path]::GetFullPath($xps))
+        $result.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($xps)
         Test-Path -LiteralPath $xps | Should-BeTrue
       }
       It 'exports a presentation with IncludeDocumentProperties' {
@@ -284,7 +285,7 @@ InModuleScope 'Automation.Office' {
         $result = Export-PresentationAsFixedFormat -Path $path -Destination $pdf -IncludeDocumentProperties
 
         $result | Should-NotBeNull
-        $result.FullName | Should-Be ([Path]::GetFullPath($pdf))
+        $result.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($pdf)
         Test-Path -LiteralPath $pdf | Should-BeTrue
       }
     }

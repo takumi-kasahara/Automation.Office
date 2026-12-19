@@ -1,4 +1,5 @@
-﻿using module .\..\Automation.Office.psd1
+﻿#Requires -Modules Pester
+using module .\..\Automation.Office.psd1
 using module .\Path.psm1
 using namespace Microsoft.Office.Interop.OneNote
 using namespace System.Collections.Generic
@@ -10,7 +11,7 @@ using namespace System.IO
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Office' {
+InModuleScope -ModuleName 'Automation.Office' {
   BeforeAll {
     function Get-NotebookPath {
       [CmdletBinding()]
@@ -215,14 +216,14 @@ InModuleScope 'Automation.Office' {
       It 'retrieves the hierarchy of a notebook' {
         $hierarchy = Get-OneNoteHierarchy -Id $notebookId
 
-        $hierarchy | ForEach-Object { $_ -is [System.Xml.XmlNode] | Should-BeTrue }
+        $hierarchy | Should-All { $_ | Should-HaveType -Expected [System.Xml.XmlNode] }
       }
     }
     Context 'Other parameters' {
       It 'retrieves the hierarchy of a notebook with HierarchyScope' {
         $hierarchy = Get-OneNoteHierarchy -Id $notebookId -HierarchyScope hsPages
 
-        $hierarchy | ForEach-Object { $_ -is [System.Xml.XmlNode] | Should-BeTrue }
+        $hierarchy | Should-All { $_ | Should-HaveType -Expected [System.Xml.XmlNode] }
       }
     }
     Context 'Edge cases' {
@@ -272,11 +273,11 @@ public enum XMLSchema
 
         $result = Get-OneNoteHierarchy -Id 'notebook-id'
         $result | Should-NotBeNull
-        $result.DocumentElement.LocalName | Should-BeString 'Notebook'
-        $result.DocumentElement.Attributes['name'].Value | Should-BeString 'Mock Notebook'
-        $app.Calls.Count | Should-Be 1
-        $app.Calls[0].Id | Should-BeString 'notebook-id'
-        $app.Calls[0].HierarchyScope.ToString() | Should-BeString 'hsSelf'
+        $result.DocumentElement.LocalName | Should-BeString -Expected 'Notebook'
+        $result.DocumentElement.Attributes['name'].Value | Should-BeString -Expected 'Mock Notebook'
+        $app.Calls | Should-BeCollection -Count 1
+        $app.Calls[0].Id | Should-BeString -Expected 'notebook-id'
+        $app.Calls[0].HierarchyScope.ToString() | Should-BeString -Expected 'hsSelf'
       }
     }
     Context 'Other parameters' {
@@ -286,8 +287,8 @@ public enum XMLSchema
 
         $result = Get-OneNoteHierarchy -Id 'notebook-id' -HierarchyScope hsPages
         $result | Should-NotBeNull
-        $app.Calls.Count | Should-Be 1
-        $app.Calls[0].HierarchyScope.ToString() | Should-BeString 'hsPages'
+        $app.Calls | Should-BeCollection -Count 1
+        $app.Calls[0].HierarchyScope.ToString() | Should-BeString -Expected 'hsPages'
       }
     }
     Context 'Edge cases' {
@@ -308,7 +309,7 @@ public enum XMLSchema
       It 'retrieves the content of a page as XML' {
         $pageContent = Get-OneNotePageContent -Id $pageId
 
-        $pageContent | ForEach-Object { $_ -is [System.Xml.XmlNode] | Should-BeTrue }
+        $pageContent | Should-All { $_ | Should-HaveType -Expected [System.Xml.XmlNode] }
       }
     }
     Context 'Other parameters' {
@@ -362,11 +363,11 @@ public enum XMLSchema
         $result = Get-OneNotePageContent -Id 'page-id'
 
         $result | Should-NotBeNull
-        $result.DocumentElement.LocalName | Should-BeString 'Page'
-        $result.DocumentElement.Attributes['name'].Value | Should-BeString 'Mock Page'
-        $app.Calls.Count | Should-Be 1
-        $app.Calls[0].Id | Should-BeString 'page-id'
-        $app.Calls[0].PageInfo | Should-Be ([Microsoft.Office.Interop.OneNote.PageInfo]::piBasic)
+        $result.DocumentElement.LocalName | Should-BeString -Expected 'Page'
+        $result.DocumentElement.Attributes['name'].Value | Should-BeString -Expected 'Mock Page'
+        $app.Calls | Should-BeCollection -Count 1
+        $app.Calls[0].Id | Should-BeString -Expected 'page-id'
+        $app.Calls[0].PageInfo | Should-Be -Expected ([Microsoft.Office.Interop.OneNote.PageInfo]::piBasic)
       }
     }
     Context 'Other parameters' {
@@ -374,8 +375,8 @@ public enum XMLSchema
         $result = Get-OneNotePageContent -Id 'page-id' -PageInfo piAll
 
         $result | Should-NotBeNull
-        $app.Calls.Count | Should-Be 1
-        $app.Calls[0].PageInfo | Should-Be ([Microsoft.Office.Interop.OneNote.PageInfo]::piAll)
+        $app.Calls | Should-BeCollection -Count 1
+        $app.Calls[0].PageInfo | Should-Be -Expected ([Microsoft.Office.Interop.OneNote.PageInfo]::piAll)
       }
     }
     Context 'Edge cases' {
@@ -935,17 +936,17 @@ public enum XMLSchema
     Context 'ParameterSetName' {
       It 'accepts Path wildcard' {
         Import-OneNoteHierarchy -Path ($workPath | Join-Path -ChildPath '*.hierarchy.xml')
-        $app.Updates.Count | Should-Be 2
+        $app.Updates | Should-BeCollection -Count 2
       }
       It 'accepts LiteralPath array' {
         Import-OneNoteHierarchy -LiteralPath @($file1, $file2)
-        $app.Updates.Count | Should-Be 2
+        $app.Updates | Should-BeCollection -Count 2
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not update hierarchy when WhatIf is specified' {
         Import-OneNoteHierarchy -LiteralPath $file1 -WhatIf
-        $app.Updates.Count | Should-Be 0
+        $app.Updates | Should-BeCollection -Count 0
       }
     }
     Context 'Other parameters' {
@@ -1030,18 +1031,18 @@ public enum XMLSchema
     Context 'ParameterSetName' {
       It 'accepts Path wildcard' {
         Import-OneNotePageContent -Path ($workPath | Join-Path -ChildPath '*.content.xml')
-        $app.Updates.Count | Should-Be 2
+        $app.Updates | Should-BeCollection -Count 2
 
       }
       It 'accepts LiteralPath array' {
         Import-OneNotePageContent -LiteralPath @($file1, $file2)
-        $app.Updates.Count | Should-Be 2
+        $app.Updates | Should-BeCollection -Count 2
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not update page content when WhatIf is specified' {
         Import-OneNotePageContent -LiteralPath $file1 -WhatIf
-        $app.Updates.Count | Should-Be 0
+        $app.Updates | Should-BeCollection -Count 0
       }
     }
     Context 'Other parameters' {
