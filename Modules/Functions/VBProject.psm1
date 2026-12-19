@@ -225,7 +225,7 @@ function Export-VBProjectComponent {
         New-DatabaseFile -Path $tableDefs -RemovePersonalInformation -Force | Out-Null
         $exported += [VBComponentInfo]@{
           Name = 'TableDefs'
-          Path = [PathCompatibility]::GetRelativePath($resolved, $tableDefs)
+          Path = $ExecutionContext.SessionState.Path.NormalizeRelativePath($tableDefs, $resolved)
           type = [AcObjectType]::acTable
         }
       }
@@ -299,7 +299,7 @@ function Export-VBProjectComponent {
         }
         $exported += [VBComponentInfo]@{
           Name = $_.Name
-          Path = [PathCompatibility]::GetRelativePath($resolved, $path)
+          Path = $ExecutionContext.SessionState.Path.NormalizeRelativePath($path, $resolved)
           Type = [AcObjectType]$_.Type
         }
         "Exported: $($_.Name) as $([AcObjectType]$_.Type) to $($path)" | Out-Host
@@ -345,7 +345,7 @@ function Export-VBProjectComponent {
       }
       $exported += [VBComponentInfo]@{
         Name = $_.Name
-        Path = [PathCompatibility]::GetRelativePath($resolved, $path)
+        Path = $ExecutionContext.SessionState.Path.NormalizeRelativePath($path, $resolved)
         Type = [vbext_ComponentType]$_.Type
       }
       "Exported: $($_.Name) as $([vbext_ComponentType]$_.Type) to $($path)" | Out-Host
@@ -624,7 +624,7 @@ function Export-VBProject {
       $resolvedComponentPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(($resolvedComponentRoot | Join-Path -ChildPath $_.Path))
       [VBComponentInfo]@{
         Name = $_.Name
-        Path = [PathCompatibility]::GetRelativePath($destinationDirectory, $resolvedComponentPath)
+        Path = $ExecutionContext.SessionState.Path.NormalizeRelativePath($resolvedComponentPath, $destinationDirectory)
         Type = $_.Type
       }
     }
