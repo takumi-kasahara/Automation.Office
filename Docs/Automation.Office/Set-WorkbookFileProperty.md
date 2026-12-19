@@ -6,10 +6,10 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Set-WorkbookObjectProperty
+title: Set-WorkbookFileProperty
 ---
 
-# Set-WorkbookObjectProperty
+# Set-WorkbookFileProperty
 
 ## SYNOPSIS
 
@@ -20,7 +20,7 @@ Sets workbook file properties.
 ### ValuePathSet (Default)
 
 ```
-Set-WorkbookObjectProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
+Set-WorkbookFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -28,7 +28,7 @@ Set-WorkbookObjectProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
 ### PSObjectPathSet
 
 ```
-Set-WorkbookObjectProperty [-Path] <string[]> [-InputObject] <psobject>
+Set-WorkbookFileProperty [-Path] <string[]> [-InputObject] <psobject>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -36,7 +36,7 @@ Set-WorkbookObjectProperty [-Path] <string[]> [-InputObject] <psobject>
 ### PSObjectLiteralPathSet
 
 ```
-Set-WorkbookObjectProperty [-InputObject] <psobject> -LiteralPath <string[]>
+Set-WorkbookFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -44,7 +44,7 @@ Set-WorkbookObjectProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ### ValueLiteralPathSet
 
 ```
-Set-WorkbookObjectProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
+Set-WorkbookFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -56,7 +56,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more workbooks and updates workbook file properties by using `Set-ObjectProperty`.
+Opens one or more workbooks and updates workbook file properties by using `Set-FileProperty`.
 The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
 Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
 By default, read-only items and read-only recommended workbooks throw an exception.
@@ -67,7 +67,7 @@ Use `-Force` to ignore the read-only recommended flag when opening a file.
 ### EXAMPLE 1
 
 ```powershell
-Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true
+Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true
 ```
 
 Sets a single workbook property.
@@ -75,7 +75,7 @@ Sets a single workbook property.
 ### EXAMPLE 2
 
 ```powershell
-Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
+Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
 ```
 
 Updates multiple workbook properties in a single call.
@@ -84,7 +84,7 @@ Updates multiple workbook properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
+Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
 ```
 
 Updates file properties on a protected workbook.
@@ -92,7 +92,7 @@ Updates file properties on a protected workbook.
 ### EXAMPLE 4
 
 ```powershell
-Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
+Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.

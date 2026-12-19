@@ -405,7 +405,7 @@ function Open-WorkbookFile {
     }
   }
 }
-function Get-WorkbookObjectProperty {
+function Get-WorkbookFileProperty {
   <#
   .SYNOPSIS
     Gets workbook file properties.
@@ -435,7 +435,7 @@ function Get-WorkbookObjectProperty {
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name SaveLinkValues
+    Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name SaveLinkValues
     ```
 
     Gets the `SaveLinkValues` workbook property from a file.
@@ -443,7 +443,7 @@ function Get-WorkbookObjectProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WorkbookObjectProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
+    Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
     ```
 
     Gets file properties from a file protected with an open password.
@@ -451,14 +451,14 @@ function Get-WorkbookObjectProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
+    Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
     ```
 
     Gets file properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Depth 2
+    Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Depth 2
     ```
 
     Gets file properties including nested COM object properties up to 2 levels deep.
@@ -513,7 +513,7 @@ function Get-WorkbookObjectProperty {
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
           )
-          return Get-ObjectProperty -InputObject $Workbook -Name $Name -Depth $Depth
+          return Get-FileProperty -InputObject $Workbook -Name $Name -Depth $Depth
         }
       }
     } catch {
@@ -545,13 +545,13 @@ function Get-WorkbookObjectProperty {
     }
   }
 }
-function Set-WorkbookObjectProperty {
+function Set-WorkbookFileProperty {
   <#
   .SYNOPSIS
     Sets workbook file properties.
 
   .DESCRIPTION
-    Opens one or more workbooks and updates workbook file properties by using `Set-ObjectProperty`.
+    Opens one or more workbooks and updates workbook file properties by using `Set-FileProperty`.
     The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
     Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
     By default, read-only items and read-only recommended workbooks throw an exception.
@@ -587,14 +587,14 @@ function Set-WorkbookObjectProperty {
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true
+    Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true
     ```
 
     Sets a single workbook property.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple workbook properties in a single call.
@@ -602,14 +602,14 @@ function Set-WorkbookObjectProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
+    Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
     ```
 
     Updates file properties on a protected workbook.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
+    Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -687,7 +687,7 @@ function Set-WorkbookObjectProperty {
             "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
           }
         }
-        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($target, 'Set ObjectProperty'))) {
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($target, 'Set FileProperty'))) {
           return
         }
         if ($item.IsReadOnly) {
@@ -702,17 +702,17 @@ function Set-WorkbookObjectProperty {
           if ($Workbook.ReadOnly) {
             $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
           }
-          Set-ObjectProperty -InputObject $Workbook -Properties $properties
+          Set-FileProperty -InputObject $Workbook -Properties $properties
           if (-not $Workbook.Saved) {
             $Workbook.Save()
           }
           if ($PassThru) {
             switch -Exact -CaseSensitive ($parameterSetName) {
               { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-                return Get-ObjectProperty -InputObject $Workbook -Name $Name
+                return Get-FileProperty -InputObject $Workbook -Name $Name
               }
               { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-                return Get-ObjectProperty -InputObject $Workbook -Name $InputObject.PSObject.Properties.Name
+                return Get-FileProperty -InputObject $Workbook -Name $InputObject.PSObject.Properties.Name
               }
             }
           }

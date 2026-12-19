@@ -405,7 +405,7 @@ function Open-DatabaseFile {
     }
   }
 }
-function Get-DatabaseObjectProperty {
+function Get-DatabaseFileProperty {
   <#
   .SYNOPSIS
     Gets database file properties.
@@ -432,7 +432,7 @@ function Get-DatabaseObjectProperty {
 
   .EXAMPLE
     ```powershell
-    Get-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
+    Get-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
     ```
 
     Gets the `RemovePersonalInformation` file property from a database.
@@ -440,7 +440,7 @@ function Get-DatabaseObjectProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-DatabaseObjectProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
+    Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with a password.
@@ -488,7 +488,7 @@ function Get-DatabaseObjectProperty {
       ForEach-Object {
         Open-DatabaseFile -Application $app -Path $_.FullName -Password $Password
         try {
-          return Get-ObjectProperty -InputObject $app.CurrentProject -Name $Name -Depth $Depth
+          return Get-FileProperty -InputObject $app.CurrentProject -Name $Name -Depth $Depth
         } finally {
           $app.CloseCurrentDatabase()
         }
@@ -522,7 +522,7 @@ function Get-DatabaseObjectProperty {
     }
   }
 }
-function Set-DatabaseObjectProperty {
+function Set-DatabaseFileProperty {
   <#
   .SYNOPSIS
     Sets database file properties.
@@ -557,14 +557,14 @@ function Set-DatabaseObjectProperty {
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
+    Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
+    Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -572,14 +572,14 @@ function Set-DatabaseObjectProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
+    Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
     ```
 
     Updates file properties on a protected database.
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
+    Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -651,7 +651,7 @@ function Set-DatabaseObjectProperty {
             "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
           }
         }
-        if (-not $PSCmdlet.ShouldProcess($target, 'Set ObjectProperty')) {
+        if (-not $PSCmdlet.ShouldProcess($target, 'Set FileProperty')) {
           return
         }
         if ($item.IsReadOnly) {
@@ -660,14 +660,14 @@ function Set-DatabaseObjectProperty {
         $parameterSetName = $PSCmdlet.ParameterSetName
         Open-DatabaseFile -Application $app -Path $item.FullName -Password $Password
         try {
-          Set-ObjectProperty -InputObject $app.CurrentProject -Properties $properties
+          Set-FileProperty -InputObject $app.CurrentProject -Properties $properties
           if ($PassThru) {
             switch -Exact -CaseSensitive ($parameterSetName) {
               { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-                return Get-ObjectProperty -InputObject $app.CurrentProject -Name $Name
+                return Get-FileProperty -InputObject $app.CurrentProject -Name $Name
               }
               { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-                return Get-ObjectProperty -InputObject $app.CurrentProject -Name $InputObject.PSObject.Properties.Name
+                return Get-FileProperty -InputObject $app.CurrentProject -Name $InputObject.PSObject.Properties.Name
               }
             }
           }

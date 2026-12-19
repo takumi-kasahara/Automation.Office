@@ -6,28 +6,29 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Get-WorkbookObjectProperty
+title: Get-PresentationFileProperty
 ---
 
-# Get-WorkbookObjectProperty
+# Get-PresentationFileProperty
 
 ## SYNOPSIS
 
-Gets workbook file properties.
+Gets presentation file properties.
 
 ## SYNTAX
 
 ### PathSet (Default)
 
 ```
-Get-WorkbookObjectProperty [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
+Get-PresentationFileProperty [-Path] <string[]> [[-Name] <string[]>]
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-WorkbookObjectProperty [[-Name] <string[]>] -LiteralPath <string[]>
+Get-PresentationFileProperty [[-Name] <string[]>] -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
  [<CommonParameters>]
 ```
@@ -39,7 +40,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more workbooks and returns file properties as a `PSCustomObject`.
+Opens one or more presentations and returns file properties as a `PSCustomObject`.
 Some properties are skipped with a warning at every depth because their getters can block automation.
 
 ## EXAMPLES
@@ -47,16 +48,16 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Name SaveLinkValues
+Get-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final
 ```
 
-Gets the `SaveLinkValues` workbook property from a file.
+Gets the `Final` file property from a file.
 
 ### EXAMPLE 2
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-WorkbookObjectProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
+Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Final
 ```
 
 Gets file properties from a file protected with an open password.
@@ -65,18 +66,10 @@ Gets file properties from a file protected with an open password.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
+Get-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
 ```
 
 Gets file properties from a file protected with a modify password.
-
-### EXAMPLE 4
-
-```powershell
-Get-WorkbookObjectProperty -Path "$env:TEMP\Book.xlsx" -Depth 2
-```
-
-Gets file properties including nested COM object properties up to 2 levels deep.
 
 ## PARAMETERS
 
@@ -104,7 +97,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies workbook paths literally.
+Specifies presentation paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -150,7 +143,7 @@ HelpMessage: ''
 
 ### -PasswordToModify
 
-Specifies the password required to modify the workbook.
+Specifies the password required to modify the presentation.
 
 ```yaml
 Type: System.Security.SecureString
@@ -171,7 +164,7 @@ HelpMessage: ''
 
 ### -PasswordToOpen
 
-Specifies the password required to open the workbook.
+Specifies the password required to open the presentation.
 
 ```yaml
 Type: System.Security.SecureString
@@ -192,7 +185,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies workbook paths.
+Specifies presentation paths.
 Wildcards are supported.
 
 ```yaml
@@ -233,7 +226,7 @@ Each NoteProperty corresponds to a file property.
 
 ## NOTES
 
-If a file cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
+If a file cannot be opened (for example, file access issues), the cmdlet writes an error record and continues processing remaining items.
 
 ## RELATED LINKS
 

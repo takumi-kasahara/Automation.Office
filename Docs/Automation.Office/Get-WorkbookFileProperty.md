@@ -6,29 +6,30 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Get-DatabaseObjectProperty
+title: Get-WorkbookFileProperty
 ---
 
-# Get-DatabaseObjectProperty
+# Get-WorkbookFileProperty
 
 ## SYNOPSIS
 
-Gets database file properties.
+Gets workbook file properties.
 
 ## SYNTAX
 
 ### PathSet (Default)
 
 ```
-Get-DatabaseObjectProperty [-Path] <string[]> [[-Name] <string[]>] [-Password <securestring>]
- [-Depth <int>] [<CommonParameters>]
+Get-WorkbookFileProperty [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
+ [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-DatabaseObjectProperty [[-Name] <string[]>] -LiteralPath <string[]> [-Password <securestring>]
- [-Depth <int>] [<CommonParameters>]
+Get-WorkbookFileProperty [[-Name] <string[]>] -LiteralPath <string[]>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -38,7 +39,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more databases and returns database file properties as a `PSCustomObject`.
+Opens one or more workbooks and returns file properties as a `PSCustomObject`.
 Some properties are skipped with a warning at every depth because their getters can block automation.
 
 ## EXAMPLES
@@ -46,21 +47,36 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-
-Get-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
+Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name SaveLinkValues
 ```
 
-Gets the `RemovePersonalInformation` file property from a database.
+Gets the `SaveLinkValues` workbook property from a file.
 
 ### EXAMPLE 2
 
 ```powershell
-
 $password = Read-Host -AsSecureString
-Get-DatabaseObjectProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
+Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
 ```
 
-Gets file properties from a file protected with a password.
+Gets file properties from a file protected with an open password.
+
+### EXAMPLE 3
+
+```powershell
+$password = Read-Host -AsSecureString
+Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
+```
+
+Gets file properties from a file protected with a modify password.
+
+### EXAMPLE 4
+
+```powershell
+Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Depth 2
+```
+
+Gets file properties including nested COM object properties up to 2 levels deep.
 
 ## PARAMETERS
 
@@ -88,7 +104,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies database paths literally.
+Specifies workbook paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -113,7 +129,7 @@ HelpMessage: ''
 ### -Name
 
 Filters returned properties by name.
-If not specified, all file properties are returned.
+If not specified, all properties are returned.
 
 ```yaml
 Type: System.String[]
@@ -132,9 +148,30 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Password
+### -PasswordToModify
 
-Specifies the password required to open the database.
+Specifies the password required to modify the workbook.
+
+```yaml
+Type: System.Security.SecureString
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PasswordToOpen
+
+Specifies the password required to open the workbook.
 
 ```yaml
 Type: System.Security.SecureString
@@ -155,7 +192,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies database paths.
+Specifies workbook paths.
 Wildcards are supported.
 
 ```yaml
@@ -196,7 +233,7 @@ Each NoteProperty corresponds to a file property.
 
 ## NOTES
 
-If a database cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
+If a file cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
 
 ## RELATED LINKS
 

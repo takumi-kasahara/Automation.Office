@@ -6,7 +6,7 @@ using namespace System.Reflection
 
 Set-StrictMode -Version Latest
 
-function Get-ObjectProperty {
+function Get-FileProperty {
   [CmdletBinding()]
   [OutputType([PSCustomObject])]
   [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used by the nested recursive helper, which PSScriptAnalyzer does not track')]
@@ -22,7 +22,7 @@ function Get-ObjectProperty {
   )
   try {
     $activity = 'Processing Object Properties'
-    function Get-RecursiveObjectProperty {
+    function Get-RecursiveFileProperty {
       [CmdletBinding()]
       [OutputType([PSCustomObject])]
       param (
@@ -106,13 +106,13 @@ function Get-ObjectProperty {
           $i = 0
           $value = $TargetObject.$($_.Name) |
           ForEach-Object {
-            Get-RecursiveObjectProperty -TargetObject $_ -RemainingDepth ($RemainingDepth - 1) -ParentName "$displayName[$i]"
+            Get-RecursiveFileProperty -TargetObject $_ -RemainingDepth ($RemainingDepth - 1) -ParentName "$displayName[$i]"
             $i++
           }
           $psobject | Add-Member -MemberType NoteProperty -Name $_.Name -Value $value
           return
         }
-        $child = Get-RecursiveObjectProperty -TargetObject $value -RemainingDepth ($RemainingDepth - 1) -ParentName $displayName
+        $child = Get-RecursiveFileProperty -TargetObject $value -RemainingDepth ($RemainingDepth - 1) -ParentName $displayName
         if (@($child.PSObject.Properties).Count -gt 0) {
           $psobject | Add-Member -MemberType NoteProperty -Name $_.Name -Value $child
         } else {
@@ -121,7 +121,7 @@ function Get-ObjectProperty {
       }
       return $psobject
     }
-    $properties = Get-RecursiveObjectProperty -TargetObject $InputObject -RemainingDepth $Depth
+    $properties = Get-RecursiveFileProperty -TargetObject $InputObject -RemainingDepth $Depth
     if ($null -ne $Name -and @($Name).Count -eq 1) {
       return $properties.$Name
     }
@@ -135,7 +135,7 @@ function Get-ObjectProperty {
     Write-Progress -Activity $activity -Completed
   }
 }
-function Set-ObjectProperty {
+function Set-FileProperty {
   [CmdletBinding()]
   [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function sets properties on a COM object, which is the intended purpose of the utility')]
   param (

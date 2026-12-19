@@ -6,21 +6,21 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Set-PresentationObjectProperty
+title: Set-DocumentFileProperty
 ---
 
-# Set-PresentationObjectProperty
+# Set-DocumentFileProperty
 
 ## SYNOPSIS
 
-Sets presentation file properties.
+Sets document file properties.
 
 ## SYNTAX
 
 ### ValuePathSet (Default)
 
 ```
-Set-PresentationObjectProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
+Set-DocumentFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -28,7 +28,7 @@ Set-PresentationObjectProperty [-Path] <string[]> [-Name] <string> [-Value] <Obj
 ### PSObjectPathSet
 
 ```
-Set-PresentationObjectProperty [-Path] <string[]> [-InputObject] <psobject>
+Set-DocumentFileProperty [-Path] <string[]> [-InputObject] <psobject>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -36,7 +36,7 @@ Set-PresentationObjectProperty [-Path] <string[]> [-InputObject] <psobject>
 ### PSObjectLiteralPathSet
 
 ```
-Set-PresentationObjectProperty [-InputObject] <psobject> -LiteralPath <string[]>
+Set-DocumentFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -44,7 +44,7 @@ Set-PresentationObjectProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ### ValueLiteralPathSet
 
 ```
-Set-PresentationObjectProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
+Set-DocumentFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -56,7 +56,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more presentations and updates a file property.
+Opens one or more documents and updates a file property.
 The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
 Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
 If a target is read-only, the cmdlet throws an exception.
@@ -66,7 +66,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true
+Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true
 ```
 
 Sets a single file property.
@@ -74,7 +74,7 @@ Sets a single file property.
 ### EXAMPLE 2
 
 ```powershell
-Set-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
+Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
 ```
 
 Updates multiple file properties in a single call.
@@ -83,15 +83,15 @@ Updates multiple file properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
+Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
 ```
 
-Updates file properties on a protected presentation.
+Updates file properties on a protected document.
 
 ### EXAMPLE 4
 
 ```powershell
-Set-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
+Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.
@@ -150,7 +150,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies presentation paths literally.
+Specifies document paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -228,7 +228,7 @@ HelpMessage: ''
 
 ### -PasswordToModify
 
-Specifies the password required to modify the presentation.
+Specifies the password required to modify the document.
 
 ```yaml
 Type: System.Security.SecureString
@@ -249,7 +249,7 @@ HelpMessage: ''
 
 ### -PasswordToOpen
 
-Specifies the password required to open the presentation.
+Specifies the password required to open the document.
 
 ```yaml
 Type: System.Security.SecureString
@@ -270,7 +270,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies presentation paths.
+Specifies document paths.
 Wildcards are supported.
 
 ```yaml

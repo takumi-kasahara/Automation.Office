@@ -6,43 +6,47 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Set-DatabaseObjectProperty
+title: Set-PresentationFileProperty
 ---
 
-# Set-DatabaseObjectProperty
+# Set-PresentationFileProperty
 
 ## SYNOPSIS
 
-Sets database file properties.
+Sets presentation file properties.
 
 ## SYNTAX
 
 ### ValuePathSet (Default)
 
 ```
-Set-DatabaseObjectProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
- [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-PresentationFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
 
 ```
-Set-DatabaseObjectProperty [-Path] <string[]> [-InputObject] <psobject> [-Password <securestring>]
- [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-PresentationFileProperty [-Path] <string[]> [-InputObject] <psobject>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
 
 ```
-Set-DatabaseObjectProperty [-InputObject] <psobject> -LiteralPath <string[]>
- [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-PresentationFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
 
 ```
-Set-DatabaseObjectProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
- [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-PresentationFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -52,7 +56,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more databases and updates a file property.
+Opens one or more presentations and updates a file property.
 The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
 Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
 If a target is read-only, the cmdlet throws an exception.
@@ -62,7 +66,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
+Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true
 ```
 
 Sets a single file property.
@@ -70,7 +74,7 @@ Sets a single file property.
 ### EXAMPLE 2
 
 ```powershell
-Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
+Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
 ```
 
 Updates multiple file properties in a single call.
@@ -79,15 +83,15 @@ Updates multiple file properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
+Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
 ```
 
-Updates file properties on a protected database.
+Updates file properties on a protected presentation.
 
 ### EXAMPLE 4
 
 ```powershell
-Set-DatabaseObjectProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
+Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.
@@ -146,7 +150,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies database paths literally.
+Specifies presentation paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -222,9 +226,30 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Password
+### -PasswordToModify
 
-Specifies the password required to open the database.
+Specifies the password required to modify the presentation.
+
+```yaml
+Type: System.Security.SecureString
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PasswordToOpen
+
+Specifies the password required to open the presentation.
 
 ```yaml
 Type: System.Security.SecureString
@@ -245,7 +270,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies database paths.
+Specifies presentation paths.
 Wildcards are supported.
 
 ```yaml
@@ -353,7 +378,7 @@ When `-PassThru` is specified.
 
 ## NOTES
 
-If a database cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.
+If a file cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.
 
 ## RELATED LINKS
 
