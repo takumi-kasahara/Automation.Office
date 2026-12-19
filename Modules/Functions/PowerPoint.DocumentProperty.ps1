@@ -35,7 +35,7 @@ function Get-PresentationProperty {
 
   .EXAMPLE
     ```powershell
-    Get-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title
+    Get-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title
     ```
 
     Gets the built-in `Title` property from a file.
@@ -51,14 +51,14 @@ function Get-PresentationProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Title
+    Get-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Title
     ```
 
     Gets properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Custom -Name MyCustomProperty
+    Get-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Custom -Name MyCustomProperty
     ```
 
     Gets a custom document property.
@@ -184,7 +184,7 @@ function Get-PresentationPropertyValue {
 
   .EXAMPLE
     ```powershell
-    Get-PresentationPropertyValue -Path "$env:TEMP\Presentation.pptx" -Name Title
+    Get-PresentationPropertyValue -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title
     ```
 
   .NOTES
@@ -260,21 +260,21 @@ function Set-PresentationProperty {
 
   .EXAMPLE
     ```powershell
-    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report'
+    Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report'
     ```
 
     Sets the `Title` built-in document property.
 
   .EXAMPLE
     ```powershell
-    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Custom -Name MyProperty -Value 'Custom value'
+    Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Custom -Name MyProperty -Value 'Custom value'
     ```
 
     Sets the `MyProperty` custom document property.
 
   .EXAMPLE
     ```powershell
-    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+    Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
     ```
 
     Updates multiple built-in document properties in a single call.
@@ -282,14 +282,14 @@ function Set-PresentationProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Protected deck' -PasswordToOpen $password
+    Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title -Value 'Protected deck' -PasswordToOpen $password
     ```
 
     Updates a protected presentation.
 
   .EXAMPLE
     ```powershell
-    Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report' -PassThru
+    Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report' -PassThru
     ```
 
     Updates the `Title` built-in document property and returns the updated property object.
@@ -455,7 +455,7 @@ function Remove-PresentationProperty {
 
   .EXAMPLE
     ```powershell
-    Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx"
+    Remove-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx"
     ```
 
     Removes document properties from a file.
@@ -463,14 +463,14 @@ function Remove-PresentationProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
+    Remove-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
     ```
 
     Removes document properties from a protected presentation.
 
   .EXAMPLE
     ```powershell
-    Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -RemoveDocInfoType ppRDIAll
+    Remove-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -RemoveDocInfoType ppRDIAll
     ```
 
     Removes all supported document information categories.

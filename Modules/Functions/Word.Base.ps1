@@ -405,7 +405,7 @@ function Get-DocumentFileProperty {
 
   .EXAMPLE
     ```powershell
-    Get-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name RemovePersonalInformation
+    Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name RemovePersonalInformation
     ```
 
     Gets the `RemovePersonalInformation` file property from a file.
@@ -421,7 +421,7 @@ function Get-DocumentFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-DocumentFileProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
+    Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with a modify password.
@@ -546,14 +546,14 @@ function Set-DocumentFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true
+    Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -561,14 +561,14 @@ function Set-DocumentFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
+    Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
     ```
 
     Updates file properties on a protected document.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
+    Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.

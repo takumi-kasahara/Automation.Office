@@ -45,7 +45,7 @@ Wrapper for `Get-PresentationProperty` that returns only the value of `-Name`.
 ### EXAMPLE 1
 
 ```powershell
-Get-PresentationPropertyValue -Path "$env:TEMP\Presentation.pptx" -Name Title
+Get-PresentationPropertyValue -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title
 ```
 
 ## PARAMETERS

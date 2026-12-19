@@ -44,7 +44,7 @@ Opens one or more Excel workbook files (.xlsx, .xls, .xlsm, .xlsb) through OLE D
 ### EXAMPLE 1
 
 ```powershell
-Get-WorkbookTable -Path "$env:TEMP\Workbook.xlsx"
+Get-WorkbookTable -LiteralPath "$env:TEMP\Workbook.xlsx"
 ```
 
 Gets all tables in the specified Excel workbook file.

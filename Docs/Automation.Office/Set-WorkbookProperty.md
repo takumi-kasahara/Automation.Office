@@ -67,7 +67,7 @@ Use `-Force` to ignore the read-only recommended flag when opening a file.
 ### EXAMPLE 1
 
 ```powershell
-Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report'
+Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report'
 ```
 
 Sets the `Title` built-in document property.
@@ -75,7 +75,7 @@ Sets the `Title` built-in document property.
 ### EXAMPLE 2
 
 ```powershell
-Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyProperty -Value 'Custom value'
+Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Custom -Name MyProperty -Value 'Custom value'
 ```
 
 Sets the `MyProperty` custom document property.
@@ -83,7 +83,7 @@ Sets the `MyProperty` custom document property.
 ### EXAMPLE 3
 
 ```powershell
-Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
 ```
 
 Updates multiple built-in document properties in a single call.
@@ -92,7 +92,7 @@ Updates multiple built-in document properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Protected book' -PasswordToOpen $password -Force
+Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Protected book' -PasswordToOpen $password -Force
 ```
 
 Updates a protected workbook.
@@ -100,7 +100,7 @@ Updates a protected workbook.
 ### EXAMPLE 5
 
 ```powershell
-Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report' -PassThru
+Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report' -PassThru
 ```
 
 Updates the `Title` built-in document property and returns the updated property object.

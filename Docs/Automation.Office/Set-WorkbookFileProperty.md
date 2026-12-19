@@ -67,7 +67,7 @@ Use `-Force` to ignore the read-only recommended flag when opening a file.
 ### EXAMPLE 1
 
 ```powershell
-Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true
+Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true
 ```
 
 Sets a single workbook property.
@@ -75,7 +75,7 @@ Sets a single workbook property.
 ### EXAMPLE 2
 
 ```powershell
-Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
+Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
 ```
 
 Updates multiple workbook properties in a single call.
@@ -84,7 +84,7 @@ Updates multiple workbook properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
+Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
 ```
 
 Updates file properties on a protected workbook.
@@ -92,7 +92,7 @@ Updates file properties on a protected workbook.
 ### EXAMPLE 4
 
 ```powershell
-Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
+Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.

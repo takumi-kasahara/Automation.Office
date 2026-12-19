@@ -45,7 +45,7 @@ Wrapper for `Get-WorkbookProperty` that returns only the value of `-Name`.
 ### EXAMPLE 1
 
 ```powershell
-Get-WorkbookPropertyValue -Path "$env:TEMP\Workbook.xlsx" -Name Title
+Get-WorkbookPropertyValue -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title
 ```
 
 ## PARAMETERS

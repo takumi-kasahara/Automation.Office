@@ -62,7 +62,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
+Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
 ```
 
 Sets a single file property.
@@ -70,7 +70,7 @@ Sets a single file property.
 ### EXAMPLE 2
 
 ```powershell
-Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
+Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
 ```
 
 Updates multiple file properties in a single call.
@@ -79,7 +79,7 @@ Updates multiple file properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
+Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
 ```
 
 Updates file properties on a protected database.
@@ -87,7 +87,7 @@ Updates file properties on a protected database.
 ### EXAMPLE 4
 
 ```powershell
-Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
+Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.

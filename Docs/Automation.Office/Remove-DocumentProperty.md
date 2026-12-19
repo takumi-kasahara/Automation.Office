@@ -49,7 +49,7 @@ Read-only files and read-only documents throw an exception.
 ### EXAMPLE 1
 
 ```powershell
-Remove-DocumentProperty -Path "$env:TEMP\Document.docx"
+Remove-DocumentProperty -LiteralPath "$env:TEMP\Document.docx"
 ```
 
 Removes document properties from a file.
@@ -58,7 +58,7 @@ Removes document properties from a file.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Remove-DocumentProperty -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
+Remove-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password
 ```
 
 Removes document properties from a protected document.
@@ -66,7 +66,7 @@ Removes document properties from a protected document.
 ### EXAMPLE 3
 
 ```powershell
-Remove-DocumentProperty -Path "$env:TEMP\Document.docx" -RemoveDocInfoType wdRDIAll
+Remove-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -RemoveDocInfoType wdRDIAll
 ```
 
 Removes all supported document information categories.

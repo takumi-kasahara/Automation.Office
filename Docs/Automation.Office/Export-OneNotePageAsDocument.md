@@ -41,7 +41,6 @@ The file extension is determined by the -PublishFormat parameter.
 ### EXAMPLE 1
 
 ```powershell
-
 $pageId = New-OneNotePage -SectionId $sectionId
 Export-OneNotePageAsDocument -Id $pageId -Destination $env:TEMP
 ```
@@ -51,7 +50,6 @@ Exports the page as a .one file to $env:TEMP\<pageId>.one.
 ### EXAMPLE 2
 
 ```powershell
-
 Export-OneNotePageAsDocument -Id $pageId -Destination $env:TEMP -PublishFormat pfWord -UseName
 ```
 

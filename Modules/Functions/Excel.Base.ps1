@@ -365,7 +365,7 @@ function Open-WorkbookFile {
         $app.AutomationSecurity = [Microsoft.Office.Core.MsoAutomationSecurity]::msoAutomationSecurityForceDisable
         # https://learn.microsoft.com/en-us/office/vba/api/excel.workbooks.open
         $file = $app.Workbooks.Open(
-          $resolved                  # FileName
+          $resolved                 # FileName
           , [type]::Missing         # UpdateLinks
           , $ReadOnly.IsPresent     # ReadOnly
           , [type]::Missing         # Format
@@ -435,7 +435,7 @@ function Get-WorkbookFileProperty {
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name SaveLinkValues
+    Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name SaveLinkValues
     ```
 
     Gets the `SaveLinkValues` workbook property from a file.
@@ -451,14 +451,14 @@ function Get-WorkbookFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
+    Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
     ```
 
     Gets file properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Depth 2
+    Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Depth 2
     ```
 
     Gets file properties including nested COM object properties up to 2 levels deep.
@@ -587,14 +587,14 @@ function Set-WorkbookFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true
+    Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true
     ```
 
     Sets a single workbook property.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple workbook properties in a single call.
@@ -602,14 +602,14 @@ function Set-WorkbookFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
+    Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
     ```
 
     Updates file properties on a protected workbook.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
+    Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.

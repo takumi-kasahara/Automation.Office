@@ -66,7 +66,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true
+Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true
 ```
 
 Sets a single file property.
@@ -74,7 +74,7 @@ Sets a single file property.
 ### EXAMPLE 2
 
 ```powershell
-Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
+Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
 ```
 
 Updates multiple file properties in a single call.
@@ -83,7 +83,7 @@ Updates multiple file properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
+Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
 ```
 
 Updates file properties on a protected presentation.
@@ -91,7 +91,7 @@ Updates file properties on a protected presentation.
 ### EXAMPLE 4
 
 ```powershell
-Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
+Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.

@@ -48,7 +48,7 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-Get-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final
+Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final
 ```
 
 Gets the `Final` file property from a file.
@@ -66,7 +66,7 @@ Gets file properties from a file protected with an open password.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
+Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
 ```
 
 Gets file properties from a file protected with a modify password.
