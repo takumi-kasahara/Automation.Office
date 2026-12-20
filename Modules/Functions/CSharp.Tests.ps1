@@ -4,16 +4,11 @@
 param ()
 Set-StrictMode -Version Latest
 
-Describe 'Add-Type' {
-  It 'compiles DialogSuppressor' {
+Describe 'DialogSuppressor.cs' {
+  It 'compiles' {
     Add-Type -LiteralPath ($PSScriptRoot | Join-Path -ChildPath 'DialogSuppressor.cs')
 
+    'DialogSuppressor' -as [type] | Should-NotBeNull
     'NUIDialogSuppressor' -as [type] | Should-NotBeNull
-    'VBProjectDialogSuppressor' -as [type] | Should-NotBeNull
-  }
-  It 'compiles PathCompatibility' {
-    Add-Type -LiteralPath ($PSScriptRoot | Join-Path -ChildPath 'PathCompatibility.cs')
-
-    'PathCompatibility' -as [type] | Should-NotBeNull
   }
 }

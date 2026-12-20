@@ -12,13 +12,13 @@ function Start-DialogSuppressor {
     [string]
     $TargetExe
   )
-  $csPath = $PSScriptRoot | Join-Path -ChildPath 'DialogSuppressor.cs'
-  $stopFilePath = $env:TEMP | Join-Path -ChildPath ("NUIDialogSuppressor.$([guid]::NewGuid().ToString('N')).stop")
+  $cs = $PSScriptRoot | Join-Path -ChildPath 'DialogSuppressor.cs'
+  $stopFilePath = $env:TEMP | Join-Path -ChildPath ("DialogSuppressor.$([guid]::NewGuid().ToString('N')).stop")
   $job = Start-Job -ScriptBlock {
     param ()
-    Add-Type -LiteralPath $using:csPath
+    Add-Type -LiteralPath $using:cs
     [NUIDialogSuppressor]::Run($using:stopFilePath, $using:TargetExe)
-    [VBProjectDialogSuppressor]::Run($using:stopFilePath, $using:TargetExe)
+    [DialogSuppressor]::Run($using:stopFilePath, $using:TargetExe)
   }
   $job | Add-Member -MemberType NoteProperty -Name StopFilePath -Value $stopFilePath
   return $job
