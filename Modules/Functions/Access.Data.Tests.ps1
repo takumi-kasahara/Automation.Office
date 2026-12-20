@@ -38,7 +38,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         [SecureString]
         $Password = $null
       )
-      New-DatabaseFile -Path $Path -Password $Password -Force -InitializeDb {
+      New-Database -Path $Path -Password $Password -Force -InitializeDb {
         param (
           [Microsoft.Office.Interop.Access.Dao.Database]
           $Database

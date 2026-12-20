@@ -104,7 +104,7 @@ function Get-PresentationSpeakerNote {
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([SpeakerNotes])]
-  [SuppressMessage('PSReviewUnusedParameter', 'Force', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Force', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [SupportsWildcards()]
@@ -167,7 +167,7 @@ function Get-PresentationSpeakerNote {
       $items |
       ForEach-Object {
         $item = $_
-        Open-PresentationFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-Presentation -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -234,12 +234,12 @@ function Get-PresentationSpeakerNote {
 function Export-PresentationAsFixedFormat {
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([System.IO.FileInfo])]
-  [SuppressMessage('PSReviewUnusedParameter', 'FixedFormatType', Justification = 'Parameter is passed to the COM call inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'FixedFormatIntent', Justification = 'Parameter is passed to the COM call inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'HandoutOrder', Justification = 'Parameter is passed to the COM call inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'OutputType', Justification = 'Parameter is passed to the COM call inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'PrintRangeType', Justification = 'Parameter is passed to the COM call inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'IncludeDocumentProperties', Justification = 'Parameter is passed to the COM call inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'FixedFormatType', Justification = 'Parameter is passed to the COM call inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'FixedFormatIntent', Justification = 'Parameter is passed to the COM call inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'HandoutOrder', Justification = 'Parameter is passed to the COM call inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'OutputType', Justification = 'Parameter is passed to the COM call inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'PrintRangeType', Justification = 'Parameter is passed to the COM call inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'IncludeDocumentProperties', Justification = 'Parameter is passed to the COM call inside the ScriptBlock')]
   param (
     [Alias('FilePath', 'FullName')]
     [Parameter(Mandatory, Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
@@ -282,7 +282,7 @@ function Export-PresentationAsFixedFormat {
       $app = New-PresentationObject
       try {
         # Presentation must be opened in read/write mode because PrintOptions.Ranges.Add() requires it.
-        Open-PresentationFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-Presentation -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Parameter(Mandatory)]
             [Microsoft.Office.Interop.PowerPoint.Presentation]

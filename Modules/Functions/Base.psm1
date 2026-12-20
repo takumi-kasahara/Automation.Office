@@ -16,9 +16,9 @@ function Get-FileProperty {
     $InputObject,
     [string[]]
     $Name,
-    [ValidateRange(1, [int]::MaxValue)]
+    [ValidateRange(0, [int]::MaxValue)]
     [int]
-    $Depth = 1
+    $Depth = 0
   )
   try {
     $activity = 'Processing Object Properties'
@@ -55,7 +55,7 @@ function Get-FileProperty {
         }
         # Some properties can initialize the mail client and block inside the COM getter.
         if ($_.Name -in 'MailEnvelope') {
-          Write-Warning -Message "$($displayName): Skipped because accessing it can block automation."
+          Write-Verbose -Message "$($displayName): Skipped because accessing it can block automation."
           return
         }
         Write-Progress -Activity $activity -Status "Processing: $displayName"
@@ -109,7 +109,8 @@ function Get-FileProperty {
             Get-RecursiveFileProperty -TargetObject $_ -RemainingDepth ($RemainingDepth - 1) -ParentName "$displayName[$i]"
             $i++
           }
-          $psobject | Add-Member -MemberType NoteProperty -Name $_.Name -Value $value
+          $psobject | Add-Member -MemberType NoteProperty -Name $_.Name -Value @($value)
+          $psobject | Add-Member -MemberType ScriptMethod -Name 'GetEnumerator' -Value { @($value).GetEnumerator() }.GetNewClosure()
           return
         }
         $child = Get-RecursiveFileProperty -TargetObject $value -RemainingDepth ($RemainingDepth - 1) -ParentName $displayName
@@ -137,6 +138,7 @@ function Get-FileProperty {
 }
 function Set-FileProperty {
   [CmdletBinding()]
+  [OutputType([bool])]
   [SuppressMessage('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Function sets properties on a COM object, which is the intended purpose of the utility')]
   param (
     [Parameter(Mandatory)]
@@ -147,38 +149,42 @@ function Set-FileProperty {
     $Properties
   )
   try {
-    $Properties.PSObject.Properties |
+    $result = $Properties.PSObject.Properties |
     ForEach-Object {
       $propertyInfo = $InputObject.GetType().GetProperty($_.Name)
       if ($propertyInfo) {
         if (-not $propertyInfo.CanWrite) {
           Write-Warning -Message "$($_.Name) is read-only."
-          return
+          return $false
         }
         $type = $propertyInfo.PropertyType
       } else {
         $property = $InputObject.PSObject.Properties | Where-Object -Property Name -Value $_.Name -EQ | Select-Object -First 1
         if (-not $property) {
           throw [InvalidOperationException] "Property $($_.Name) does not exist."
-          return
+          return $false
         }
         if (-not $property.IsSettable) {
           Write-Warning -Message "$($_.Name) is read-only."
-          return
+          return $false
         }
         $type = [type]$property.TypeNameOfValue
       }
-      if ($type.IsPrimitive -or $type.IsEnum -or $type -eq [datetime]) {
+      Write-Verbose -Message "Setting property $($_.Name) of type $type"
+      if ($type.IsPrimitive -or $type.IsEnum -or $type -in [datetime], [string], [object]) {
         if ($InputObject.$($_.Name) -eq $_.Value) {
-          return
+          return $false
         }
         try {
           [__ComObject].InvokeMember($_.Name, [BindingFlags]::SetProperty, $null, $InputObject, $_.Value)
+          return $true
         } catch {
           Write-Warning -Message "$($_.Name)`t$($_.Exception.Message)"
+          return $false
         }
       }
-    } | Out-Host
+    }
+    return $result -contains $true
   } finally {
     Get-Variable |
     Where-Object -Property Value -Is [__ComObject] |

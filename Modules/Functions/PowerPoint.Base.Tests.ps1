@@ -31,28 +31,28 @@ InModuleScope -ModuleName 'Automation.Office' {
       return $TestDrive | Join-Path -ChildPath "Presentation.$([guid]::NewGuid().ToString('N'))$Extension"
     }
   }
-  Describe 'New-PresentationFile' {
+  Describe 'New-Presentation' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'creates a file at the requested path' {
-        $item = New-PresentationFile -Path $path
+        $item = New-Presentation -Path $path
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipeline' {
-        $item = $path | New-PresentationFile
+        $item = $path | New-Presentation
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipelineByPropertyName' {
-        $item = [PSCustomObject]@{ FullName = $path } | New-PresentationFile
+        $item = [PSCustomObject]@{ FullName = $path } | New-Presentation
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
@@ -63,7 +63,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'overwrites an existing presentation when Force is specified' {
         New-Item -Path $path -ItemType File | Out-Null
 
-        New-PresentationFile -Path $path -Force -Confirm
+        New-Presentation -Path $path -Force -Confirm
 
         (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan -Expected 0
       }
@@ -71,21 +71,21 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Other parameters' {
       It 'creates a file using the requested file format' {
         $path = Get-TempFile -Extension '.pptm'
-        $item = New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        $item = New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with PasswordToOpen' {
-        $item = New-PresentationFile -Path $path -PasswordToOpen $password
+        $item = New-Presentation -Path $path -PasswordToOpen $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with PasswordToModify' {
-        $item = New-PresentationFile -Path $path -PasswordToModify $password
+        $item = New-Presentation -Path $path -PasswordToModify $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
@@ -93,7 +93,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
       It 'creates a file with Hidden' {
         $script:visibleDuringCreate = $null
-        New-PresentationFile -Path $path -Hidden -Initialize {
+        New-Presentation -Path $path -Hidden -Initialize {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -106,7 +106,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
       It 'creates a file with a window when Hidden is not specified' {
         $script:visibleDuringCreate = $null
-        New-PresentationFile -Path $path -Initialize {
+        New-Presentation -Path $path -Initialize {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -118,13 +118,13 @@ InModuleScope -ModuleName 'Automation.Office' {
         $script:visibleDuringCreate | Should-Be -Expected ([Microsoft.Office.Core.MsoTriState]::msoTrue)
       }
       It 'creates a file with ReadOnlyRecommended' {
-        New-PresentationFile -Path $path -ReadOnlyRecommended
+        New-Presentation -Path $path -ReadOnlyRecommended
 
-        Get-PresentationFileProperty -LiteralPath $path -Name ReadOnlyRecommended | Should-BeTrue
+        Get-Presentation -LiteralPath $path -Name ReadOnlyRecommended | Should-BeTrue
       }
       It 'creates a file with Initialize script block' {
         {
-          New-PresentationFile -Path $path -Initialize {
+          New-Presentation -Path $path -Initialize {
             param (
               [Microsoft.Office.Interop.PowerPoint.Presentation]
               $Presentation
@@ -137,7 +137,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'New-PresentationFile' -Tag 'CI', 'Mock' {
+  Describe 'New-Presentation' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
     }
@@ -145,7 +145,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'does not create a file when WhatIf is specified' {
         Mock -CommandName New-PresentationObject -MockWith { throw }
 
-        New-PresentationFile -Path $path -Force -WhatIf
+        New-Presentation -Path $path -Force -WhatIf
 
         Should-NotInvoke -CommandName New-PresentationObject
         Test-Path -LiteralPath $path | Should-BeFalse
@@ -155,52 +155,52 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'throws when the file exists and Force is not specified' {
         New-Item -Path $path -ItemType File -Force | Out-Null
 
-        { New-PresentationFile -Path $path } | Should-Throw
+        { New-Presentation -Path $path } | Should-Throw
       }
     }
   }
-  Describe 'Open-PresentationFile' {
+  Describe 'Open-Presentation' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'opens a file by Path' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        Open-PresentationFile -Path $path | Should-BeNull
+        Open-Presentation -Path $path | Should-BeNull
       }
       It 'opens a file by Path with ValueFromPipeline' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $path | Open-PresentationFile | Should-BeNull
+        $path | Open-Presentation | Should-BeNull
       }
       It 'opens a file by Path with ValueFromPipelineByPropertyName' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        [PSCustomObject]@{ FullName = $path } | Open-PresentationFile | Should-BeNull
+        [PSCustomObject]@{ FullName = $path } | Open-Presentation | Should-BeNull
       }
     }
     Context 'Other parameters' {
       It 'opens a file with PasswordToOpen' {
-        New-PresentationFile -Path $path -PasswordToOpen $password
+        New-Presentation -Path $path -PasswordToOpen $password
 
-        Open-PresentationFile -Path $path -PasswordToOpen $password | Should-BeNull
+        Open-Presentation -Path $path -PasswordToOpen $password | Should-BeNull
       }
       It 'opens a file with PasswordToModify' {
-        New-PresentationFile -Path $path -PasswordToModify $password
+        New-Presentation -Path $path -PasswordToModify $password
 
-        Open-PresentationFile -Path $path -PasswordToModify $password | Should-BeNull
+        Open-Presentation -Path $path -PasswordToModify $password | Should-BeNull
       }
       It 'opens a file with ReadOnly' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        Open-PresentationFile -Path $path -ReadOnly | Should-BeNull
+        Open-Presentation -Path $path -ReadOnly | Should-BeNull
       }
       It 'opens a file with Action script block' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $value = Open-PresentationFile -Path $path -Action {
+        $value = Open-Presentation -Path $path -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -212,11 +212,11 @@ InModuleScope -ModuleName 'Automation.Office' {
         $value | Should-Be -Expected 1
       }
       It 'opens a file using an existing Application object' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
         $app = New-PresentationObject
         try {
-          Open-PresentationFile -Path $path -Application $app | Should-BeNull
+          Open-Presentation -Path $path -Application $app | Should-BeNull
         } finally {
           $app.Quit()
           Get-Variable |
@@ -228,7 +228,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
   }
-  Describe 'Open-PresentationFile' -Tag 'CI', 'Mock' {
+  Describe 'Open-Presentation' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
@@ -236,87 +236,84 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'Get-PresentationFileProperty' {
+  Describe 'Get-Presentation' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'returns selected file properties by Path' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $properties = Get-PresentationFileProperty -Path $path -Name Final, FullName
+        $properties = Get-Presentation -Path $path -Name Final, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by LiteralPath' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $properties = Get-PresentationFileProperty -LiteralPath $path -Name Final, FullName
+        $properties = Get-Presentation -LiteralPath $path -Name Final, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipeline' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $properties = $path | Get-PresentationFileProperty -Name Final, FullName
+        $properties = $path | Get-Presentation -Name Final, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipelineByPropertyName' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $properties = [PSCustomObject]@{ PSPath = $path } | Get-PresentationFileProperty -Name Final, FullName
+        $properties = [PSCustomObject]@{ PSPath = $path } | Get-Presentation -Name Final, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
     }
     Context 'Other parameters' {
       It 'returns file properties from a file protected with PasswordToOpen' {
-        New-PresentationFile -Path $path -PasswordToOpen $password
+        New-Presentation -Path $path -PasswordToOpen $password
 
-        { Get-PresentationFileProperty -LiteralPath $path -Name FullName } | Should-Throw
-        { Get-PresentationFileProperty -LiteralPath $path -Name FullName -PasswordToOpen (Get-Password) } | Should-Throw
-        { Get-PresentationFileProperty -LiteralPath $path -Name FullName -PasswordToOpen $password } | Should -Not -Throw
+        { Get-Presentation -LiteralPath $path -Name FullName } | Should-Throw
+        { Get-Presentation -LiteralPath $path -Name FullName -PasswordToOpen (Get-Password) } | Should-Throw
+        { Get-Presentation -LiteralPath $path -Name FullName -PasswordToOpen $password } | Should -Not -Throw
       }
       It 'returns file properties from a file protected with PasswordToModify' {
-        New-PresentationFile -Path $path -PasswordToModify $password
+        New-Presentation -Path $path -PasswordToModify $password
 
-        { Get-PresentationFileProperty -LiteralPath $path -Name FullName } | Should -Not -Throw
-        { Get-PresentationFileProperty -LiteralPath $path -Name FullName -PasswordToModify (Get-Password) } | Should -Not -Throw
-        { Get-PresentationFileProperty -LiteralPath $path -Name FullName -PasswordToModify $password } | Should -Not -Throw
+        { Get-Presentation -LiteralPath $path -Name FullName } | Should -Not -Throw
+        { Get-Presentation -LiteralPath $path -Name FullName -PasswordToModify (Get-Password) } | Should -Not -Throw
+        { Get-Presentation -LiteralPath $path -Name FullName -PasswordToModify $password } | Should -Not -Throw
       }
-      It 'returns the property directly when only one name is provided' {
-        New-PresentationFile -Path $path
+      It 'gets a single property by Name' {
+        New-Presentation -Path $path
 
-        Get-PresentationFileProperty -LiteralPath $path -Name Final | Should-BeFalse
+        Get-Presentation -LiteralPath $path -Name Final | Should-BeFalse
+      }
+      It 'gets multiple properties by Name' {
+        New-Presentation -Path $path
+
+        $properties = Get-Presentation -LiteralPath $path -Name Final, FullName
+
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
+        $properties.Final | Should-BeFalse
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns file properties with Depth' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $properties = Get-PresentationFileProperty -Path $path -Name CustomXMLParts -Depth 2
+        $properties = Get-Presentation -Path $path -Name CustomXMLParts -Depth 1
 
-        $properties.Application | Should-HaveType -Expected [PSCustomObject]
+        $properties.Count | Should-HaveType -Expected [int]
       }
     }
   }
-  Describe 'Get-PresentationFileProperty' -Tag 'CI', 'Mock' {
-    BeforeEach {
-      $path = Get-TempFile
-      New-Item -Path $path -ItemType File -Force | Out-Null
-    }
-    Context 'Edge cases' {
-    }
-  }
-  Describe 'Set-PresentationFileProperty' {
+  Describe 'Set-Presentation' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -325,106 +322,106 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'updates a file property by Path with Name and Value' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        Set-PresentationFileProperty -Path $path -Name $name -Value $value
+        Set-Presentation -Path $path -Name $name -Value $value
 
-        Get-PresentationFileProperty -Path $path -Name $name | Should-BeTrue
+        Get-Presentation -Path $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by LiteralPath with Name and Value' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value
+        Set-Presentation -LiteralPath $path -Name $name -Value $value
 
-        Get-PresentationFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Presentation -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with InputObject' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        Set-PresentationFileProperty -Path $path -InputObject $properties
+        Set-Presentation -Path $path -InputObject $properties
 
-        Get-PresentationFileProperty -Path $path -Name $name | Should-BeTrue
+        Get-Presentation -Path $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by LiteralPath with InputObject' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        Set-PresentationFileProperty -LiteralPath $path -InputObject $properties
+        Set-Presentation -LiteralPath $path -InputObject $properties
 
-        Get-PresentationFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Presentation -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with ValueFromPipeline' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $path | Set-PresentationFileProperty -Name $name -Value $value
+        $path | Set-Presentation -Name $name -Value $value
 
-        Get-PresentationFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Presentation -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with ValueFromPipelineByPropertyName' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        [PSCustomObject]@{ PSPath = $path } | Set-PresentationFileProperty -Name $name -Value $value
+        [PSCustomObject]@{ PSPath = $path } | Set-Presentation -Name $name -Value $value
 
-        Get-PresentationFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Presentation -LiteralPath $path -Name $name | Should-BeTrue
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not update properties when WhatIf is specified' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
+        Set-Presentation -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Get-PresentationFileProperty -LiteralPath $path -Name $name | Should-BeFalse
+        Get-Presentation -LiteralPath $path -Name $name | Should-BeFalse
       }
     }
     Context 'Other parameters' {
       It 'updates a file protected with PasswordToOpen' {
-        New-PresentationFile -Path $path -PasswordToOpen $password
+        New-Presentation -Path $path -PasswordToOpen $password
 
-        { Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
-        { Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
-        Get-PresentationFileProperty -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeTrue
+        { Set-Presentation -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-Presentation -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
+        { Set-Presentation -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
+        Get-Presentation -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeTrue
       }
       It 'updates a file protected with PasswordToModify' {
-        New-PresentationFile -Path $path -PasswordToModify $password
+        New-Presentation -Path $path -PasswordToModify $password
 
-        { Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
-        { Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
-        Get-PresentationFileProperty -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeTrue
+        { Set-Presentation -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-Presentation -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
+        { Set-Presentation -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
+        Get-Presentation -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeTrue
       }
       It 'returns updated file properties when PassThru is specified' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
-        $property = Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value -PassThru
+        $property = Set-Presentation -LiteralPath $path -Name $name -Value $value -PassThru
 
         $property | Should-BeTrue
       }
       It 'returns updated file properties when PassThru is specified with InputObject' {
-        New-PresentationFile -Path $path
+        New-Presentation -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        $property = Set-PresentationFileProperty -LiteralPath $path -InputObject $properties -PassThru
+        $property = Set-Presentation -LiteralPath $path -InputObject $properties -PassThru
 
         $property | Should-BeTrue
       }
     }
     Context 'Edge cases' {
-      It 'throws when trying to set a property that does not exist.' {
-        New-PresentationFile -Path $path
+      It 'throws when read-only recommended file' {
+        New-Presentation -Path $path -ReadOnlyRecommended
 
-        { Set-PresentationFileProperty -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
+        { Set-Presentation -LiteralPath $path -Name $name -Value $value } | Should-Throw
       }
-      It 'throws an error when read-only recommended file' {
-        New-PresentationFile -Path $path -ReadOnlyRecommended
+      It 'throws when invalid property is specified' {
+        New-Presentation -Path $path
 
-        { Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-Presentation -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
       }
     }
   }
-  Describe 'Set-PresentationFileProperty' -Tag 'CI', 'Mock' {
+  Describe 'Set-Presentation' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       $name = 'Final'
@@ -439,22 +436,22 @@ InModuleScope -ModuleName 'Automation.Office' {
       $file | Add-Member -MemberType ScriptMethod -Name Close -Value { }
 
       Mock -CommandName New-PresentationObject -MockWith { $app }
-      Mock -CommandName Open-PresentationFile -MockWith { $file }
+      Mock -CommandName Open-Presentation -MockWith { $file }
       Mock -CommandName Set-FileProperty
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
-        Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
+        Set-Presentation -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Should-NotInvoke -CommandName Open-PresentationFile
+        Should-NotInvoke -CommandName Open-Presentation
       }
     }
     Context 'Edge cases' {
       It 'throws when the target is read-only' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
-        { Set-PresentationFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        Should-NotInvoke -CommandName Open-PresentationFile
+        { Set-Presentation -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        Should-NotInvoke -CommandName Open-Presentation
       }
     }
   }

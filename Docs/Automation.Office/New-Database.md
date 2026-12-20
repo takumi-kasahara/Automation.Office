@@ -6,24 +6,23 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: New-PresentationFile
+title: New-Database
 ---
 
-# New-PresentationFile
+# New-Database
 
 ## SYNOPSIS
 
-Creates a new PowerPoint presentation file.
+Creates a new Access database file.
 
 ## SYNTAX
 
 ### __AllParameterSets
 
 ```
-New-PresentationFile [-Path] <string> [-FileFormat <PpSaveAsFileType>]
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-ReadOnlyRecommended] [-Force]
- [-Hidden] [-RemovePersonalInformation] [-Initialize <scriptblock>] [-WhatIf] [-Confirm]
- [<CommonParameters>]
+New-Database [-Path] <string> [-FileFormat <AcNewDatabaseFormat>] [-Password <securestring>]
+ [-Force] [-RemovePersonalInformation] [-InitializeDb <scriptblock>]
+ [-InitializeProject <scriptblock>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -33,7 +32,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Creates a file at the specified path by automating PowerPoint through COM.
+Creates a database at the specified path by automating Access through COM.
 If the destination file already exists, the command stops unless `-Force` is specified.
 
 ## EXAMPLES
@@ -41,24 +40,24 @@ If the destination file already exists, the command stops unless `-Force` is spe
 ### EXAMPLE 1
 
 ```powershell
-New-PresentationFile -Path "$env:TEMP\Presentation.pptx"
+New-Database -Path "$env:TEMP\Database.accdb"
 ```
 
-Creates a new presentation.
+Creates a new database in the temporary directory.
 
 ### EXAMPLE 2
 
 ```powershell
-New-PresentationFile -Path "$env:TEMP\Presentation.pptm" -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
+New-Database -Path "$env:TEMP\Database.mdb" -FileFormat acNewDatabaseFormatAccess2000 -Force
 ```
 
-Creates or overwrites a macro-enabled presentation.
+Creates or overwrites a legacy Access database.
 
 ### EXAMPLE 3
 
 ```powershell
 $password = Read-Host -AsSecureString
-New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
+New-Database -Path "$env:TEMP\Database.accdb" -Password $password
 ```
 
 Creates a file protected with an open password.
@@ -66,29 +65,32 @@ Creates a file protected with an open password.
 ### EXAMPLE 4
 
 ```powershell
-New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -Hidden
+New-Database -Path "$env:TEMP\Database.accdb" -RemovePersonalInformation
 ```
 
-Creates a presentation without displaying a PowerPoint window.
+Creates a new database and removes personal information from a file.
 
 ### EXAMPLE 5
 
 ```powershell
-New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -ReadOnlyRecommended
+New-Database -Path "$env:TEMP\Database.accdb" -InitializeDb {
+  param ($Database)
+  $Database.Execute('CREATE TABLE Employees (Id INTEGER, Name TEXT(255))')
+}
 ```
 
-Creates a file that recommends opening as read-only.
+Creates a database and creates a table using DAO.
 
 ### EXAMPLE 6
 
 ```powershell
-New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -Initialize {
-  param ($Presentation)
-  $Presentation.Slides.Add(1, [Microsoft.Office.Interop.PowerPoint.PpSlideLayout]::ppLayoutTitleOnly) | Out-Null
+New-Database -Path "$env:TEMP\Database.accdb" -InitializeProject {
+  param ($Project)
+  return $Project.Connection
 }
 ```
 
-Creates a presentation and adds a title slide.
+Returns the connection string of the new database project.
 
 ## PARAMETERS
 
@@ -116,12 +118,12 @@ HelpMessage: ''
 
 ### -FileFormat
 
-Specifies the PowerPoint file format used when saving the presentation.
-The default value is `ppSaveAsOpenXMLPresentation`.
+Specifies the Access file format used when creating the database.
+The default value is `acNewDatabaseFormatUserDefault`.
 
 ```yaml
-Type: Microsoft.Office.Interop.PowerPoint.PpSaveAsFileType
-DefaultValue: ppSaveAsOpenXMLPresentation
+Type: Microsoft.Office.Interop.Access.AcNewDatabaseFormat
+DefaultValue: acNewDatabaseFormatUserDefault
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -139,7 +141,6 @@ HelpMessage: ''
 ### -Force
 
 Overwrites an existing file at `-Path`.
-
 Without this switch, the cmdlet stops when the destination file already exists.
 
 ```yaml
@@ -159,32 +160,10 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Hidden
+### -InitializeDb
 
-Creates the presentation without a window.
-When specified, the presentation is created without a document window and PowerPoint stays hidden.
-
-```yaml
-Type: System.Management.Automation.SwitchParameter
-DefaultValue: False
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -Initialize
-
-Specifies a script block to initialize the presentation before saving.
-The script block receives the presentation object as its first argument.
+Specifies a script block to initialize the database before saving.
+The script block receives the DAO database object as its first argument.
 
 ```yaml
 Type: System.Management.Automation.ScriptBlock
@@ -203,12 +182,13 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -PasswordToModify
+### -InitializeProject
 
-Specifies the password required to modify the presentation.
+Specifies a script block to initialize the database project before saving.
+The script block receives the CurrentProject object as its first argument.
 
 ```yaml
-Type: System.Security.SecureString
+Type: System.Management.Automation.ScriptBlock
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -224,9 +204,9 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -PasswordToOpen
+### -Password
 
-Specifies the password required to open the presentation.
+Specifies the password required to open the database.
 
 ```yaml
 Type: System.Security.SecureString
@@ -247,7 +227,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies the destination path of the presentation file to create.
+Specifies the destination path of the database file to create.
 This parameter does not support wildcards because it represents a new file path.
 
 ```yaml
@@ -268,31 +248,9 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -ReadOnlyRecommended
-
-Saves the presentation with the read-only recommended flag set.
-When this switch is specified, PowerPoint recommends that users open the presentation as read-only.
-
-```yaml
-Type: System.Management.Automation.SwitchParameter
-DefaultValue: False
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
 ### -RemovePersonalInformation
 
-Removes personal information from the new presentation file.
+Removes personal information from the new database file.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -350,9 +308,12 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.IO.FileInfo
 
-Returns the created presentation.
+{{ Fill in the Description }}
 
 ## NOTES
+
+The -Password and -RemovePersonalInformation parameters cannot be specified together.
+Setting RemovePersonalInformation triggers a save operation that displays a password dialog.
 
 ## RELATED LINKS
 

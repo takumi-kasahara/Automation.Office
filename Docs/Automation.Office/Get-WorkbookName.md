@@ -1,34 +1,32 @@
 ---
 document type: cmdlet
 external help file: Automation.Office-Help.xml
-HelpUri: ''
+HelpUri: https://learn.microsoft.com/en-us/office/vba/api/excel.names
 Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Get-DatabaseFileProperty
+title: Get-WorkbookName
 ---
 
-# Get-DatabaseFileProperty
+# Get-WorkbookName
 
 ## SYNOPSIS
 
-Gets database file properties.
+Gets defined name properties from a workbook.
 
 ## SYNTAX
 
 ### PathSet (Default)
 
 ```
-Get-DatabaseFileProperty [-Path] <string[]> [[-Name] <string[]>] [-Password <securestring>]
- [-Depth <int>] [<CommonParameters>]
+Get-WorkbookName [-Path] <string[]> [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-DatabaseFileProperty [[-Name] <string[]>] -LiteralPath <string[]> [-Password <securestring>]
- [-Depth <int>] [<CommonParameters>]
+Get-WorkbookName -LiteralPath <string[]> [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -38,38 +36,52 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more databases and returns database file properties as a `PSCustomObject`.
-Some properties are skipped with a warning at every depth because their getters can block automation.
+Opens one or more workbooks and returns items from the workbook's `Names` collection as `PSCustomObject` objects.
+Each returned object represents a defined name in the workbook.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 
 ```powershell
-Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
+Get-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx"
 ```
 
-Gets the `RemovePersonalInformation` file property from a database.
+Gets all defined names from a file.
 
 ### EXAMPLE 2
 
 ```powershell
-$password = Read-Host -AsSecureString
-Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
+Get-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -Name MyName
 ```
 
-Gets file properties from a file protected with a password.
+Gets the defined name named `MyName` from a file.
+
+### EXAMPLE 3
+
+```powershell
+$password = Read-Host -AsSecureString
+Get-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name MyName
+```
+
+Gets a defined name from a file protected with an open password.
+
+```powershell
+$password = Read-Host -AsSecureString
+Get-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name MyName
+```
+
+Gets a defined name from a file protected with an open password.
 
 ## PARAMETERS
 
 ### -Depth
 
 Specifies the number of nested COM object levels to retrieve.
-The default value is `1`.
 
 ```yaml
 Type: System.Int32
-DefaultValue: 1
+DefaultValue: 0
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -86,7 +98,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies database paths literally.
+Specifies workbook paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -108,19 +120,18 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Name
+### -PasswordToModify
 
-Filters returned properties by name.
-If not specified, all file properties are returned.
+Specifies the password required to modify the workbook.
 
 ```yaml
-Type: System.String[]
+Type: System.Security.SecureString
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
   - Name: (All)
-    Position: 1
+    Position: Named
     IsRequired: false
     ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
@@ -130,9 +141,9 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Password
+### -PasswordToOpen
 
-Specifies the password required to open the database.
+Specifies the password required to open the workbook.
 
 ```yaml
 Type: System.Security.SecureString
@@ -153,7 +164,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies database paths.
+Specifies workbook paths.
 Wildcards are supported.
 
 ```yaml
@@ -190,12 +201,12 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-Each NoteProperty corresponds to a file property.
+{{ Fill in the Description }}
 
 ## NOTES
 
-If a database cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
+If a file cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
 
 ## RELATED LINKS
 
-{{ Fill in the related links here }}
+- [](https://learn.microsoft.com/en-us/office/vba/api/excel.names)

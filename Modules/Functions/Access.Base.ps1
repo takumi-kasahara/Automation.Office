@@ -64,7 +64,7 @@ function Get-AccessVersionInfo {
   param ()
   (New-DatabaseObject).Path | Join-Path -ChildPath 'ACCESS.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
 }
-function New-DatabaseFile {
+function New-Database {
   <#
   .SYNOPSIS
     Creates a new Access database file.
@@ -101,14 +101,14 @@ function New-DatabaseFile {
 
   .EXAMPLE
     ```powershell
-    New-DatabaseFile -Path "$env:TEMP\Database.accdb"
+    New-Database -Path "$env:TEMP\Database.accdb"
     ```
 
     Creates a new database in the temporary directory.
 
   .EXAMPLE
     ```powershell
-    New-DatabaseFile -Path "$env:TEMP\Database.mdb" -FileFormat acNewDatabaseFormatAccess2000 -Force
+    New-Database -Path "$env:TEMP\Database.mdb" -FileFormat acNewDatabaseFormatAccess2000 -Force
     ```
 
     Creates or overwrites a legacy Access database.
@@ -116,21 +116,21 @@ function New-DatabaseFile {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    New-DatabaseFile -Path "$env:TEMP\Database.accdb" -Password $password
+    New-Database -Path "$env:TEMP\Database.accdb" -Password $password
     ```
 
     Creates a file protected with an open password.
 
   .EXAMPLE
     ```powershell
-    New-DatabaseFile -Path "$env:TEMP\Database.accdb" -RemovePersonalInformation
+    New-Database -Path "$env:TEMP\Database.accdb" -RemovePersonalInformation
     ```
 
     Creates a new database and removes personal information from a file.
 
   .EXAMPLE
     ```powershell
-    New-DatabaseFile -Path "$env:TEMP\Database.accdb" -InitializeDb {
+    New-Database -Path "$env:TEMP\Database.accdb" -InitializeDb {
       param ($Database)
       $Database.Execute('CREATE TABLE Employees (Id INTEGER, Name TEXT(255))')
     }
@@ -140,7 +140,7 @@ function New-DatabaseFile {
 
   .EXAMPLE
     ```powershell
-    New-DatabaseFile -Path "$env:TEMP\Database.accdb" -InitializeProject {
+    New-Database -Path "$env:TEMP\Database.accdb" -InitializeProject {
       param ($Project)
       return $Project.Connection
     }
@@ -260,7 +260,7 @@ function New-DatabaseFile {
     }
   }
 }
-function Open-DatabaseFile {
+function Open-Database {
   <#
   .SYNOPSIS
     Opens an Access database file.
@@ -291,14 +291,14 @@ function Open-DatabaseFile {
 
   .EXAMPLE
     ```powershell
-    Open-DatabaseFile -Path "$env:TEMP\Database.accdb"
+    Open-Database -Path "$env:TEMP\Database.accdb"
     ```
 
     Opens a database and returns the CurrentProject object.
 
   .EXAMPLE
     ```powershell
-    Open-DatabaseFile -Path "$env:TEMP\Database.accdb" -ActionDb {
+    Open-Database -Path "$env:TEMP\Database.accdb" -ActionDb {
       param ($Database)
       $Database.Execute('CREATE TABLE Employees (Id INTEGER, Name TEXT(255))')
     }
@@ -308,16 +308,13 @@ function Open-DatabaseFile {
 
   .EXAMPLE
     ```powershell
-    Open-DatabaseFile -Path "$env:TEMP\Database.accdb" -ActionProject {
+    Open-Database -Path "$env:TEMP\Database.accdb" -ActionProject {
       param ($Project)
       return $Project.Connection
     }
     ```
 
     Opens a database and returns the connection string.
-
-  .OUTPUTS
-    System.__ComObject
 
   .NOTES
     If neither ActionDb nor ActionProject is specified, do not return anything.
@@ -405,7 +402,7 @@ function Open-DatabaseFile {
     }
   }
 }
-function Get-DatabaseFileProperty {
+function Get-Database {
   <#
   .SYNOPSIS
     Gets database file properties.
@@ -428,11 +425,10 @@ function Get-DatabaseFileProperty {
 
   .PARAMETER Depth
     Specifies the number of nested COM object levels to retrieve.
-    The default value is `1`.
 
   .EXAMPLE
     ```powershell
-    Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
+    Get-Database -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
     ```
 
     Gets the `RemovePersonalInformation` file property from a database.
@@ -440,7 +436,7 @@ function Get-DatabaseFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
+    Get-Database -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with a password.
@@ -467,9 +463,9 @@ function Get-DatabaseFileProperty {
     $Name,
     [SecureString]
     $Password = $null,
-    [ValidateRange(1, [int]::MaxValue)]
+    [ValidateRange(0, [int]::MaxValue)]
     [int]
-    $Depth = 1
+    $Depth = 0
   )
   begin {
     $app = New-DatabaseObject
@@ -486,7 +482,7 @@ function Get-DatabaseFileProperty {
       }
       $items |
       ForEach-Object {
-        Open-DatabaseFile -Application $app -Path $_.FullName -Password $Password
+        Open-Database -Application $app -Path $_.FullName -Password $Password
         try {
           return Get-FileProperty -InputObject $app.CurrentProject -Name $Name -Depth $Depth
         } finally {
@@ -522,7 +518,7 @@ function Get-DatabaseFileProperty {
     }
   }
 }
-function Set-DatabaseFileProperty {
+function Set-Database {
   <#
   .SYNOPSIS
     Sets database file properties.
@@ -557,14 +553,14 @@ function Set-DatabaseFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
+    Set-Database -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
+    Set-Database -LiteralPath "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -572,14 +568,14 @@ function Set-DatabaseFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
+    Set-Database -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
     ```
 
     Updates file properties on a protected database.
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
+    Set-Database -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -651,14 +647,14 @@ function Set-DatabaseFileProperty {
             "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
           }
         }
-        if (-not $PSCmdlet.ShouldProcess($target, 'Set FileProperty')) {
+        if (-not $PSCmdlet.ShouldProcess($target, 'Set ')) {
           return
         }
         if ($item.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-DatabaseFile -Application $app -Path $item.FullName -Password $Password
+        Open-Database -Application $app -Path $item.FullName -Password $Password
         try {
           Set-FileProperty -InputObject $app.CurrentProject -Properties $properties
           if ($PassThru) {
@@ -870,7 +866,7 @@ function Export-Database {
     }
     $app = New-DatabaseObject
     try {
-      Open-DatabaseFile -Application $app -Path $resolved -Password $Password
+      Open-Database -Application $app -Path $resolved -Password $Password
       try {
         switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
           'TextSet' {
@@ -1073,7 +1069,7 @@ function Import-Database {
     }
     $app = New-DatabaseObject
     try {
-      Open-DatabaseFile -Application $app -Path $resolved -Password $Password
+      Open-Database -Application $app -Path $resolved -Password $Password
       try {
         switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
           'TextSet' {

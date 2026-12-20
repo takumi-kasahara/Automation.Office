@@ -67,9 +67,6 @@ function Get-DatabaseTable {
     ```
 
     Gets all tables from a password-protected database.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([PSCustomObject])]
@@ -303,9 +300,6 @@ function Get-DatabaseView {
     ```
 
     Gets views from a password-protected database.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([PSCustomObject])]

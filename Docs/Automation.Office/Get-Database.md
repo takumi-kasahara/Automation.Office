@@ -6,22 +6,29 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Open-DatabaseFile
+title: Get-Database
 ---
 
-# Open-DatabaseFile
+# Get-Database
 
 ## SYNOPSIS
 
-Opens an Access database file.
+Gets database file properties.
 
 ## SYNTAX
 
-### __AllParameterSets
+### PathSet (Default)
 
 ```
-Open-DatabaseFile [-Path] <string> [-Application <__ComObject>] [-Password <securestring>]
- [-ActionDb <scriptblock>] [-ActionProject <scriptblock>] [<CommonParameters>]
+Get-Database [-Path] <string[]> [[-Name] <string[]>] [-Password <securestring>]
+ [-Depth <int>] [<CommonParameters>]
+```
+
+### LiteralPathSet
+
+```
+Get-Database [[-Name] <string[]>] -LiteralPath <string[]> [-Password <securestring>]
+ [-Depth <int>] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -31,51 +38,37 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens a database file by automating Access through COM.
+Opens one or more databases and returns database file properties as a `PSCustomObject`.
+Some properties are skipped with a warning at every depth because their getters can block automation.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 
 ```powershell
-Open-DatabaseFile -Path "$env:TEMP\Database.accdb"
+Get-Database -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
 ```
 
-Opens a database and returns the CurrentProject object.
+Gets the `RemovePersonalInformation` file property from a database.
 
 ### EXAMPLE 2
 
 ```powershell
-Open-DatabaseFile -Path "$env:TEMP\Database.accdb" -ActionDb {
-  param ($Database)
-  $Database.Execute('CREATE TABLE Employees (Id INTEGER, Name TEXT(255))')
-}
+$password = Read-Host -AsSecureString
+Get-Database -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
 ```
 
-Opens a database, creates a table using DAO, and closes the database.
-
-### EXAMPLE 3
-
-```powershell
-Open-DatabaseFile -Path "$env:TEMP\Database.accdb" -ActionProject {
-  param ($Project)
-  return $Project.Connection
-}
-```
-
-Opens a database and returns the connection string.
+Gets file properties from a file protected with a password.
 
 ## PARAMETERS
 
-### -ActionDb
+### -Depth
 
-Specifies a script block to execute with the DAO database object.
-The script block receives the database object as its first argument.
-When this parameter is specified, the database is automatically closed after the action completes.
+Specifies the number of nested COM object levels to retrieve.
 
 ```yaml
-Type: System.Management.Automation.ScriptBlock
-DefaultValue: ''
+Type: System.Int32
+DefaultValue: 0
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -90,42 +83,43 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -ActionProject
+### -LiteralPath
 
-Specifies a script block to execute with the CurrentProject object.
-The script block receives the CurrentProject object as its first argument.
-When this parameter is specified, the database is automatically closed after the action completes.
+Specifies database paths literally.
+Wildcards are not interpreted.
 
 ```yaml
-Type: System.Management.Automation.ScriptBlock
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
-Aliases: []
+Aliases:
+  - PSPath
+  - LP
 ParameterSets:
-  - Name: (All)
+  - Name: LiteralPathSet
     Position: Named
-    IsRequired: false
+    IsRequired: true
     ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
+    ValueFromPipelineByPropertyName: true
     ValueFromRemainingArguments: false
 DontShow: false
 AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Application
+### -Name
 
-Specifies the Access Application COM object to use for opening the database.
-If not specified, a new Access Application object is created automatically.
+Filters returned properties by name.
+If not specified, all file properties are returned.
 
 ```yaml
-Type: System.__ComObject
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
   - Name: (All)
-    Position: Named
+    Position: 1
     IsRequired: false
     ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
@@ -158,17 +152,16 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies the path to the database file to open.
-This parameter does not support wildcards because it represents an existing file path.
+Specifies database paths.
+Wildcards are supported.
 
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
-SupportsWildcards: false
-Aliases:
-  - FullName
+SupportsWildcards: true
+Aliases: []
 ParameterSets:
-  - Name: (All)
+  - Name: PathSet
     Position: 0
     IsRequired: true
     ValueFromPipeline: true
@@ -188,19 +181,19 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
-### System.String
+### System.String[]
 
 {{ Fill in the Description }}
 
 ## OUTPUTS
 
-### System.__ComObject
+### System.Management.Automation.PSObject
 
 {{ Fill in the Description }}
 
 ## NOTES
 
-If neither ActionDb nor ActionProject is specified, do not return anything.
+If a database cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
 
 ## RELATED LINKS
 

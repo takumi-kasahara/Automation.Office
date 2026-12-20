@@ -6,10 +6,10 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Set-DatabaseFileProperty
+title: Set-Database
 ---
 
-# Set-DatabaseFileProperty
+# Set-Database
 
 ## SYNOPSIS
 
@@ -20,28 +20,28 @@ Sets database file properties.
 ### ValuePathSet (Default)
 
 ```
-Set-DatabaseFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
+Set-Database [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
 
 ```
-Set-DatabaseFileProperty [-Path] <string[]> [-InputObject] <psobject> [-Password <securestring>]
+Set-Database [-Path] <string[]> [-InputObject] <psobject> [-Password <securestring>]
  [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
 
 ```
-Set-DatabaseFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
+Set-Database [-InputObject] <psobject> -LiteralPath <string[]>
  [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
 
 ```
-Set-DatabaseFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
+Set-Database [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
@@ -62,7 +62,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
+Set-Database -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
 ```
 
 Sets a single file property.
@@ -70,7 +70,7 @@ Sets a single file property.
 ### EXAMPLE 2
 
 ```powershell
-Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
+Set-Database -LiteralPath "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
 ```
 
 Updates multiple file properties in a single call.
@@ -79,7 +79,7 @@ Updates multiple file properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
+Set-Database -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
 ```
 
 Updates file properties on a protected database.
@@ -87,7 +87,7 @@ Updates file properties on a protected database.
 ### EXAMPLE 4
 
 ```powershell
-Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
+Set-Database -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.

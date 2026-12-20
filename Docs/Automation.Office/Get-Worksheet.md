@@ -1,35 +1,34 @@
 ---
 document type: cmdlet
 external help file: Automation.Office-Help.xml
-HelpUri: ''
+HelpUri: https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.worksheets
 Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Get-WorkbookFileProperty
+title: Get-Worksheet
 ---
 
-# Get-WorkbookFileProperty
+# Get-Worksheet
 
 ## SYNOPSIS
 
-Gets workbook file properties.
+Gets worksheet properties from a workbook.
 
 ## SYNTAX
 
 ### PathSet (Default)
 
 ```
-Get-WorkbookFileProperty [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
+Get-Worksheet [-Path] <string[]> [[-Index] <Object[]>] [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-WorkbookFileProperty [[-Name] <string[]>] -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
- [<CommonParameters>]
+Get-Worksheet [[-Index] <Object[]>] -LiteralPath <string[]> [-PasswordToOpen <securestring>]
+ [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -39,60 +38,97 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more workbooks and returns file properties as a `PSCustomObject`.
-Some properties are skipped with a warning at every depth because their getters can block automation.
+Opens one or more workbooks and returns worksheet properties as a `PSCustomObject`.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 
 ```powershell
-Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name SaveLinkValues
+Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx"
 ```
 
-Gets the `SaveLinkValues` workbook property from a file.
+Gets all worksheets from a file.
 
 ### EXAMPLE 2
 
 ```powershell
-$password = Read-Host -AsSecureString
-Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
+Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Index Sheet1
 ```
 
-Gets file properties from a file protected with an open password.
+Gets the worksheet named `Sheet1` from a file.
 
 ### EXAMPLE 3
 
 ```powershell
-$password = Read-Host -AsSecureString
-Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
+Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Index 1
 ```
 
-Gets file properties from a file protected with a modify password.
+Gets the first worksheet from a file.
 
 ### EXAMPLE 4
 
 ```powershell
-Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Depth 2
+Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Index 1, 2
 ```
 
-Gets file properties including nested COM object properties up to 2 levels deep.
+Gets the first and second worksheets from a file.
+
+### EXAMPLE 5
+
+```powershell
+$password = Read-Host -AsSecureString
+Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password
+```
+
+Gets worksheet properties from a file protected with an open password.
+
+### EXAMPLE 6
+
+```powershell
+$password = Read-Host -AsSecureString
+Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToModify $password
+```
+
+Gets worksheet properties from a file protected with a modify password.
 
 ## PARAMETERS
 
 ### -Depth
 
 Specifies the number of nested COM object levels to retrieve.
-The default value is `1`.
 
 ```yaml
 Type: System.Int32
-DefaultValue: 1
+DefaultValue: 0
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
   - Name: (All)
     Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Index
+
+Specifies the name or index of the worksheet to return.
+If a single name or index is specified, a single worksheet is returned.
+If multiple names or indexes are specified, an array of worksheets is returned.
+
+```yaml
+Type: System.Object[]
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: 1
     IsRequired: false
     ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
@@ -120,28 +156,6 @@ ParameterSets:
     IsRequired: true
     ValueFromPipeline: false
     ValueFromPipelineByPropertyName: true
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -Name
-
-Filters returned properties by name.
-If not specified, all properties are returned.
-
-```yaml
-Type: System.String[]
-DefaultValue: ''
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: 1
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
     ValueFromRemainingArguments: false
 DontShow: false
 AcceptedValues: []
@@ -229,7 +243,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-Each NoteProperty corresponds to a file property.
+{{ Fill in the Description }}
 
 ## NOTES
 
@@ -237,4 +251,5 @@ If a file cannot be opened (for example, incorrect password), the cmdlet throws 
 
 ## RELATED LINKS
 
-{{ Fill in the related links here }}
+- [Workbook.Worksheets property](https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.worksheets)
+- [Worksheets object](https://learn.microsoft.com/en-us/office/vba/api/excel.worksheets)

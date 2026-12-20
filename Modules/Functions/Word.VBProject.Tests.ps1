@@ -63,7 +63,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Document.docm'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Document\VBProject.json'
-    New-DocumentFile -Path $fixture -FileFormat wdFormatXMLDocumentMacroEnabled -Force
+    New-Document -Path $fixture -FileFormat wdFormatXMLDocumentMacroEnabled -Force
     try {
       Import-DocumentVBProject -Path $fixture -Source $source
     } catch {
@@ -166,7 +166,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'exports VBProject from a file protected with PasswordToOpen' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -PasswordToOpen $password
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -PasswordToOpen $password
 
         { Export-DocumentVBProject -Path $path -Destination $destination -PasswordToOpen (Get-Password) } | Should-Throw
         { Export-DocumentVBProject -Path $path -Destination $destination -PasswordToOpen $password } | Should -Not -Throw
@@ -174,7 +174,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
       It 'exports VBProject from a file protected with PasswordToModify' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -PasswordToModify $password
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -PasswordToModify $password
         Export-DocumentVBProject -Path $path -Destination $destination -PasswordToModify $password
 
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
@@ -183,8 +183,8 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'exports a document whose ThisDocument module has no code lines' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
-        Open-DocumentFile -Path $path -Action {
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
+        Open-Document -Path $path -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document
@@ -246,7 +246,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
 
         Import-DocumentVBProject -Path $path -Source $source
 
@@ -255,7 +255,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipeline' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
 
         $path | Import-DocumentVBProject -Source $source
 
@@ -264,7 +264,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
 
         [PSCustomObject]@{ Path = $path } | Import-DocumentVBProject -Source $source
 
@@ -275,7 +275,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not import VBProject when WhatIf is specified' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
 
         $ante = Get-ComparableVBProjectFromFile -LiteralPath $path
         Import-DocumentVBProject -Path $path -Source $source -WhatIf
@@ -286,7 +286,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'imports VBProject into a file protected with PasswordToOpen' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -PasswordToOpen $password
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -PasswordToOpen $password
 
         { Import-DocumentVBProject -Path $path -Source $source } | Should-Throw
         { Import-DocumentVBProject -Path $path -Source $source -PasswordToOpen (Get-Password) } | Should-Throw
@@ -296,7 +296,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject into a file protected with PasswordToModify' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -PasswordToModify $password
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -PasswordToModify $password
 
         { Import-DocumentVBProject -Path $path -Source $source } | Should-Throw
         { Import-DocumentVBProject -Path $path -Source $source -PasswordToModify (Get-Password) } | Should-Throw
@@ -307,8 +307,8 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
     Context 'Edge cases' {
-      It 'throws an error when read-only recommended document' {
-        New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -ReadOnlyRecommended
+      It 'throws when read-only recommended file' {
+        New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled -ReadOnlyRecommended
 
         { Import-DocumentVBProject -Path $path -Source $source } | Should-Throw
       }

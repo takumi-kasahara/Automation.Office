@@ -6,23 +6,23 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: New-DatabaseFile
+title: New-Document
 ---
 
-# New-DatabaseFile
+# New-Document
 
 ## SYNOPSIS
 
-Creates a new Access database file.
+Creates a new Word document file.
 
 ## SYNTAX
 
 ### __AllParameterSets
 
 ```
-New-DatabaseFile [-Path] <string> [-FileFormat <AcNewDatabaseFormat>] [-Password <securestring>]
- [-Force] [-RemovePersonalInformation] [-InitializeDb <scriptblock>]
- [-InitializeProject <scriptblock>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-Document [-Path] <string> [-FileFormat <WdSaveFormat>] [-PasswordToOpen <securestring>]
+ [-PasswordToModify <securestring>] [-ReadOnlyRecommended] [-Force] [-RemovePersonalInformation]
+ [-Initialize <scriptblock>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -32,7 +32,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Creates a database at the specified path by automating Access through COM.
+Creates a file at the specified path by automating Word through COM.
 If the destination file already exists, the command stops unless `-Force` is specified.
 
 ## EXAMPLES
@@ -40,24 +40,24 @@ If the destination file already exists, the command stops unless `-Force` is spe
 ### EXAMPLE 1
 
 ```powershell
-New-DatabaseFile -Path "$env:TEMP\Database.accdb"
+New-Document -Path "$env:TEMP\Document.docx"
 ```
 
-Creates a new database in the temporary directory.
+Creates a new document.
 
 ### EXAMPLE 2
 
 ```powershell
-New-DatabaseFile -Path "$env:TEMP\Database.mdb" -FileFormat acNewDatabaseFormatAccess2000 -Force
+New-Document -Path "$env:TEMP\Document.docm" -FileFormat wdFormatXMLDocumentMacroEnabled -Force
 ```
 
-Creates or overwrites a legacy Access database.
+Creates or overwrites a macro-enabled document.
 
 ### EXAMPLE 3
 
 ```powershell
 $password = Read-Host -AsSecureString
-New-DatabaseFile -Path "$env:TEMP\Database.accdb" -Password $password
+New-Document -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
 ```
 
 Creates a file protected with an open password.
@@ -65,32 +65,21 @@ Creates a file protected with an open password.
 ### EXAMPLE 4
 
 ```powershell
-New-DatabaseFile -Path "$env:TEMP\Database.accdb" -RemovePersonalInformation
+New-Document -Path "$env:TEMP\Document.docx" -ReadOnlyRecommended
 ```
 
-Creates a new database and removes personal information from a file.
+Creates a file that recommends opening as read-only.
 
 ### EXAMPLE 5
 
 ```powershell
-New-DatabaseFile -Path "$env:TEMP\Database.accdb" -InitializeDb {
-  param ($Database)
-  $Database.Execute('CREATE TABLE Employees (Id INTEGER, Name TEXT(255))')
+New-Document -Path "$env:TEMP\Document.docx" -Initialize {
+  param ($Document)
+  $Document.Range().Text = 'Hello, World!'
 }
 ```
 
-Creates a database and creates a table using DAO.
-
-### EXAMPLE 6
-
-```powershell
-New-DatabaseFile -Path "$env:TEMP\Database.accdb" -InitializeProject {
-  param ($Project)
-  return $Project.Connection
-}
-```
-
-Returns the connection string of the new database project.
+Creates a document and adds text to it.
 
 ## PARAMETERS
 
@@ -118,12 +107,12 @@ HelpMessage: ''
 
 ### -FileFormat
 
-Specifies the Access file format used when creating the database.
-The default value is `acNewDatabaseFormatUserDefault`.
+Specifies the Word file format used when saving the document.
+The default value is `wdFormatXMLDocument`.
 
 ```yaml
-Type: Microsoft.Office.Interop.Access.AcNewDatabaseFormat
-DefaultValue: acNewDatabaseFormatUserDefault
+Type: Microsoft.Office.Interop.Word.WdSaveFormat
+DefaultValue: wdFormatXMLDocument
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -141,6 +130,7 @@ HelpMessage: ''
 ### -Force
 
 Overwrites an existing file at `-Path`.
+
 Without this switch, the cmdlet stops when the destination file already exists.
 
 ```yaml
@@ -160,32 +150,10 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -InitializeDb
+### -Initialize
 
-Specifies a script block to initialize the database before saving.
-The script block receives the DAO database object as its first argument.
-
-```yaml
-Type: System.Management.Automation.ScriptBlock
-DefaultValue: ''
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -InitializeProject
-
-Specifies a script block to initialize the database project before saving.
-The script block receives the CurrentProject object as its first argument.
+Specifies a script block to initialize the document before saving.
+The script block receives the document object as its first argument.
 
 ```yaml
 Type: System.Management.Automation.ScriptBlock
@@ -204,9 +172,30 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Password
+### -PasswordToModify
 
-Specifies the password required to open the database.
+Specifies the password required to modify the document.
+
+```yaml
+Type: System.Security.SecureString
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PasswordToOpen
+
+Specifies the password required to open the document.
 
 ```yaml
 Type: System.Security.SecureString
@@ -227,7 +216,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies the destination path of the database file to create.
+Specifies the destination path of the document file to create.
 This parameter does not support wildcards because it represents a new file path.
 
 ```yaml
@@ -248,9 +237,31 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
+### -ReadOnlyRecommended
+
+Saves the document with the read-only recommended flag set.
+When this switch is specified, Word recommends that users open the document as read-only.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
 ### -RemovePersonalInformation
 
-Removes personal information from the new database file.
+Removes personal information from the new document file.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -308,12 +319,9 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.IO.FileInfo
 
-{{ Fill in the Description }}
+Returns the created document.
 
 ## NOTES
-
-The -Password and -RemovePersonalInformation parameters cannot be specified together.
-Setting RemovePersonalInformation triggers a save operation that displays a password dialog.
 
 ## RELATED LINKS
 

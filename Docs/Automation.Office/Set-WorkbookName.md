@@ -1,26 +1,26 @@
 ---
 document type: cmdlet
 external help file: Automation.Office-Help.xml
-HelpUri: ''
+HelpUri: https://learn.microsoft.com/en-us/office/vba/api/excel.names
 Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Set-WorkbookFileProperty
+title: Set-WorkbookName
 ---
 
-# Set-WorkbookFileProperty
+# Set-WorkbookName
 
 ## SYNOPSIS
 
-Sets workbook file properties.
+Sets name properties in a workbook.
 
 ## SYNTAX
 
 ### ValuePathSet (Default)
 
 ```
-Set-WorkbookFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
+Set-WorkbookName [-Path] <string[]> [[-Index] <Object>] [-RefersTo <string>]
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -28,7 +28,7 @@ Set-WorkbookFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
 ### PSObjectPathSet
 
 ```
-Set-WorkbookFileProperty [-Path] <string[]> [-InputObject] <psobject>
+Set-WorkbookName [-Path] <string[]> [-InputObject] <psobject>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -36,7 +36,7 @@ Set-WorkbookFileProperty [-Path] <string[]> [-InputObject] <psobject>
 ### PSObjectLiteralPathSet
 
 ```
-Set-WorkbookFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
+Set-WorkbookName [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -44,7 +44,7 @@ Set-WorkbookFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ### ValueLiteralPathSet
 
 ```
-Set-WorkbookFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
+Set-WorkbookName [[-Index] <Object>] -LiteralPath <string[]> [-RefersTo <string>]
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -56,10 +56,10 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more workbooks and updates workbook file properties by using `Set-FileProperty`.
-The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
-Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
-By default, read-only items and read-only recommended workbooks throw an exception.
+Opens one or more workbooks and updates defined names in the workbook's `Names` collection.
+Use `-Index` and `-RefersTo` to set a single name.
+Use `-InputObject` to set multiple names in one operation.
+By default, read-only items and read-only recommended files throw an exception.
 Use `-Force` to ignore the read-only recommended flag when opening a file.
 
 ## EXAMPLES
@@ -67,35 +67,43 @@ Use `-Force` to ignore the read-only recommended flag when opening a file.
 ### EXAMPLE 1
 
 ```powershell
-Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true
+Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -RefersTo MyName -RefersTo "=Sheet1!$A$1"
 ```
 
-Sets a single workbook property.
+Sets a single defined name by name.
 
 ### EXAMPLE 2
 
 ```powershell
-Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
+Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -Index 1 -RefersTo "=Sheet1!$A$1"
 ```
 
-Updates multiple workbook properties in a single call.
+Sets a single defined name by index.
 
 ### EXAMPLE 3
 
 ```powershell
-$password = Read-Host -AsSecureString
-Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
+Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ MyName = "=Sheet1!$A$1" })
 ```
 
-Updates file properties on a protected workbook.
+Updates multiple defined names in a single call.
 
 ### EXAMPLE 4
 
 ```powershell
-Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
+$password = Read-Host -AsSecureString
+Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -RefersTo MyName -RefersTo "=Sheet1!$A$1" -PasswordToOpen $password -Force
 ```
 
-Updates the property and returns the updated value.
+Updates a defined name on a protected workbook.
+
+### EXAMPLE 5
+
+```powershell
+Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -RefersTo MyName -RefersTo "=Sheet1!$A$1" -PassThru
+```
+
+Updates the defined name and returns the updated object.
 
 ## PARAMETERS
 
@@ -142,10 +150,37 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
+### -Index
+
+Specifies the name or index of the defined name to set.
+
+```yaml
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: ValueLiteralPathSet
+    Position: 1
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+  - Name: ValuePathSet
+    Position: 1
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
 ### -InputObject
 
-Specifies a `PSObject` whose properties are mapped to workbook property names and values.
-Use this parameter to update multiple properties at once.
+Specifies a `PSObject` whose properties are mapped to defined name names and references.
+Use this parameter to set multiple names at once.
 
 ```yaml
 Type: System.Management.Automation.PSObject
@@ -156,13 +191,13 @@ ParameterSets:
   - Name: PSObjectLiteralPathSet
     Position: 1
     IsRequired: true
-    ValueFromPipeline: true
+    ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
     ValueFromRemainingArguments: false
   - Name: PSObjectPathSet
     Position: 1
     IsRequired: true
-    ValueFromPipeline: true
+    ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
     ValueFromRemainingArguments: false
 DontShow: false
@@ -200,36 +235,9 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Name
-
-Specifies the workbook property name to update.
-
-```yaml
-Type: System.String
-DefaultValue: ''
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: ValueLiteralPathSet
-    Position: 1
-    IsRequired: true
-    ValueFromPipeline: true
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-  - Name: ValuePathSet
-    Position: 1
-    IsRequired: true
-    ValueFromPipeline: true
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
 ### -PassThru
 
-Returns the updated workbook property object when specified.
+Returns the updated defined name objects when specified.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -318,25 +326,26 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Value
+### -RefersTo
 
-Specifies the value assigned to the property.
+Specifies the reference assigned to the defined name.
+The reference is passed to `Names.Add` / `Name.RefersTo` as the `RefersTo` argument.
 
 ```yaml
-Type: System.Object
+Type: System.String
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
   - Name: ValueLiteralPathSet
-    Position: 2
-    IsRequired: true
+    Position: Named
+    IsRequired: false
     ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
     ValueFromRemainingArguments: false
   - Name: ValuePathSet
-    Position: 2
-    IsRequired: true
+    Position: Named
+    IsRequired: false
     ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
     ValueFromRemainingArguments: false
@@ -380,19 +389,11 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 {{ Fill in the Description }}
 
-### System.String
-
-{{ Fill in the Description }}
-
-### System.Management.Automation.PSObject
-
-{{ Fill in the Description }}
-
 ## OUTPUTS
 
 ### System.Management.Automation.PSObject
 
-When `-PassThru` is specified.
+{{ Fill in the Description }}
 
 ### System.Void
 
@@ -400,8 +401,6 @@ When `-PassThru` is specified.
 
 ## NOTES
 
-The workbook and Excel COM objects are always closed and released after applying properties.
-
 ## RELATED LINKS
 
-{{ Fill in the related links here }}
+- [Names object](https://learn.microsoft.com/en-us/office/vba/api/excel.names)

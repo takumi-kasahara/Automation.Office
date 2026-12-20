@@ -1,28 +1,36 @@
 ---
 document type: cmdlet
 external help file: Automation.Office-Help.xml
-HelpUri: ''
+HelpUri: https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.protect
 Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: New-DocumentFile
+title: Protect-Workbook
 ---
 
-# New-DocumentFile
+# Protect-Workbook
 
 ## SYNOPSIS
 
-Creates a new Word document file.
+Protects one or more workbooks.
 
 ## SYNTAX
 
-### __AllParameterSets
+### PathSet (Default)
 
 ```
-New-DocumentFile [-Path] <string> [-FileFormat <WdSaveFormat>] [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-ReadOnlyRecommended] [-Force] [-RemovePersonalInformation]
- [-Initialize <scriptblock>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Protect-Workbook [-Path] <string[]> [-PasswordToProtect <securestring>]
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Force] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
+```
+
+### LiteralPathSet
+
+```
+Protect-Workbook -LiteralPath <string[]> [-PasswordToProtect <securestring>]
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Force] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -32,54 +40,36 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Creates a file at the specified path by automating Word through COM.
-If the destination file already exists, the command stops unless `-Force` is specified.
+Protects them using the specified password.
+By default, read-only items and read-only recommended files throw an exception.
+Use `-Force` to ignore the read-only recommended flag when protecting a file.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 
 ```powershell
-New-DocumentFile -Path "$env:TEMP\Document.docx"
+Protect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
 ```
 
-Creates a new document.
+Protects the workbook using the specified password to protect.
 
 ### EXAMPLE 2
 
 ```powershell
-New-DocumentFile -Path "$env:TEMP\Document.docm" -FileFormat wdFormatXMLDocumentMacroEnabled -Force
+Protect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
 ```
 
-Creates or overwrites a macro-enabled document.
+Protects the workbook using the specified password to protect.
 
 ### EXAMPLE 3
 
 ```powershell
 $password = Read-Host -AsSecureString
-New-DocumentFile -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
+Protect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password -Force
 ```
 
-Creates a file protected with an open password.
-
-### EXAMPLE 4
-
-```powershell
-New-DocumentFile -Path "$env:TEMP\Document.docx" -ReadOnlyRecommended
-```
-
-Creates a file that recommends opening as read-only.
-
-### EXAMPLE 5
-
-```powershell
-New-DocumentFile -Path "$env:TEMP\Document.docx" -Initialize {
-  param ($Document)
-  $Document.Range().Text = 'Hello, World!'
-}
-```
-
-Creates a document and adds text to it.
+Protects a protected workbook using the specified password to protect.
 
 ## PARAMETERS
 
@@ -105,33 +95,9 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -FileFormat
-
-Specifies the Word file format used when saving the document.
-The default value is `wdFormatXMLDocument`.
-
-```yaml
-Type: Microsoft.Office.Interop.Word.WdSaveFormat
-DefaultValue: wdFormatXMLDocument
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
 ### -Force
 
-Overwrites an existing file at `-Path`.
-
-Without this switch, the cmdlet stops when the destination file already exists.
+Forces removal processing when a file is marked as read-only recommended.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -150,22 +116,24 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Initialize
+### -LiteralPath
 
-Specifies a script block to initialize the document before saving.
-The script block receives the document object as its first argument.
+Specifies workbook paths literally.
+Wildcards are not interpreted.
 
 ```yaml
-Type: System.Management.Automation.ScriptBlock
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
-Aliases: []
+Aliases:
+  - PSPath
+  - LP
 ParameterSets:
-  - Name: (All)
+  - Name: LiteralPathSet
     Position: Named
-    IsRequired: false
+    IsRequired: true
     ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
+    ValueFromPipelineByPropertyName: true
     ValueFromRemainingArguments: false
 DontShow: false
 AcceptedValues: []
@@ -174,7 +142,7 @@ HelpMessage: ''
 
 ### -PasswordToModify
 
-Specifies the password required to modify the document.
+Specifies the password required to modify the workbook.
 
 ```yaml
 Type: System.Security.SecureString
@@ -195,7 +163,28 @@ HelpMessage: ''
 
 ### -PasswordToOpen
 
-Specifies the password required to open the document.
+Specifies the password required to open the workbook.
+
+```yaml
+Type: System.Security.SecureString
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PasswordToProtect
+
+Specifies the password required to unprotect the workbook.
 
 ```yaml
 Type: System.Security.SecureString
@@ -216,64 +205,20 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies the destination path of the document file to create.
-This parameter does not support wildcards because it represents a new file path.
+Specifies workbook paths.
+Wildcards are supported.
 
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
-SupportsWildcards: false
-Aliases:
-  - FullName
+SupportsWildcards: true
+Aliases: []
 ParameterSets:
-  - Name: (All)
+  - Name: PathSet
     Position: 0
     IsRequired: true
     ValueFromPipeline: true
     ValueFromPipelineByPropertyName: true
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -ReadOnlyRecommended
-
-Saves the document with the read-only recommended flag set.
-When this switch is specified, Word recommends that users open the document as read-only.
-
-```yaml
-Type: System.Management.Automation.SwitchParameter
-DefaultValue: False
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -RemovePersonalInformation
-
-Removes personal information from the new document file.
-
-```yaml
-Type: System.Management.Automation.SwitchParameter
-DefaultValue: False
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
     ValueFromRemainingArguments: false
 DontShow: false
 AcceptedValues: []
@@ -311,18 +256,15 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
-### System.String
+### System.String[]
 
 {{ Fill in the Description }}
 
 ## OUTPUTS
 
-### System.IO.FileInfo
-
-Returns the created document.
-
 ## NOTES
 
 ## RELATED LINKS
 
-{{ Fill in the related links here }}
+- [Workbook.Protect method](https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.protect)
+- [Workbook.ProtectStructure property](https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.protectstructure)

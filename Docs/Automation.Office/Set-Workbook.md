@@ -6,46 +6,46 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Set-PresentationFileProperty
+title: Set-Workbook
 ---
 
-# Set-PresentationFileProperty
+# Set-Workbook
 
 ## SYNOPSIS
 
-Sets presentation file properties.
+Sets workbook file properties.
 
 ## SYNTAX
 
 ### ValuePathSet (Default)
 
 ```
-Set-PresentationFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
+Set-Workbook [-Path] <string[]> [-Name] <string> [-Value] <Object>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
 
 ```
-Set-PresentationFileProperty [-Path] <string[]> [-InputObject] <psobject>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
+Set-Workbook [-Path] <string[]> [-InputObject] <psobject>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
 
 ```
-Set-PresentationFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
+Set-Workbook [-InputObject] <psobject> -LiteralPath <string[]>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
 
 ```
-Set-PresentationFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
+Set-Workbook [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-Force] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
 
@@ -56,42 +56,39 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more presentations and updates a file property.
-The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
-Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
-If a target is read-only, the cmdlet throws an exception.
+Opens one or more workbooks and updates workbook file properties.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 
 ```powershell
-Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true
+Set-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true
 ```
 
-Sets a single file property.
+Sets a single workbook property.
 
 ### EXAMPLE 2
 
 ```powershell
-Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
+Set-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
 ```
 
-Updates multiple file properties in a single call.
+Updates multiple workbook properties in a single call.
 
 ### EXAMPLE 3
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
+Set-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
 ```
 
-Updates file properties on a protected presentation.
+Updates file properties on a protected workbook.
 
 ### EXAMPLE 4
 
 ```powershell
-Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
+Set-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.
@@ -120,9 +117,30 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
+### -Force
+
+Forces update processing when a file is marked as read-only recommended.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
 ### -InputObject
 
-Specifies a `PSObject` whose properties are mapped to file property names and values.
+Specifies a `PSObject` whose properties are mapped to workbook property names and values.
 Use this parameter to update multiple properties at once.
 
 ```yaml
@@ -150,7 +168,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies presentation paths literally.
+Specifies workbook paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -180,7 +198,7 @@ HelpMessage: ''
 
 ### -Name
 
-Specifies the file property name to update.
+Specifies the workbook property name to update.
 
 ```yaml
 Type: System.String
@@ -207,7 +225,7 @@ HelpMessage: ''
 
 ### -PassThru
 
-Returns the updated file property object when specified.
+Returns the updated workbook property object when specified.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -228,7 +246,7 @@ HelpMessage: ''
 
 ### -PasswordToModify
 
-Specifies the password required to modify the presentation.
+Specifies the password required to modify the workbook.
 
 ```yaml
 Type: System.Security.SecureString
@@ -249,7 +267,7 @@ HelpMessage: ''
 
 ### -PasswordToOpen
 
-Specifies the password required to open the presentation.
+Specifies the password required to open the workbook.
 
 ```yaml
 Type: System.Security.SecureString
@@ -270,7 +288,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies presentation paths.
+Specifies workbook paths.
 Wildcards are supported.
 
 ```yaml
@@ -370,15 +388,13 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-When `-PassThru` is specified.
+{{ Fill in the Description }}
 
 ### System.Void
 
 {{ Fill in the Description }}
 
 ## NOTES
-
-If a file cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.
 
 ## RELATED LINKS
 

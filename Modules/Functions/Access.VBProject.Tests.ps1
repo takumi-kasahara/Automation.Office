@@ -64,7 +64,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Database.accdb'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Database\VBProject.json'
-    New-DatabaseFile -Path $fixture -RemovePersonalInformation -Force -InitializeDb {
+    New-Database -Path $fixture -RemovePersonalInformation -Force -InitializeDb {
       param (
         [Microsoft.Office.Interop.Access.Dao.Database]
         $Database
@@ -187,7 +187,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'exports VBProject from a file protected with Password' {
-        New-DatabaseFile -Path $path -Password $password
+        New-Database -Path $path -Password $password
 
         { Export-DatabaseVBProject -Path $path -Destination $destination -Password (Get-Password) } | Should-Throw
         { Export-DatabaseVBProject -Path $path -Destination $destination -Password $password } | Should -Not -Throw
@@ -272,7 +272,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {
-        New-DatabaseFile -Path $path -RemovePersonalInformation
+        New-Database -Path $path -RemovePersonalInformation
 
         Import-DatabaseVBProject -Path $path -Source $source
 
@@ -281,7 +281,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipeline' {
-        New-DatabaseFile -Path $path -RemovePersonalInformation
+        New-Database -Path $path -RemovePersonalInformation
 
         $path | Import-DatabaseVBProject -Source $source
 
@@ -290,7 +290,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
-        New-DatabaseFile -Path $path -RemovePersonalInformation
+        New-Database -Path $path -RemovePersonalInformation
 
         [PSCustomObject]@{ Path = $path } | Import-DatabaseVBProject -Source $source
 
@@ -301,7 +301,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not import VBProject when WhatIf is specified' {
-        New-DatabaseFile -Path $path -RemovePersonalInformation
+        New-Database -Path $path -RemovePersonalInformation
         $ante = Get-ComparableVBProjectFromFile -LiteralPath $path
         Import-DatabaseVBProject -Path $path -Source $source -WhatIf
         $post = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -311,7 +311,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'imports VBProject into a file protected with Password' {
-        New-DatabaseFile -Path $path -Password $password
+        New-Database -Path $path -Password $password
 
         { Import-DatabaseVBProject -Path $path -Source $source -Password (Get-Password) } | Should-Throw
         { Import-DatabaseVBProject -Path $path -Source $source -Password $password } | Should -Not -Throw
@@ -321,8 +321,8 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
     Context 'Edge cases' {
-      It 'throws an error when the database is read-only' {
-        New-DatabaseFile -Path $path -RemovePersonalInformation
+      It 'throws when the database is read-only' {
+        New-Database -Path $path -RemovePersonalInformation
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
         { Import-DatabaseVBProject -Path $path -Source $source } | Should-Throw

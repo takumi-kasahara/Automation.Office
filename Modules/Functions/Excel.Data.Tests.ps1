@@ -34,7 +34,9 @@ InModuleScope -ModuleName 'Automation.Office' {
         [string]
         $Path,
         [SecureString]
-        $PasswordToOpen = $null
+        $PasswordToOpen = $null,
+        [SecureString]
+        $PasswordToModify = $null
       )
       $extension = [Path]::GetExtension($Path)
       $fileFormat = switch -Exact -CaseSensitive ($extension) {
@@ -45,12 +47,12 @@ InModuleScope -ModuleName 'Automation.Office' {
           [Microsoft.Office.Interop.Excel.XlFileFormat]::xlOpenXMLWorkbookMacroEnabled
         }
       }
-      New-WorkbookFile -Path $Path -FileFormat $fileFormat -PasswordToOpen $PasswordToOpen -Initialize {
+      New-Workbook -Path $Path -FileFormat $fileFormat -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Initialize {
         param (
           [Microsoft.Office.Interop.Excel.Workbook]
           $Workbook
         )
-        $sheet = $Workbook.Worksheets.Item(1)
+        $sheet = $Workbook.Worksheets.Item($Workbook.Worksheets.Count)
         $sheet.Name = 'Employees'
         $sheet.Cells.Item(1, 1) = 'Id'
         $sheet.Cells.Item(1, 2) = 'Name'
@@ -452,7 +454,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         { Invoke-WorkbookQuery -LiteralPath $path -Table 'Dummy' } | Should-Throw
       }
       It 'throws when protected with PasswordToOpen' {
-        New-WorkbookFile -Path $path -PasswordToOpen (Get-Password)
+        New-Workbook -Path $path -PasswordToOpen (Get-Password)
 
         { Invoke-WorkbookQuery -LiteralPath $path -Table 'Employees$' } | Should-Throw
       }

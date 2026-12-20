@@ -6,31 +6,22 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Get-PresentationFileProperty
+title: Open-Presentation
 ---
 
-# Get-PresentationFileProperty
+# Open-Presentation
 
 ## SYNOPSIS
 
-Gets presentation file properties.
+Opens a PowerPoint presentation file.
 
 ## SYNTAX
 
-### PathSet (Default)
+### __AllParameterSets
 
 ```
-Get-PresentationFileProperty [-Path] <string[]> [[-Name] <string[]>]
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
- [<CommonParameters>]
-```
-
-### LiteralPathSet
-
-```
-Get-PresentationFileProperty [[-Name] <string[]>] -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
- [<CommonParameters>]
+Open-Presentation [-Path] <string> [-Application <__ComObject>] [-PasswordToOpen <securestring>]
+ [-PasswordToModify <securestring>] [-ReadOnly] [-Action <scriptblock>] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -40,47 +31,40 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more presentations and returns file properties as a `PSCustomObject`.
-Some properties are skipped with a warning at every depth because their getters can block automation.
+Opens a presentation file by automating PowerPoint through COM.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 
 ```powershell
-Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final
+Open-Presentation -Path "$env:TEMP\Presentation.pptx"
 ```
 
-Gets the `Final` file property from a file.
+Opens a presentation and returns the presentation object.
 
 ### EXAMPLE 2
 
 ```powershell
-$password = Read-Host -AsSecureString
-Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Final
+Open-Presentation -Path "$env:TEMP\Presentation.pptx" -Action {
+  param ($Presentation)
+  $Presentation.Slides.Add(1, [Microsoft.Office.Interop.PowerPoint.PpSlideLayout]::ppLayoutTitleOnly) | Out-Null
+}
 ```
 
-Gets file properties from a file protected with an open password.
-
-### EXAMPLE 3
-
-```powershell
-$password = Read-Host -AsSecureString
-Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
-```
-
-Gets file properties from a file protected with a modify password.
+Opens a presentation, adds a title slide, and closes the presentation.
 
 ## PARAMETERS
 
-### -Depth
+### -Action
 
-Specifies the number of nested COM object levels to retrieve.
-The default value is `1`.
+Specifies a script block to execute with the opened presentation.
+The script block receives the presentation object as its first argument.
+When this parameter is specified, the presentation is automatically closed after the action completes.
 
 ```yaml
-Type: System.Int32
-DefaultValue: 1
+Type: System.Management.Automation.ScriptBlock
+DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -95,43 +79,19 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -LiteralPath
+### -Application
 
-Specifies presentation paths literally.
-Wildcards are not interpreted.
-
-```yaml
-Type: System.String[]
-DefaultValue: ''
-SupportsWildcards: false
-Aliases:
-  - PSPath
-  - LP
-ParameterSets:
-  - Name: LiteralPathSet
-    Position: Named
-    IsRequired: true
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: true
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -Name
-
-Filters returned properties by name.
-If not specified, all properties are returned.
+Specifies the PowerPoint Application COM object to use for opening the presentation.
+If not specified, a new PowerPoint Application object is created automatically.
 
 ```yaml
-Type: System.String[]
+Type: System.__ComObject
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
   - Name: (All)
-    Position: 1
+    Position: Named
     IsRequired: false
     ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
@@ -185,20 +145,42 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies presentation paths.
-Wildcards are supported.
+Specifies the path to the presentation file to open.
+This parameter does not support wildcards because it represents an existing file path.
 
 ```yaml
-Type: System.String[]
+Type: System.String
 DefaultValue: ''
-SupportsWildcards: true
-Aliases: []
+SupportsWildcards: false
+Aliases:
+  - FullName
 ParameterSets:
-  - Name: PathSet
+  - Name: (All)
     Position: 0
     IsRequired: true
     ValueFromPipeline: true
     ValueFromPipelineByPropertyName: true
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -ReadOnly
+
+Opens the presentation in read-only mode.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
     ValueFromRemainingArguments: false
 DontShow: false
 AcceptedValues: []
@@ -214,19 +196,17 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
-### System.String[]
+### System.String
 
 {{ Fill in the Description }}
 
 ## OUTPUTS
 
-### System.Management.Automation.PSObject
+### System.__ComObject
 
-Each NoteProperty corresponds to a file property.
+Returns the opened presentation object.
 
 ## NOTES
-
-If a file cannot be opened (for example, file access issues), the cmdlet writes an error record and continues processing remaining items.
 
 ## RELATED LINKS
 

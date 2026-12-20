@@ -101,7 +101,7 @@ function Export-WorkbookVBProject {
       NoClobber     = $NoClobber
     }
     try {
-      Open-WorkbookFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+      Open-Workbook -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
         param (
           [Microsoft.Office.Interop.Excel.Workbook]
           $Workbook
@@ -200,7 +200,7 @@ function Import-WorkbookVBProject {
     }
     $app = New-WorkbookObject
     try {
-      Open-WorkbookFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+      Open-Workbook -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
         param (
           [Microsoft.Office.Interop.Excel.Workbook]
           $Workbook

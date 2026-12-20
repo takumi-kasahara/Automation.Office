@@ -6,10 +6,10 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Set-DocumentFileProperty
+title: Set-Document
 ---
 
-# Set-DocumentFileProperty
+# Set-Document
 
 ## SYNOPSIS
 
@@ -20,7 +20,7 @@ Sets document file properties.
 ### ValuePathSet (Default)
 
 ```
-Set-DocumentFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
+Set-Document [-Path] <string[]> [-Name] <string> [-Value] <Object>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -28,7 +28,7 @@ Set-DocumentFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
 ### PSObjectPathSet
 
 ```
-Set-DocumentFileProperty [-Path] <string[]> [-InputObject] <psobject>
+Set-Document [-Path] <string[]> [-InputObject] <psobject>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -36,7 +36,7 @@ Set-DocumentFileProperty [-Path] <string[]> [-InputObject] <psobject>
 ### PSObjectLiteralPathSet
 
 ```
-Set-DocumentFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
+Set-Document [-InputObject] <psobject> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -44,7 +44,7 @@ Set-DocumentFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
 ### ValueLiteralPathSet
 
 ```
-Set-DocumentFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
+Set-Document [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
  [-Confirm] [<CommonParameters>]
 ```
@@ -66,7 +66,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true
+Set-Document -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true
 ```
 
 Sets a single file property.
@@ -74,7 +74,7 @@ Sets a single file property.
 ### EXAMPLE 2
 
 ```powershell
-Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
+Set-Document -LiteralPath "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
 ```
 
 Updates multiple file properties in a single call.
@@ -83,7 +83,7 @@ Updates multiple file properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
+Set-Document -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
 ```
 
 Updates file properties on a protected document.
@@ -91,7 +91,7 @@ Updates file properties on a protected document.
 ### EXAMPLE 4
 
 ```powershell
-Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
+Set-Document -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.

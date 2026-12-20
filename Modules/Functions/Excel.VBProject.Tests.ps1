@@ -63,7 +63,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Book.xlsm'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Book\VBProject.json'
-    New-WorkbookFile -Path $fixture -FileFormat xlOpenXMLWorkbookMacroEnabled -Force
+    New-Workbook -Path $fixture -FileFormat xlOpenXMLWorkbookMacroEnabled -Force
     try {
       Import-WorkbookVBProject -Path $fixture -Source $source
     } catch {
@@ -166,7 +166,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'exports VBProject from a file protected with PasswordToOpen' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToOpen $password
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToOpen $password
 
         { Export-WorkbookVBProject -Path $path -Destination $destination -PasswordToOpen (Get-Password) } | Should-Throw
         { Export-WorkbookVBProject -Path $path -Destination $destination -PasswordToOpen $password } | Should -Not -Throw
@@ -174,7 +174,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
       It 'exports VBProject from a file protected with PasswordToModify' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToModify $password
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToModify $password
         Export-WorkbookVBProject -Path $path -Destination $destination -PasswordToModify $password
 
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
@@ -183,8 +183,8 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'exports a workbook whose ThisWorkbook module has no code lines' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
-        Open-WorkbookFile -Path $path -Action {
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        Open-Workbook -Path $path -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -246,7 +246,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
 
         Import-WorkbookVBProject -Path $path -Source $source
 
@@ -255,7 +255,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipeline' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
 
         $path | Import-WorkbookVBProject -Source $source
 
@@ -264,7 +264,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
 
         [PSCustomObject]@{ Path = $path } | Import-WorkbookVBProject -Source $source
 
@@ -275,15 +275,15 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not import VBProject when WhatIf is specified' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled
         $ante = Get-ComparableVBProjectFromFile -LiteralPath $path
         Import-WorkbookVBProject -Path $path -Source $source -Force -WhatIf
         $post = Get-ComparableVBProjectFromFile -LiteralPath $path
 
         ($post | ConvertTo-Json) | Should-Be -Expected ($ante | ConvertTo-Json)
       }
-      It 'imports into a read-only recommended workbook when Force is specified' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -ReadOnlyRecommended
+      It 'imports into a read-only recommended file when Force is specified' {
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -ReadOnlyRecommended
 
         Import-WorkbookVBProject -Path $path -Source $source -Force -Confirm
 
@@ -294,7 +294,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'imports VBProject into a file protected with PasswordToOpen' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToOpen $password
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToOpen $password
 
         { Import-WorkbookVBProject -Path $path -Source $source } | Should-Throw
         { Import-WorkbookVBProject -Path $path -Source $source -PasswordToOpen (Get-Password) } | Should-Throw
@@ -304,7 +304,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject into a file protected with PasswordToModify' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToModify $password
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -PasswordToModify $password
 
         { Import-WorkbookVBProject -Path $path -Source $source } | Should-Throw
         { Import-WorkbookVBProject -Path $path -Source $source -PasswordToModify (Get-Password) } | Should-Throw
@@ -315,8 +315,8 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
     Context 'Edge cases' {
-      It 'throws an error when read-only recommended workbook without Force' {
-        New-WorkbookFile -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -ReadOnlyRecommended
+      It 'throws when read-only recommended file without Force' {
+        New-Workbook -Path $path -FileFormat xlOpenXMLWorkbookMacroEnabled -ReadOnlyRecommended
 
         { Import-WorkbookVBProject -Path $path -Source $source } | Should-Throw
       }

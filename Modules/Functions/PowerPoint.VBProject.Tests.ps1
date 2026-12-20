@@ -63,7 +63,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     $fixture = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Bin\Presentation.pptm'
     $source = $PSScriptRoot | Join-Path -ChildPath '..\..\Tests\Modules\Presentation\VBProject.json'
-    New-PresentationFile -Path $fixture -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
+    New-Presentation -Path $fixture -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
     try {
       Import-PresentationVBProject -Path $fixture -Source $source
     } catch {
@@ -166,7 +166,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'exports VBProject from a file protected with PasswordToOpen' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
 
         { Export-PresentationVBProject -Path $path -Destination $destination -PasswordToOpen (Get-Password) } | Should-Throw
         { Export-PresentationVBProject -Path $path -Destination $destination -PasswordToOpen $password } | Should -Not -Throw
@@ -174,7 +174,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
       }
       It 'exports VBProject from a file protected with PasswordToModify' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
         Export-PresentationVBProject -Path $path -Destination $destination -PasswordToModify $password
         Test-Path -LiteralPath $destination -PathType Leaf | Should-BeTrue
         Test-Path -LiteralPath $componentRoot -PathType Container | Should-BeTrue
@@ -230,7 +230,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'imports VBProject by Path from JSON' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
         Import-PresentationVBProject -Path $path -Source $source
 
@@ -239,7 +239,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipeline' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
         $path | Import-PresentationVBProject -Source $source
 
@@ -248,7 +248,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject by Path with ValueFromPipelineByPropertyName' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
 
         [PSCustomObject]@{ Path = $path } | Import-PresentationVBProject -Source $source
 
@@ -259,7 +259,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not import VBProject when WhatIf is specified' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled
         $ante = Get-ComparableVBProjectFromFile -LiteralPath $path
         Import-PresentationVBProject -Path $path -Source $source -WhatIf
         $post = Get-ComparableVBProjectFromFile -LiteralPath $path
@@ -268,7 +268,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'imports VBProject into a file protected with PasswordToOpen' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToOpen $password
 
         { Import-PresentationVBProject -Path $path -Source $source } | Should-Throw
         { Import-PresentationVBProject -Path $path -Source $source -PasswordToOpen (Get-Password) } | Should-Throw
@@ -278,7 +278,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         ($actual | ConvertTo-Json) | Should-Be -Expected ($expected | ConvertTo-Json)
       }
       It 'imports VBProject into a file protected with PasswordToModify' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -PasswordToModify $password
 
         { Import-PresentationVBProject -Path $path -Source $source } | Should-Throw
         { Import-PresentationVBProject -Path $path -Source $source -PasswordToModify (Get-Password) } | Should-Throw
@@ -289,8 +289,8 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
     Context 'Edge cases' {
-      It 'throws an error when read-only recommended presentation' {
-        New-PresentationFile -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -ReadOnlyRecommended
+      It 'throws when read-only recommended file' {
+        New-Presentation -Path $path -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -ReadOnlyRecommended
 
         { Import-PresentationVBProject -Path $path -Source $source } | Should-Throw
       }

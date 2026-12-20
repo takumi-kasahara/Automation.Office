@@ -52,7 +52,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'reads built-in properties by Path' {
-        $pathSet.ChildItem | ForEach-Object { New-DocumentFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-Document -Path $_ }
 
         $properties = @(Get-DocumentProperty -Path $pathSet.Path)
 
@@ -60,7 +60,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         $properties | Should-All { @($_.PSObject.Properties).Count | Should-BeGreaterThan -Expected 0 }
       }
       It 'reads built-in properties by Path with ValueFromPipeline' {
-        $pathSet.ChildItem | ForEach-Object { New-DocumentFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-Document -Path $_ }
 
         $properties = @($pathSet.Path | Get-DocumentProperty)
 
@@ -68,14 +68,14 @@ InModuleScope -ModuleName 'Automation.Office' {
         $properties | Should-All { @($_.PSObject.Properties).Count | Should-BeGreaterThan -Expected 0 }
       }
       It 'reads built-in properties by LiteralPath' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $properties = Get-DocumentProperty -LiteralPath $path
 
         @($properties.PSObject.Properties).Count | Should-BeGreaterThan -Expected 0
       }
       It 'reads built-in properties by LiteralPath with ValueFromPipelineByPropertyName' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $properties = [PSCustomObject]@{ PSPath = $path } | Get-DocumentProperty
 
@@ -84,7 +84,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'filters properties by Name' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $properties = Get-DocumentProperty -LiteralPath $path -Name $name
 
@@ -92,14 +92,14 @@ InModuleScope -ModuleName 'Automation.Office' {
         @($properties.PSObject.Properties.Name) | Should-ContainCollection -Expected $name
       }
       It 'reads properties from a file protected with PasswordToOpen' {
-        New-DocumentFile -Path $path -PasswordToOpen $password
+        New-Document -Path $path -PasswordToOpen $password
 
         { Get-DocumentProperty -LiteralPath $path } | Should-Throw
         { Get-DocumentProperty -LiteralPath $path -PasswordToOpen (Get-Password) } | Should-Throw
         { Get-DocumentProperty -LiteralPath $path -PasswordToOpen $password } | Should -Not -Throw
       }
       It 'reads properties from a file protected with PasswordToModify' {
-        New-DocumentFile -Path $path -PasswordToModify (Get-Password)
+        New-Document -Path $path -PasswordToModify (Get-Password)
 
         { Get-DocumentProperty -LiteralPath $path } | Should -Not -Throw
         { Get-DocumentProperty -LiteralPath $path -PasswordToModify (Get-Password) } | Should -Not -Throw
@@ -107,14 +107,14 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'throws when invalid Name is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         { Get-DocumentProperty -LiteralPath $path -Name 'Dummy' } | Should-Throw
         { Get-DocumentProperty -LiteralPath $path -Name 'Dummy', 'Title' } | Should-Throw
         { Get-DocumentProperty -LiteralPath $path -Name 'Dummy' -Custom } | Should-Throw
       }
       It 'does not return properties when Custom is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $properties = Get-DocumentProperty -LiteralPath $path -Custom
 
@@ -169,7 +169,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'sets a built-in property by Path' {
-        $pathSet.ChildItem | ForEach-Object { New-DocumentFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-Document -Path $_ }
         Set-DocumentProperty -Path $pathSet.Path -Name $name -Value $value
 
         $values = @(Get-DocumentPropertyValue -Path $pathSet.Path -Name $name)
@@ -177,7 +177,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         $values | Should-BeCollection -Expected (@($value) * $pathSet.ChildItem.Count)
       }
       It 'sets a built-in property by Path with ValueFromPipeline' {
-        $pathSet.ChildItem | ForEach-Object { New-DocumentFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-Document -Path $_ }
         $pathSet.Path | Set-DocumentProperty -Name $name -Value $value
 
         $values = @(Get-DocumentPropertyValue -Path $pathSet.Path -Name $name)
@@ -185,7 +185,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         $values | Should-BeCollection -Expected (@($value) * $pathSet.ChildItem.Count)
       }
       It 'sets multiple built-in properties by Path with InputObject' {
-        $pathSet.ChildItem | ForEach-Object { New-DocumentFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-Document -Path $_ }
         $properties = [PSCustomObject]@{
           Title   = [guid]::NewGuid().ToString('N')
           Subject = [guid]::NewGuid().ToString('N')
@@ -199,21 +199,21 @@ InModuleScope -ModuleName 'Automation.Office' {
         }
       }
       It 'sets a built-in property by LiteralPath' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value
 
         Get-DocumentPropertyValue -LiteralPath $path -Name $name | Should-Be -Expected $value
       }
       It 'sets a built-in property by LiteralPath with ValueFromPipelineByPropertyName' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         [PSCustomObject]@{ PSPath = $path } | Set-DocumentProperty -Name $name -Value $value
 
         Get-DocumentPropertyValue -LiteralPath $path -Name $name | Should-Be -Expected $value
       }
       It 'sets multiple built-in properties by LiteralPath with InputObject' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
         $properties = [PSCustomObject]@{
           Title   = [guid]::NewGuid().ToString('N')
           Subject = [guid]::NewGuid().ToString('N')
@@ -229,7 +229,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not update properties when WhatIf is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         Set-DocumentProperty -LiteralPath $path -Name $name -Value 'ante value'
         Set-DocumentProperty -LiteralPath $path -Name $name -Value 'post value' -WhatIf
@@ -239,7 +239,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'updates a file protected with PasswordToOpen' {
-        New-DocumentFile -Path $path -PasswordToOpen $password
+        New-Document -Path $path -PasswordToOpen $password
 
         { Set-DocumentProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
         { Set-DocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
@@ -247,7 +247,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DocumentPropertyValue -LiteralPath $path -Name $name -PasswordToOpen $password | Should-Be -Expected $value
       }
       It 'updates a file protected with PasswordToModify' {
-        New-DocumentFile -Path $path -PasswordToModify $password
+        New-Document -Path $path -PasswordToModify $password
 
         { Set-DocumentProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
         { Set-DocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
@@ -255,7 +255,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DocumentPropertyValue -LiteralPath $path -Name $name -PasswordToModify $password | Should-Be -Expected $value
       }
       It 'returns the updated built-in property when PassThru is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $property = Set-DocumentProperty -LiteralPath $path -Name $name -Value $value -PassThru
 
@@ -263,7 +263,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         $property.$name | Should-Be -Expected $value
       }
       It 'returns updated properties when PassThru is specified with InputObject' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $properties = [PSCustomObject]@{
           Title   = [guid]::NewGuid().ToString('N')
@@ -275,7 +275,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         $properties.PSObject.Properties.Name | Should-All { $property.$_ | Should-Be -Expected $properties.$_ }
       }
       It 'sets a custom property' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $name = 'MyProperty'
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value -Custom
@@ -283,7 +283,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DocumentPropertyValue -LiteralPath $path -Name $name -Custom | Should-Be -Expected $value
       }
       It 'returns the updated custom property when PassThru is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $name = 'MyProperty'
         $property = Set-DocumentProperty -LiteralPath $path -Name $name -Value $value -Custom -PassThru
@@ -294,7 +294,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'throws when invalid Name is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         { Set-DocumentProperty -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
         {
@@ -306,8 +306,8 @@ InModuleScope -ModuleName 'Automation.Office' {
           )
         } | Should-Throw
       }
-      It 'throws when read-only recommended document' {
-        New-DocumentFile -Path $path -ReadOnlyRecommended
+      It 'throws when read-only recommended file' {
+        New-Document -Path $path -ReadOnlyRecommended
 
         { Set-DocumentProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
       }
@@ -325,13 +325,13 @@ InModuleScope -ModuleName 'Automation.Office' {
         $app | Add-Member -MemberType ScriptMethod -Name Quit -Value { }
         return $app
       }
-      Mock -CommandName Open-DocumentFile
+      Mock -CommandName Open-Document
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Should-NotInvoke -CommandName Open-DocumentFile
+        Should-NotInvoke -CommandName Open-Document
       }
     }
     Context 'Edge cases' {
@@ -339,7 +339,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
         { Set-DocumentProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        Should-NotInvoke -CommandName Open-DocumentFile
+        Should-NotInvoke -CommandName Open-Document
       }
     }
   }
@@ -353,7 +353,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'removes built-in properties by Path' {
-        $pathSet.ChildItem | ForEach-Object { New-DocumentFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-Document -Path $_ }
         Set-DocumentProperty -Path $pathSet.Path -Name $name -Value $value
 
         Remove-DocumentProperty -Path $pathSet.Path
@@ -363,7 +363,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         $values | Should-All { $_ | Should-BeEmptyString }
       }
       It 'removes built-in properties by Path with ValueFromPipeline' {
-        $pathSet.ChildItem | ForEach-Object { New-DocumentFile -Path $_ }
+        $pathSet.ChildItem | ForEach-Object { New-Document -Path $_ }
         Set-DocumentProperty -Path $pathSet.Path -Name $name -Value $value
 
         $pathSet.Path | Remove-DocumentProperty
@@ -373,7 +373,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         $values | Should-All { $_ | Should-BeEmptyString }
       }
       It 'removes built-in properties by LiteralPath' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value
 
         Remove-DocumentProperty -LiteralPath $path
@@ -381,7 +381,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DocumentPropertyValue -LiteralPath $path -Name $name | Should-BeEmptyString
       }
       It 'removes built-in properties by LiteralPath with ValueFromPipelineByPropertyName' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value
 
         [PSCustomObject]@{ PSPath = $path } | Remove-DocumentProperty
@@ -391,7 +391,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not remove properties when WhatIf is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value
 
         Remove-DocumentProperty -LiteralPath $path -WhatIf
@@ -401,7 +401,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'removes properties from a file protected with PasswordToOpen' {
-        New-DocumentFile -Path $path -PasswordToOpen $password
+        New-Document -Path $path -PasswordToOpen $password
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password
 
         { Remove-DocumentProperty -LiteralPath $path } | Should-Throw
@@ -410,7 +410,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DocumentPropertyValue -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeEmptyString
       }
       It 'removes properties from a file protected with PasswordToModify' {
-        New-DocumentFile -Path $path -PasswordToModify $password
+        New-Document -Path $path -PasswordToModify $password
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password
 
         { Remove-DocumentProperty -LiteralPath $path } | Should-Throw
@@ -419,7 +419,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DocumentPropertyValue -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeEmptyString
       }
       It 'uses RemoveDocInfoType when removing properties' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
         Set-DocumentProperty -LiteralPath $path -Name $name -Value $value
 
         Remove-DocumentProperty -LiteralPath $path -RemoveDocInfoType wdRDIAll
@@ -428,8 +428,8 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
     Context 'Edge cases' {
-      It 'throws an error when read-only recommended document' {
-        New-DocumentFile -Path $path -ReadOnlyRecommended
+      It 'throws when read-only recommended file' {
+        New-Document -Path $path -ReadOnlyRecommended
 
         { Remove-DocumentProperty -LiteralPath $path } | Should-Throw
       }
@@ -445,13 +445,13 @@ InModuleScope -ModuleName 'Automation.Office' {
         $app | Add-Member -MemberType ScriptMethod -Name Quit -Value { }
         return $app
       }
-      Mock -CommandName Open-DocumentFile
+      Mock -CommandName Open-Document
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
         Remove-DocumentProperty -LiteralPath $path -WhatIf
 
-        Should-NotInvoke -CommandName Open-DocumentFile
+        Should-NotInvoke -CommandName Open-Document
       }
     }
     Context 'Edge cases' {
@@ -459,7 +459,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
         { Remove-DocumentProperty -LiteralPath $path } | Should-Throw
-        Should-NotInvoke -CommandName Open-DocumentFile
+        Should-NotInvoke -CommandName Open-Document
       }
     }
   }

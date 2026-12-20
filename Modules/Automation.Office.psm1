@@ -12,7 +12,7 @@ ForEach-Object { . $_.FullName }
 Register-ArgumentCompleter -CommandName @(
   'Get-WorkbookProperty'
   'Get-WorkbookPropertyValue'
-  'Set-WorkbookProperty'
+  'Set-Workbook'
   'Get-DocumentProperty'
   'Get-DocumentPropertyValue'
   'Set-DocumentProperty'

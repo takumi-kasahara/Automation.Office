@@ -73,7 +73,7 @@ function Get-WordVersionInfo {
   param ()
   (New-DocumentObject).Path | Join-Path -ChildPath 'WINWORD.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
 }
-function New-DocumentFile {
+function New-Document {
   <#
   .SYNOPSIS
     Creates a new Word document file.
@@ -114,14 +114,14 @@ function New-DocumentFile {
 
   .EXAMPLE
     ```powershell
-    New-DocumentFile -Path "$env:TEMP\Document.docx"
+    New-Document -Path "$env:TEMP\Document.docx"
     ```
 
     Creates a new document.
 
   .EXAMPLE
     ```powershell
-    New-DocumentFile -Path "$env:TEMP\Document.docm" -FileFormat wdFormatXMLDocumentMacroEnabled -Force
+    New-Document -Path "$env:TEMP\Document.docm" -FileFormat wdFormatXMLDocumentMacroEnabled -Force
     ```
 
     Creates or overwrites a macro-enabled document.
@@ -129,21 +129,21 @@ function New-DocumentFile {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    New-DocumentFile -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
+    New-Document -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
     ```
 
     Creates a file protected with an open password.
 
   .EXAMPLE
     ```powershell
-    New-DocumentFile -Path "$env:TEMP\Document.docx" -ReadOnlyRecommended
+    New-Document -Path "$env:TEMP\Document.docx" -ReadOnlyRecommended
     ```
 
     Creates a file that recommends opening as read-only.
 
   .EXAMPLE
     ```powershell
-    New-DocumentFile -Path "$env:TEMP\Document.docx" -Initialize {
+    New-Document -Path "$env:TEMP\Document.docx" -Initialize {
       param ($Document)
       $Document.Range().Text = 'Hello, World!'
     }
@@ -242,7 +242,7 @@ function New-DocumentFile {
     }
   }
 }
-function Open-DocumentFile {
+function Open-Document {
   <#
   .SYNOPSIS
     Opens a Word document file.
@@ -274,14 +274,14 @@ function Open-DocumentFile {
 
   .EXAMPLE
     ```powershell
-    Open-DocumentFile -Path "$env:TEMP\Document.docx"
+    Open-Document -Path "$env:TEMP\Document.docx"
     ```
 
     Opens a document and returns the document object.
 
   .EXAMPLE
     ```powershell
-    Open-DocumentFile -Path "$env:TEMP\Document.docx" -Action {
+    Open-Document -Path "$env:TEMP\Document.docx" -Action {
       param ($Document)
       $Document.Range().Text = 'Hello, World!'
     }
@@ -375,7 +375,7 @@ function Open-DocumentFile {
     }
   }
 }
-function Get-DocumentFileProperty {
+function Get-Document {
   <#
   .SYNOPSIS
     Gets document file properties.
@@ -401,11 +401,10 @@ function Get-DocumentFileProperty {
 
   .PARAMETER Depth
     Specifies the number of nested COM object levels to retrieve.
-    The default value is `1`.
 
   .EXAMPLE
     ```powershell
-    Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name RemovePersonalInformation
+    Get-Document -LiteralPath "$env:TEMP\Document.docx" -Name RemovePersonalInformation
     ```
 
     Gets the `RemovePersonalInformation` file property from a file.
@@ -413,7 +412,7 @@ function Get-DocumentFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
+    Get-Document -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with an open password.
@@ -421,7 +420,7 @@ function Get-DocumentFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
+    Get-Document -LiteralPath "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with a modify password.
@@ -431,8 +430,8 @@ function Get-DocumentFileProperty {
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([PSCustomObject])]
-  [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'Depth', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Depth', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [SupportsWildcards()]
@@ -452,9 +451,9 @@ function Get-DocumentFileProperty {
     $PasswordToOpen = $null,
     [SecureString]
     $PasswordToModify = $null,
-    [ValidateRange(1, [int]::MaxValue)]
+    [ValidateRange(0, [int]::MaxValue)]
     [int]
-    $Depth = 1
+    $Depth = 0
   )
   begin {
     $app = New-DocumentObject
@@ -471,7 +470,7 @@ function Get-DocumentFileProperty {
       }
       $items |
       ForEach-Object {
-        Open-DocumentFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-Document -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document
@@ -508,7 +507,7 @@ function Get-DocumentFileProperty {
     }
   }
 }
-function Set-DocumentFileProperty {
+function Set-Document {
   <#
   .SYNOPSIS
     Sets document file properties.
@@ -546,14 +545,14 @@ function Set-DocumentFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true
+    Set-Document -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-Document -LiteralPath "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -561,14 +560,14 @@ function Set-DocumentFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
+    Set-Document -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
     ```
 
     Updates file properties on a protected document.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
+    Set-Document -LiteralPath "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -578,7 +577,7 @@ function Set-DocumentFileProperty {
   #>
   [CmdletBinding(DefaultParameterSetName = 'ValuePathSet', SupportsShouldProcess)]
   [OutputType([PSCustomObject], [void])]
-  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'ValuePathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [Parameter(Mandatory, ParameterSetName = 'PSObjectPathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
@@ -651,7 +650,7 @@ function Set-DocumentFileProperty {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-DocumentFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-Document -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document

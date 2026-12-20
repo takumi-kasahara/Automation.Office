@@ -68,8 +68,8 @@ function Get-WorkbookProperty {
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([PSCustomObject])]
-  [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'Custom', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Custom', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [SupportsWildcards()]
@@ -107,7 +107,7 @@ function Get-WorkbookProperty {
       }
       $items |
       ForEach-Object {
-        Open-WorkbookFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-Workbook -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -228,7 +228,7 @@ function Set-WorkbookProperty {
     Opens one or more workbooks and updates a built-in or custom document property.
     The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
     Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
-    By default, read-only items and read-only recommended workbooks throw an exception.
+    By default, read-only items and read-only recommended files throw an exception.
     Use `-Force` to ignore the read-only recommended flag when opening a file.
 
   .PARAMETER Path
@@ -303,8 +303,8 @@ function Set-WorkbookProperty {
   #>
   [CmdletBinding(DefaultParameterSetName = 'ValuePathSet', SupportsShouldProcess)]
   [OutputType([PSCustomObject], [void])]
-  [SuppressMessage('PSReviewUnusedParameter', 'Custom', Justification = 'Parameter is used inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Custom', Justification = 'Parameter is used inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'ValuePathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [Parameter(Mandatory, ParameterSetName = 'PSObjectPathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
@@ -373,7 +373,7 @@ function Set-WorkbookProperty {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-WorkbookFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+        Open-Workbook -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -441,7 +441,7 @@ function Remove-WorkbookProperty {
   .DESCRIPTION
     Opens one or more workbooks and removes document information.
     The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
-    By default, read-only items and read-only recommended workbooks throw an exception.
+    By default, read-only items and read-only recommended files throw an exception.
     Use `-Force` to ignore the read-only recommended flag when opening a file.
 
   .PARAMETER Path
@@ -533,7 +533,7 @@ function Remove-WorkbookProperty {
         if ($_.IsReadOnly) {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $_))
         }
-        Open-WorkbookFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+        Open-Workbook -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook

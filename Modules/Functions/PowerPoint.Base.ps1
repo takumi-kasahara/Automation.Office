@@ -72,7 +72,7 @@ function Get-PowerPointVersionInfo {
   param ()
   (New-PresentationObject).Path | Join-Path -ChildPath 'POWERPNT.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
 }
-function New-PresentationFile {
+function New-Presentation {
   <#
   .SYNOPSIS
     Creates a new PowerPoint presentation file.
@@ -117,14 +117,14 @@ function New-PresentationFile {
 
   .EXAMPLE
     ```powershell
-    New-PresentationFile -Path "$env:TEMP\Presentation.pptx"
+    New-Presentation -Path "$env:TEMP\Presentation.pptx"
     ```
 
     Creates a new presentation.
 
   .EXAMPLE
     ```powershell
-    New-PresentationFile -Path "$env:TEMP\Presentation.pptm" -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
+    New-Presentation -Path "$env:TEMP\Presentation.pptm" -FileFormat ppSaveAsOpenXMLPresentationMacroEnabled -Force
     ```
 
     Creates or overwrites a macro-enabled presentation.
@@ -132,28 +132,28 @@ function New-PresentationFile {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
+    New-Presentation -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
     ```
 
     Creates a file protected with an open password.
 
   .EXAMPLE
     ```powershell
-    New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -Hidden
+    New-Presentation -Path "$env:TEMP\Presentation.pptx" -Hidden
     ```
 
     Creates a presentation without displaying a PowerPoint window.
 
   .EXAMPLE
     ```powershell
-    New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -ReadOnlyRecommended
+    New-Presentation -Path "$env:TEMP\Presentation.pptx" -ReadOnlyRecommended
     ```
 
     Creates a file that recommends opening as read-only.
 
   .EXAMPLE
     ```powershell
-    New-PresentationFile -Path "$env:TEMP\Presentation.pptx" -Initialize {
+    New-Presentation -Path "$env:TEMP\Presentation.pptx" -Initialize {
       param ($Presentation)
       $Presentation.Slides.Add(1, [Microsoft.Office.Interop.PowerPoint.PpSlideLayout]::ppLayoutTitleOnly) | Out-Null
     }
@@ -262,7 +262,7 @@ function New-PresentationFile {
     }
   }
 }
-function Open-PresentationFile {
+function Open-Presentation {
   <#
   .SYNOPSIS
     Opens a PowerPoint presentation file.
@@ -294,14 +294,14 @@ function Open-PresentationFile {
 
   .EXAMPLE
     ```powershell
-    Open-PresentationFile -Path "$env:TEMP\Presentation.pptx"
+    Open-Presentation -Path "$env:TEMP\Presentation.pptx"
     ```
 
     Opens a presentation and returns the presentation object.
 
   .EXAMPLE
     ```powershell
-    Open-PresentationFile -Path "$env:TEMP\Presentation.pptx" -Action {
+    Open-Presentation -Path "$env:TEMP\Presentation.pptx" -Action {
       param ($Presentation)
       $Presentation.Slides.Add(1, [Microsoft.Office.Interop.PowerPoint.PpSlideLayout]::ppLayoutTitleOnly) | Out-Null
     }
@@ -395,7 +395,7 @@ function Open-PresentationFile {
     }
   }
 }
-function Get-PresentationFileProperty {
+function Get-Presentation {
   <#
   .SYNOPSIS
     Gets presentation file properties.
@@ -421,11 +421,10 @@ function Get-PresentationFileProperty {
 
   .PARAMETER Depth
     Specifies the number of nested COM object levels to retrieve.
-    The default value is `1`.
 
   .EXAMPLE
     ```powershell
-    Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final
+    Get-Presentation -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final
     ```
 
     Gets the `Final` file property from a file.
@@ -433,7 +432,7 @@ function Get-PresentationFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Final
+    Get-Presentation -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Final
     ```
 
     Gets file properties from a file protected with an open password.
@@ -441,7 +440,7 @@ function Get-PresentationFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
+    Get-Presentation -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
     ```
 
     Gets file properties from a file protected with a modify password.
@@ -451,8 +450,8 @@ function Get-PresentationFileProperty {
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([PSCustomObject])]
-  [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'Depth', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Depth', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [SupportsWildcards()]
@@ -472,9 +471,9 @@ function Get-PresentationFileProperty {
     $PasswordToOpen = $null,
     [SecureString]
     $PasswordToModify = $null,
-    [ValidateRange(1, [int]::MaxValue)]
+    [ValidateRange(0, [int]::MaxValue)]
     [int]
-    $Depth = 1
+    $Depth = 0
   )
   begin {
     $app = New-PresentationObject
@@ -491,7 +490,7 @@ function Get-PresentationFileProperty {
       }
       $items |
       ForEach-Object {
-        Open-PresentationFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-Presentation -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation
@@ -528,7 +527,7 @@ function Get-PresentationFileProperty {
     }
   }
 }
-function Set-PresentationFileProperty {
+function Set-Presentation {
   <#
   .SYNOPSIS
     Sets presentation file properties.
@@ -566,14 +565,14 @@ function Set-PresentationFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true
+    Set-Presentation -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-Presentation -LiteralPath "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -581,14 +580,14 @@ function Set-PresentationFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
+    Set-Presentation -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
     ```
 
     Updates file properties on a protected presentation.
 
   .EXAMPLE
     ```powershell
-    Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
+    Set-Presentation -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -598,7 +597,7 @@ function Set-PresentationFileProperty {
   #>
   [CmdletBinding(DefaultParameterSetName = 'ValuePathSet', SupportsShouldProcess)]
   [OutputType([PSCustomObject], [void])]
-  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'ValuePathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [Parameter(Mandatory, ParameterSetName = 'PSObjectPathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
@@ -671,7 +670,7 @@ function Set-PresentationFileProperty {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-PresentationFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+        Open-Presentation -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
           param (
             [Microsoft.Office.Interop.PowerPoint.Presentation]
             $Presentation

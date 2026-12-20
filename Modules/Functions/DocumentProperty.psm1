@@ -86,7 +86,6 @@ function Set-CoreDocumentProperty {
     } else {
       return Set-BuiltInDocumentProperty -InputObject $InputObject -Properties $Properties
     }
-    return $true
   } finally {
     Get-Variable |
     Where-Object -Property Value -Is [__ComObject] |

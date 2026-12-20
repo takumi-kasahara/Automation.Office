@@ -6,28 +6,28 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Get-DocumentFileProperty
+title: Get-Workbook
 ---
 
-# Get-DocumentFileProperty
+# Get-Workbook
 
 ## SYNOPSIS
 
-Gets document file properties.
+Gets workbook file properties.
 
 ## SYNTAX
 
 ### PathSet (Default)
 
 ```
-Get-DocumentFileProperty [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
+Get-Workbook [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-DocumentFileProperty [[-Name] <string[]>] -LiteralPath <string[]>
+Get-Workbook [[-Name] <string[]>] -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
  [<CommonParameters>]
 ```
@@ -39,7 +39,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more documents and returns file properties as a `PSCustomObject`.
+Opens one or more workbooks and returns file properties as a `PSCustomObject`.
 Some properties are skipped with a warning at every depth because their getters can block automation.
 
 ## EXAMPLES
@@ -47,16 +47,16 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name RemovePersonalInformation
+Get-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Name SaveLinkValues
 ```
 
-Gets the `RemovePersonalInformation` file property from a file.
+Gets the `SaveLinkValues` workbook property from a file.
 
 ### EXAMPLE 2
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
+Get-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
 ```
 
 Gets file properties from a file protected with an open password.
@@ -65,21 +65,28 @@ Gets file properties from a file protected with an open password.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
+Get-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
 ```
 
 Gets file properties from a file protected with a modify password.
+
+### EXAMPLE 4
+
+```powershell
+Get-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Depth 2
+```
+
+Gets file properties including nested COM object properties up to 2 levels deep.
 
 ## PARAMETERS
 
 ### -Depth
 
 Specifies the number of nested COM object levels to retrieve.
-The default value is `1`.
 
 ```yaml
 Type: System.Int32
-DefaultValue: 1
+DefaultValue: 0
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -96,7 +103,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies document paths literally.
+Specifies workbook paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -142,7 +149,7 @@ HelpMessage: ''
 
 ### -PasswordToModify
 
-Specifies the password required to modify the document.
+Specifies the password required to modify the workbook.
 
 ```yaml
 Type: System.Security.SecureString
@@ -163,7 +170,7 @@ HelpMessage: ''
 
 ### -PasswordToOpen
 
-Specifies the password required to open the document.
+Specifies the password required to open the workbook.
 
 ```yaml
 Type: System.Security.SecureString
@@ -184,7 +191,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies document paths.
+Specifies workbook paths.
 Wildcards are supported.
 
 ```yaml
@@ -225,7 +232,7 @@ Each NoteProperty corresponds to a file property.
 
 ## NOTES
 
-If a file cannot be opened (for example, an invalid `-PasswordToOpen` value), the cmdlet throws an exception and continues processing remaining items.
+If a file cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
 
 ## RELATED LINKS
 

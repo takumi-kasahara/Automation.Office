@@ -101,7 +101,7 @@ function Export-DocumentVBProject {
       NoClobber     = $NoClobber
     }
     try {
-      Open-DocumentFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+      Open-Document -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
         param (
           [Microsoft.Office.Interop.Word.Document]
           $Document
@@ -199,7 +199,7 @@ function Import-DocumentVBProject {
     }
     $app = New-DocumentObject
     try {
-      Open-DocumentFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+      Open-Document -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
         param (
           [Microsoft.Office.Interop.Word.Document]
           $Document

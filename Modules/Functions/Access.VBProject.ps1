@@ -111,7 +111,7 @@ function Export-DatabaseVBProject {
       ExcludeAcObjectType = $ExcludeAcObjectType
     }
     try {
-      Open-DatabaseFile -Application $app -Path $Path -Password $Password
+      Open-Database -Application $app -Path $Path -Password $Password
       try {
         return Export-VBProject -Application $app @arguments
       } finally {
@@ -188,7 +188,7 @@ function Import-DatabaseVBProject {
     }
     $app = New-DatabaseObject
     try {
-      Open-DatabaseFile -Application $app -Path $Path -Password $Password
+      Open-Database -Application $app -Path $Path -Password $Password
       try {
         Import-VBProject -Application $app -Source $Source -TargetExe 'MSACCESS.EXE'
       } finally {

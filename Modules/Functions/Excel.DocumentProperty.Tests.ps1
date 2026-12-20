@@ -236,7 +236,7 @@ InModuleScope -ModuleName 'Automation.Office' {
 
         Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-BeString -Expected 'ante value'
       }
-      It 'updates a read-only recommended workbook when Force is specified' {
+      It 'updates a read-only recommended file when Force is specified' {
         New-WorkbookFile -Path $path -ReadOnlyRecommended
 
         Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -Force -Confirm
@@ -313,7 +313,7 @@ InModuleScope -ModuleName 'Automation.Office' {
           )
         } | Should-Throw
       }
-      It 'throws when read-only recommended workbook without Force' {
+      It 'throws when read-only recommended file without Force' {
         New-WorkbookFile -Path $path -ReadOnlyRecommended
 
         { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
@@ -332,13 +332,13 @@ InModuleScope -ModuleName 'Automation.Office' {
         $app | Add-Member -MemberType ScriptMethod -Name Quit -Value { }
         return $app
       }
-      Mock -CommandName Open-WorkbookFile
+      Mock -CommandName Open-Workbook
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
         Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Should-NotInvoke -CommandName Open-WorkbookFile
+        Should-NotInvoke -CommandName Open-Workbook
       }
     }
     Context 'Edge cases' {
@@ -346,7 +346,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
         { Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        Should-NotInvoke -CommandName Open-WorkbookFile
+        Should-NotInvoke -CommandName Open-Workbook
       }
     }
   }
@@ -405,7 +405,7 @@ InModuleScope -ModuleName 'Automation.Office' {
 
         Get-WorkbookPropertyValue -LiteralPath $path -Name $name | Should-Be -Expected $value
       }
-      It 'removes properties from a read-only recommended workbook when Force is specified' {
+      It 'removes properties from a read-only recommended file when Force is specified' {
         New-WorkbookFile -Path $path -ReadOnlyRecommended
         Set-WorkbookProperty -LiteralPath $path -Name $name -Value $value -Force -Confirm
 
@@ -443,7 +443,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
     Context 'Edge cases' {
-      It 'throws an error when read-only recommended workbook without Force' {
+      It 'throws when read-only recommended file without Force' {
         New-WorkbookFile -Path $path -ReadOnlyRecommended
 
         { Remove-WorkbookProperty -LiteralPath $path } | Should-Throw
@@ -460,13 +460,13 @@ InModuleScope -ModuleName 'Automation.Office' {
         $app | Add-Member -MemberType ScriptMethod -Name Quit -Value { }
         return $app
       }
-      Mock -CommandName Open-WorkbookFile
+      Mock -CommandName Open-Workbook
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
         Remove-WorkbookProperty -LiteralPath $path -WhatIf
 
-        Should-NotInvoke -CommandName Open-WorkbookFile
+        Should-NotInvoke -CommandName Open-Workbook
       }
     }
     Context 'Edge cases' {
@@ -474,7 +474,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
         { Remove-WorkbookProperty -LiteralPath $path } | Should-Throw
-        Should-NotInvoke -CommandName Open-WorkbookFile
+        Should-NotInvoke -CommandName Open-Workbook
       }
     }
   }

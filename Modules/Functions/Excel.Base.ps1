@@ -73,7 +73,7 @@ function Get-ExcelVersionInfo {
   param ()
   (New-WorkbookObject).Path | Join-Path -ChildPath 'EXCEL.EXE' | Get-Item | Select-Object -ExpandProperty VersionInfo
 }
-function New-WorkbookFile {
+function New-Workbook {
   <#
   .SYNOPSIS
     Creates a new Excel workbook file.
@@ -117,14 +117,14 @@ function New-WorkbookFile {
 
   .EXAMPLE
     ```powershell
-    New-WorkbookFile -Path "$env:TEMP\Book.xlsx"
+    New-Workbook -Path "$env:TEMP\Book.xlsx"
     ```
 
     Creates a new workbook.
 
   .EXAMPLE
     ```powershell
-    New-WorkbookFile -Path "$env:TEMP\Book.xlsm" -FileFormat xlOpenXMLWorkbookMacroEnabled -Force
+    New-Workbook -Path "$env:TEMP\Book.xlsm" -FileFormat xlOpenXMLWorkbookMacroEnabled -Force
     ```
 
     Creates or overwrites a macro-enabled workbook.
@@ -132,30 +132,30 @@ function New-WorkbookFile {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    New-WorkbookFile -Path "$env:TEMP\Book.xlsx" -PasswordToOpen $password
+    New-Workbook -Path "$env:TEMP\Book.xlsx" -PasswordToOpen $password
     ```
 
     Creates a file protected with an open password.
 
   .EXAMPLE
     ```powershell
-    New-WorkbookFile -Path "$env:TEMP\Book.xlsx" -Hidden
+    New-Workbook -Path "$env:TEMP\Book.xlsx" -Hidden
     ```
 
     Creates a workbook whose window stays hidden when opened.
 
   .EXAMPLE
     ```powershell
-    New-WorkbookFile -Path "$env:TEMP\Book.xlsx" -ReadOnlyRecommended
+    New-Workbook -Path "$env:TEMP\Book.xlsx" -ReadOnlyRecommended
     ```
 
     Creates a file that recommends opening as read-only.
 
   .EXAMPLE
     ```powershell
-    New-WorkbookFile -Path "$env:TEMP\Book.xlsx" -Initialize {
+    New-Workbook -Path "$env:TEMP\Book.xlsx" -Initialize {
       param ($Workbook)
-      $Workbook.Worksheets.Item(1).Name = 'Data'
+      $Workbook.Sheets.Item(1).Name = 'Data'
     }
     ```
 
@@ -257,7 +257,7 @@ function New-WorkbookFile {
     }
   }
 }
-function Open-WorkbookFile {
+function Open-Workbook {
   <#
   .SYNOPSIS
     Opens an Excel workbook file.
@@ -292,16 +292,16 @@ function Open-WorkbookFile {
 
   .EXAMPLE
     ```powershell
-    Open-WorkbookFile -Path "$env:TEMP\Book.xlsx"
+    Open-Workbook -Path "$env:TEMP\Book.xlsx"
     ```
 
     Opens a workbook and returns the workbook object.
 
   .EXAMPLE
     ```powershell
-    Open-WorkbookFile -Path "$env:TEMP\Book.xlsx" -Action {
+    Open-Workbook -Path "$env:TEMP\Book.xlsx" -Action {
       param ($Workbook)
-      $Workbook.Worksheets.Item(1).Name = 'Sheet1'
+      $Workbook.Sheets.Item(1).Name = 'Sheet1'
     }
     ```
 
@@ -310,9 +310,9 @@ function Open-WorkbookFile {
   .EXAMPLE
     ```powershell
     $app = New-WorkbookObject
-    Open-WorkbookFile -Application $app -Path "$env:TEMP\Book.xlsx" -Action {
+    Open-Workbook -Application $app -Path "$env:TEMP\Book.xlsx" -Action {
       param ($Workbook)
-      $Workbook.Worksheets.Item(1).Name = 'Sheet1'
+      $Workbook.Sheets.Item(1).Name = 'Sheet1'
     }
     $app.Quit()
     ```
@@ -405,7 +405,7 @@ function Open-WorkbookFile {
     }
   }
 }
-function Get-WorkbookFileProperty {
+function Get-Workbook {
   <#
   .SYNOPSIS
     Gets workbook file properties.
@@ -431,11 +431,10 @@ function Get-WorkbookFileProperty {
 
   .PARAMETER Depth
     Specifies the number of nested COM object levels to retrieve.
-    The default value is `1`.
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name SaveLinkValues
+    Get-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Name SaveLinkValues
     ```
 
     Gets the `SaveLinkValues` workbook property from a file.
@@ -443,7 +442,7 @@ function Get-WorkbookFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
+    Get-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name SaveLinkValues
     ```
 
     Gets file properties from a file protected with an open password.
@@ -451,14 +450,14 @@ function Get-WorkbookFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
+    Get-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
     ```
 
     Gets file properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Depth 2
+    Get-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Depth 2
     ```
 
     Gets file properties including nested COM object properties up to 2 levels deep.
@@ -468,8 +467,8 @@ function Get-WorkbookFileProperty {
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([PSCustomObject])]
-  [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used inside the action callback')]
-  [SuppressMessage('PSReviewUnusedParameter', 'Depth', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Name', Justification = 'Parameter is used inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Depth', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [SupportsWildcards()]
@@ -489,9 +488,9 @@ function Get-WorkbookFileProperty {
     $PasswordToOpen = $null,
     [SecureString]
     $PasswordToModify = $null,
-    [ValidateRange(1, [int]::MaxValue)]
+    [ValidateRange(0, [int]::MaxValue)]
     [int]
-    $Depth = 1
+    $Depth = 0
   )
   begin {
     $app = New-WorkbookObject
@@ -508,7 +507,7 @@ function Get-WorkbookFileProperty {
       }
       $items |
       ForEach-Object {
-        Open-WorkbookFile -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+        Open-Workbook -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -545,17 +544,13 @@ function Get-WorkbookFileProperty {
     }
   }
 }
-function Set-WorkbookFileProperty {
+function Set-Workbook {
   <#
   .SYNOPSIS
     Sets workbook file properties.
 
   .DESCRIPTION
-    Opens one or more workbooks and updates workbook file properties by using `Set-FileProperty`.
-    The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
-    Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
-    By default, read-only items and read-only recommended workbooks throw an exception.
-    Use `-Force` to ignore the read-only recommended flag when opening a file.
+    Opens one or more workbooks and updates workbook file properties.
 
   .PARAMETER Path
     Specifies workbook paths. Wildcards are supported.
@@ -587,14 +582,14 @@ function Set-WorkbookFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true
+    Set-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true
     ```
 
     Sets a single workbook property.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple workbook properties in a single call.
@@ -602,24 +597,21 @@ function Set-WorkbookFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
+    Set-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
     ```
 
     Updates file properties on a protected workbook.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
+    Set-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
-
-  .NOTES
-    The workbook and Excel COM objects are always closed and released after applying properties.
   #>
   [CmdletBinding(DefaultParameterSetName = 'ValuePathSet', SupportsShouldProcess)]
   [OutputType([PSCustomObject], [void])]
-  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the action callback')]
+  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the ScriptBlock')]
   param (
     [Parameter(Mandatory, ParameterSetName = 'ValuePathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [Parameter(Mandatory, ParameterSetName = 'PSObjectPathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
@@ -694,7 +686,7 @@ function Set-WorkbookFileProperty {
           $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
         }
         $parameterSetName = $PSCmdlet.ParameterSetName
-        Open-WorkbookFile -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+        Open-Workbook -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -702,7 +694,7 @@ function Set-WorkbookFileProperty {
           if ($Workbook.ReadOnly) {
             $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
           }
-          Set-FileProperty -InputObject $Workbook -Properties $properties
+          $Workbook.Saved = -not (Set-FileProperty -InputObject $Workbook -Properties $properties)
           if (-not $Workbook.Saved) {
             $Workbook.Save()
           }
@@ -764,7 +756,7 @@ function Test-WorkbookExtension {
 
   .EXAMPLE
     ```powershell
-    Test-WorkbookExtension -Path "$env:TEMP\Book.xlsx"
+    Test-WorkbookExtension -LiteralPath "$env:TEMP\Book.xlsx"
     ```
 
     Returns true when the specified file exists and has a supported Excel extension.
@@ -774,7 +766,7 @@ function Test-WorkbookExtension {
     Test-WorkbookExtension -LiteralPath "$env:TEMP\Book.xlsx"
     ```
 
-    Returns true when the exact file path exists and is recognized as a Excel presentation.
+    Returns true when the exact file path exists and is recognized as a Excel workbook.
 
   .EXAMPLE
     ```powershell
@@ -824,6 +816,1449 @@ function Test-WorkbookExtension {
         return [Path]::GetExtension($_.FullName) -imatch '^\.(ods|xl|xla|xlam|xlm|xls|xlsb|xlsm|xlsx|xlt|xltm|xltx|xlw)$'
       }
     ).Count -gt 0
+  }
+}
+function Get-WorkbookName {
+  <#
+  .SYNOPSIS
+    Gets defined name properties from a workbook.
+
+  .DESCRIPTION
+    Opens one or more workbooks and returns items from the workbook's `Names` collection as `PSCustomObject` objects.
+    Each returned object represents a defined name in the workbook.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the workbook.
+
+  .PARAMETER Depth
+    Specifies the number of nested COM object levels to retrieve.
+
+  .EXAMPLE
+    ```powershell
+    Get-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx"
+    ```
+
+    Gets all defined names from a file.
+
+  .EXAMPLE
+    ```powershell
+    Get-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -Name MyName
+    ```
+
+    Gets the defined name named `MyName` from a file.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Get-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password -Name MyName
+    ```
+
+    Gets a defined name from a file protected with an open password.
+
+  .NOTES
+    If a file cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.names
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'PathSet')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Depth', Justification = 'Parameter is used inside the ScriptBlock')]
+  [OutputType([PSCustomObject])]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [ValidateRange(0, [int]::MaxValue)]
+    [int]
+    $Depth = 0
+  )
+  begin {
+    $app = New-WorkbookObject
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        'PathSet' {
+          Get-Item -Path $Path -Force
+        }
+        'LiteralPathSet' {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        Open-Workbook -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          return Get-FileProperty -InputObject $Workbook.Names -Name '_NewEnum' -Depth ($Depth + 1)
+        }
+      }
+    } catch {
+      try {
+        if ($app) {
+          $app.Quit()
+        }
+      } finally {
+        Get-Variable |
+        Where-Object -Property Value -Is [__ComObject] |
+        Clear-Variable -Force -WhatIf:$false -Confirm:$false
+        [GC]::Collect()
+        [GC]::WaitForPendingFinalizers()
+      }
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    try {
+      if ($app) {
+        $app.Quit()
+      }
+    } finally {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+    }
+  }
+}
+function Set-WorkbookName {
+  <#
+  .SYNOPSIS
+    Sets name properties in a workbook.
+
+  .DESCRIPTION
+    Opens one or more workbooks and updates defined names in the workbook's `Names` collection.
+    Use `-Index` and `-RefersTo` to set a single name.
+    Use `-InputObject` to set multiple names in one operation.
+    By default, read-only items and read-only recommended files throw an exception.
+    Use `-Force` to ignore the read-only recommended flag when opening a file.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER Index
+    Specifies the name or index of the defined name to set.
+
+  .PARAMETER RefersTo
+    Specifies the reference assigned to the defined name.
+    The reference is passed to `Names.Add` / `Name.RefersTo` as the `RefersTo` argument.
+
+  .PARAMETER InputObject
+    Specifies a `PSObject` whose properties are mapped to defined name names and references.
+    Use this parameter to set multiple names at once.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the workbook.
+
+  .PARAMETER PassThru
+    Returns the updated defined name objects when specified.
+
+  .PARAMETER Force
+    Forces update processing when a file is marked as read-only recommended.
+
+  .EXAMPLE
+    ```powershell
+    Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -RefersTo MyName -RefersTo "=Sheet1!$A$1"
+    ```
+
+    Sets a single defined name by name.
+
+  .EXAMPLE
+    ```powershell
+    Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -Index 1 -RefersTo "=Sheet1!$A$1"
+    ```
+
+    Sets a single defined name by index.
+
+  .EXAMPLE
+    ```powershell
+    Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ MyName = "=Sheet1!$A$1" })
+    ```
+
+    Updates multiple defined names in a single call.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -RefersTo MyName -RefersTo "=Sheet1!$A$1" -PasswordToOpen $password -Force
+    ```
+
+    Updates a defined name on a protected workbook.
+
+  .EXAMPLE
+    ```powershell
+    Set-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -RefersTo MyName -RefersTo "=Sheet1!$A$1" -PassThru
+    ```
+
+    Updates the defined name and returns the updated object.
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.names
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'ValuePathSet', SupportsShouldProcess)]
+  [OutputType([PSCustomObject], [void])]
+  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the ScriptBlock')]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'ValuePathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [Parameter(Mandatory, ParameterSetName = 'PSObjectPathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'ValueLiteralPathSet', ValueFromPipelineByPropertyName)]
+    [Parameter(Mandatory, ParameterSetName = 'PSObjectLiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [Parameter(ParameterSetName = 'ValuePathSet', Position = 1)]
+    [Parameter(ParameterSetName = 'ValueLiteralPathSet', Position = 1)]
+    [ValidateScript({ ($_ -is [int] -and $_ -gt 0) -or ($_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_)) })]
+    [object]
+    $Index,
+    [Parameter(ParameterSetName = 'ValuePathSet')]
+    [Parameter(ParameterSetName = 'ValueLiteralPathSet')]
+    [ValidateNotNullOrEmpty()]
+    [string]
+    $RefersTo,
+    [Parameter(Mandatory, ParameterSetName = 'PSObjectPathSet', Position = 1)]
+    [Parameter(Mandatory, ParameterSetName = 'PSObjectLiteralPathSet', Position = 1)]
+    [PSObject]
+    $InputObject,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [switch]
+    $PassThru,
+    [switch]
+    $Force
+  )
+  begin {
+    $app = New-WorkbookObject
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        { $_ -in 'ValuePathSet', 'PSObjectPathSet' } {
+          Get-Item -Path $Path -Force
+        }
+        { $_ -in 'ValueLiteralPathSet', 'PSObjectLiteralPathSet' } {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        $item = $_
+        $pairs = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+          { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
+            @{ Index = $Index; RefersTo = $RefersTo }
+          }
+          { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
+            $InputObject.PSObject.Properties |
+            ForEach-Object {
+              @{ Index = $_.Name; RefersTo = $_.Value }
+            }
+          }
+        }
+        $target = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+          { $_ -in 'RefersToPathSet', 'RefersToLiteralPathSet' } {
+            "Item: $($item.FullName) Index: $Index RefersTo: $RefersTo"
+          }
+          { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
+            "Item: $($item.FullName) Names: $($InputObject.PSObject.Properties.Name -join ', ')"
+          }
+        }
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($target, 'Set WorkbookName'))) {
+          return
+        }
+        if ($item.IsReadOnly) {
+          $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+        }
+        $parameterSetName = $PSCmdlet.ParameterSetName
+        Open-Workbook -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          foreach ($pair in $pairs) {
+            try {
+              # https://learn.microsoft.com/en-us/office/vba/api/excel.names.item
+              $Workbook.Names.Item($pair.Index).RefersTo = $pair.RefersTo
+            } catch [COMException] {
+              if ($pair.Index -is [int]) {
+                # https://learn.microsoft.com/en-us/office/vba/api/excel.names.add
+                $PSCmdlet.ThrowTerminatingError($_)
+              }
+              $Workbook.Names.Add($pair.Index, $pair.RefersTo)
+            }
+          }
+          if (-not $Workbook.Saved) {
+            $Workbook.Save()
+          }
+          if ($PassThru) {
+            switch -Exact -CaseSensitive ($parameterSetName) {
+              { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
+                if ($Index) {
+                  return Get-WorkbookName -LiteralPath $item.FullName -Index $Index
+                }
+              }
+              { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
+                return Get-WorkbookName -LiteralPath $item.FullName -Index $InputObject.PSObject.Properties.Name
+              }
+            }
+          }
+        }
+      }
+    } catch {
+      try {
+        if ($app) {
+          $app.Quit()
+        }
+      } finally {
+        Get-Variable |
+        Where-Object -Property Value -Is [__ComObject] |
+        Clear-Variable -Force -WhatIf:$false -Confirm:$false
+        [GC]::Collect()
+        [GC]::WaitForPendingFinalizers()
+      }
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    try {
+      if ($app) {
+        $app.Quit()
+      }
+    } finally {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+    }
+  }
+}
+function Remove-WorkbookName {
+  <#
+  .SYNOPSIS
+    Removes name properties from a workbook.
+
+  .DESCRIPTION
+    Opens one or more workbooks and removes defined names from the workbook's `Names` collection.
+    Use `-Index` or `-Name` to specify the name to remove; both cannot be specified at the same time.
+    Calls `Name.Delete` on the matching name.
+    By default, read-only items and read-only recommended files throw an exception.
+    Use `-Force` to ignore the read-only recommended flag when opening a file.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER Index
+    Specifies the name or index of the defined name to remove.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the workbook.
+
+  .PARAMETER Force
+    Forces removal processing when a file is marked as read-only recommended.
+
+  .EXAMPLE
+    ```powershell
+    Remove-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -Name MyName
+    ```
+
+    Removes the defined name named `MyName` from a file.
+
+  .EXAMPLE
+    ```powershell
+    Remove-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -Index 1
+    ```
+
+    Removes the first defined name from a file.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Remove-WorkbookName -LiteralPath "$env:TEMP\Book.xlsx" -Name MyName -PasswordToOpen $password -Force
+    ```
+
+    Removes a defined name from a protected workbook.
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.name.delete
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'PathSet', SupportsShouldProcess)]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [ValidateCount(1, [int]::MaxValue)]
+    [ValidateScript({ ($_ -is [int] -and $_ -gt 0) -or ($_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_)) })]
+    [object[]]
+    $Index,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [switch]
+    $Force
+  )
+  begin {
+    $app = New-WorkbookObject
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        'PathSet' {
+          Get-Item -Path $Path -Force
+        }
+        'LiteralPathSet' {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        $item = $_
+        $target = "Item: $($item.FullName) Index: $Index"
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($target, 'Remove WorkbookName'))) {
+          return
+        }
+        if ($item.IsReadOnly) {
+          $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+        }
+        Open-Workbook -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          if ($Workbook.ReadOnly) {
+            $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+          }
+          $Index |
+          Sort-Object -Descending -Unique |
+          ForEach-Object {
+            try {
+              $Workbook.Names.Item($_).Delete()
+            } catch [COMException] {
+              Write-Warning -Message $_.Exception.Message
+            }
+          }
+          if (-not $Workbook.Saved) {
+            $Workbook.Save()
+          }
+        }
+      }
+    } catch {
+      try {
+        if ($app) {
+          $app.Quit()
+        }
+      } finally {
+        Get-Variable |
+        Where-Object -Property Value -Is [__ComObject] |
+        Clear-Variable -Force -WhatIf:$false -Confirm:$false
+        [GC]::Collect()
+        [GC]::WaitForPendingFinalizers()
+      }
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    try {
+      if ($app) {
+        $app.Quit()
+      }
+    } finally {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+    }
+  }
+}
+function Get-Worksheet {
+  <#
+  .SYNOPSIS
+    Gets worksheet properties from a workbook.
+
+  .DESCRIPTION
+    Opens one or more workbooks and returns worksheet properties as a `PSCustomObject`.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER Index
+    Specifies the name or index of the worksheet to return.
+    If a single name or index is specified, a single worksheet is returned.
+    If multiple names or indexes are specified, an array of worksheets is returned.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the workbook.
+
+  .PARAMETER Depth
+    Specifies the number of nested COM object levels to retrieve.
+
+  .EXAMPLE
+    ```powershell
+    Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx"
+    ```
+
+    Gets all worksheets from a file.
+
+  .EXAMPLE
+    ```powershell
+    Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Index Sheet1
+    ```
+
+    Gets the worksheet named `Sheet1` from a file.
+
+  .EXAMPLE
+    ```powershell
+    Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Index 1
+    ```
+
+    Gets the first worksheet from a file.
+
+  .EXAMPLE
+    ```powershell
+    Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Index 1, 2
+    ```
+
+    Gets the first and second worksheets from a file.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToOpen $password
+    ```
+
+    Gets worksheet properties from a file protected with an open password.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Get-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToModify $password
+    ```
+
+    Gets worksheet properties from a file protected with a modify password.
+
+  .NOTES
+    If a file cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.worksheets
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.Sheets
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'PathSet')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Index', Justification = 'Parameter is used inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'Depth', Justification = 'Parameter is used inside the ScriptBlock')]
+  [OutputType([PSCustomObject])]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [Parameter(Position = 1)]
+    [ValidateCount(1, [int]::MaxValue)]
+    [ValidateScript({ ($_ -is [int] -and $_ -gt 0) -or ($_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_)) })]
+    [object[]]
+    $Index,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [int]
+    $Depth = 0
+  )
+  begin {
+    $app = New-WorkbookObject
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        'PathSet' {
+          Get-Item -Path $Path -Force
+        }
+        'LiteralPathSet' {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        Open-Workbook -Application $app -Path $_.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          if ($Index) {
+            return $Index | ForEach-Object { Get-FileProperty -InputObject $Workbook.Sheets.Item($_) -Depth $Depth }
+          }
+          return Get-FileProperty -InputObject $Workbook.Sheets -Name '_NewEnum' -Depth ($Depth + 1)
+        }
+      }
+    } catch {
+      try {
+        if ($app) {
+          $app.Quit()
+        }
+      } finally {
+        Get-Variable |
+        Where-Object -Property Value -Is [__ComObject] |
+        Clear-Variable -Force -WhatIf:$false -Confirm:$false
+        [GC]::Collect()
+        [GC]::WaitForPendingFinalizers()
+      }
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    try {
+      if ($app) {
+        $app.Quit()
+      }
+    } finally {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+    }
+  }
+}
+function Set-Worksheet {
+  <#
+  .SYNOPSIS
+    Sets worksheet properties in a workbook.
+
+  .DESCRIPTION
+    Opens one or more workbooks and updates worksheet properties.
+    Use `-Index` and `-Value` to set a single property on a specific worksheet.
+    Use `-InputObject` to set multiple properties in one operation.
+    By default, read-only items throw an exception.
+    Use `-Force` to ignore the read-only flag when opening a file.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER Index
+    Specifies the name or index of the worksheet to update.
+
+  .PARAMETER Value
+    Specifies the value assigned to the property.
+
+  .PARAMETER InputObject
+    Specifies a `PSObject` whose properties are mapped to worksheet property names and values.
+    Use this parameter to update multiple properties at once.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER Name
+    Specifies the name of the worksheet property to update.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the workbook.
+
+  .PARAMETER PassThru
+    Returns the updated worksheet property object when specified.
+
+  .PARAMETER Force
+    Forces update processing when a file is marked as read-only recommended.
+
+  .EXAMPLE
+    ```powershell
+    Set-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true
+    ```
+
+    Sets a single worksheet property on the first worksheet.
+
+  .EXAMPLE
+    ```powershell
+    Set-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Index 2 -Name Final -Value $true
+    ```
+
+    Sets a single worksheet property on the second worksheet.
+
+  .EXAMPLE
+    ```powershell
+    Set-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -InputObject ([PSCustomObject]@{ Final = $true })
+    ```
+
+    Updates multiple worksheet properties in a single call.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Set-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PasswordToOpen $password -Force
+    ```
+
+    Updates worksheet properties on a protected workbook.
+
+  .EXAMPLE
+    ```powershell
+    Set-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -Name Final -Value $true -PassThru
+    ```
+
+    Updates the property and returns the updated value.
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'ValuePathSet', SupportsShouldProcess)]
+  [OutputType([PSCustomObject], [void])]
+  [SuppressMessage('PSReviewUnusedParameter', 'Index', Justification = 'Parameter is used inside the ScriptBlock')]
+  [SuppressMessage('PSReviewUnusedParameter', 'PassThru', Justification = 'Parameter is used inside the ScriptBlock')]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'ValuePathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [Parameter(Mandatory, ParameterSetName = 'PSObjectPathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'ValueLiteralPathSet', ValueFromPipelineByPropertyName)]
+    [Parameter(Mandatory, ParameterSetName = 'PSObjectLiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [Parameter(Mandatory, Position = 1)]
+    [ValidateScript({ ($_ -is [int] -and $_ -gt 0) -or ($_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_)) })]
+    [object]
+    $Index,
+    [Parameter(Mandatory, ParameterSetName = 'ValuePathSet', Position = 2, ValueFromPipeline)]
+    [Parameter(Mandatory, ParameterSetName = 'ValueLiteralPathSet', Position = 2, ValueFromPipeline)]
+    [ValidateNotNullOrEmpty()]
+    [string]
+    $Name,
+    [Parameter(Mandatory, ParameterSetName = 'ValuePathSet', Position = 3)]
+    [Parameter(Mandatory, ParameterSetName = 'ValueLiteralPathSet', Position = 3)]
+    [object]
+    $Value,
+    [Parameter(Mandatory, ParameterSetName = 'PSObjectPathSet', Position = 2, ValueFromPipeline)]
+    [Parameter(Mandatory, ParameterSetName = 'PSObjectLiteralPathSet', Position = 2, ValueFromPipeline)]
+    [PSObject]
+    $InputObject,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [switch]
+    $PassThru,
+    [switch]
+    $Force
+  )
+  begin {
+    $app = New-WorkbookObject
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        { $_ -in 'ValuePathSet', 'PSObjectPathSet' } {
+          Get-Item -Path $Path -Force
+        }
+        { $_ -in 'ValueLiteralPathSet', 'PSObjectLiteralPathSet' } {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        $item = $_
+        $properties = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+          { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
+            [PSCustomObject]@{ $Name = $Value }
+          }
+          { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
+            $InputObject
+          }
+        }
+        $target = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+          { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
+            "Item: $($item.FullName) Property: $Name Value: $Value"
+          }
+          { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
+            "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
+          }
+        }
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($target, 'Set ObjectProperty'))) {
+          return
+        }
+        if ($item.IsReadOnly) {
+          $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+        }
+        $parameterSetName = $PSCmdlet.ParameterSetName
+        Open-Workbook -Application $app -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          if ($Workbook.ReadOnly) {
+            $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+          }
+          $sheet = $Workbook.Sheets.Item($Index)
+          $Workbook.Saved = -not (Set-FileProperty -InputObject $sheet -Properties $properties)
+          if (-not $Workbook.Saved) {
+            $Workbook.Save()
+          }
+          if ($PassThru) {
+            switch -Exact -CaseSensitive ($parameterSetName) {
+              { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
+                return Get-FileProperty -InputObject $sheet -Name $Name
+              }
+              { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
+                return Get-FileProperty -InputObject $sheet -Name $InputObject.PSObject.Properties.Name
+              }
+            }
+          }
+        }
+      }
+    } catch {
+      try {
+        if ($app) {
+          $app.Quit()
+        }
+      } finally {
+        Get-Variable |
+        Where-Object -Property Value -Is [__ComObject] |
+        Clear-Variable -Force -WhatIf:$false -Confirm:$false
+        [GC]::Collect()
+        [GC]::WaitForPendingFinalizers()
+      }
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    try {
+      if ($app) {
+        $app.Quit()
+      }
+    } finally {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+    }
+  }
+}
+function Protect-Workbook {
+  <#
+  .SYNOPSIS
+    Protects one or more workbooks.
+
+  .DESCRIPTION
+    Protects them using the specified password.
+    By default, read-only items and read-only recommended files throw an exception.
+    Use `-Force` to ignore the read-only recommended flag when protecting a file.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER PasswordToProtect
+    Specifies the password required to unprotect the workbook.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the workbook.
+
+  .PARAMETER Force
+    Forces removal processing when a file is marked as read-only recommended.
+
+  .EXAMPLE
+    ```powershell
+    Protect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
+    ```
+
+    Protects the workbook using the specified password to protect.
+
+  .EXAMPLE
+    ```powershell
+    Protect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
+    ```
+
+    Protects the workbook using the specified password to protect.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Protect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password -Force
+    ```
+
+    Protects a protected workbook using the specified password to protect.
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.protect
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.protectstructure
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'PathSet', SupportsShouldProcess)]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [SecureString]
+    $PasswordToProtect = $null,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [switch]
+    $Force
+  )
+  begin {
+    $passwordString = if ($null -eq $PasswordToProtect) {
+      [type]::Missing
+    } else {
+      [NetworkCredential]::new([string]::Empty, $PasswordToProtect).Password
+    }
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        'PathSet' {
+          Get-Item -Path $Path -Force
+        }
+        'LiteralPathSet' {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        $item = $_
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($item.FullName, 'Protect Workbook'))) {
+          return
+        }
+        if ($item.IsReadOnly) {
+          $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+        }
+        Open-Workbook -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          if ($Workbook.ReadOnly) {
+            $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+          }
+          if ($Workbook.ProtectStructure) {
+            Write-Warning -Message 'Workbook is already protected.'
+            return
+          }
+          $Workbook.Protect($passwordString)
+          if ($Workbook.ProtectStructure) {
+            $Workbook.Save()
+          }
+        }
+      }
+    } catch {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    Get-Variable |
+    Where-Object -Property Value -Is [__ComObject] |
+    Clear-Variable -Force -WhatIf:$false -Confirm:$false
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
+  }
+}
+function Unprotect-Workbook {
+  <#
+  .SYNOPSIS
+    Unprotects one or more protected workbooks.
+
+  .DESCRIPTION
+    Unprotects them using the specified password.
+    By default, read-only items and read-only recommended files throw an exception.
+    Use `-Force` to ignore the read-only recommended flag when unprotecting a file.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER PasswordToProtect
+    Specifies the password used to protect the workbook.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the workbook.
+
+  .PARAMETER Force
+    Forces protection processing when a file is marked as read-only recommended.
+
+  .EXAMPLE
+    ```powershell
+    Unprotect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
+    ```
+
+    Unprotects the workbook using the specified password to protect.
+
+  .EXAMPLE
+    ```powershell
+    Unprotect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
+    ```
+
+    Unprotects the workbook using the specified password to protect.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Unprotect-Workbook -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password -Force
+    ```
+
+    Unprotects a protected workbook using the specified password to protect.
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.unprotect
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.protectstructure
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'PathSet', SupportsShouldProcess)]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [SecureString]
+    $PasswordToProtect = $null,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [switch]
+    $Force
+  )
+  begin {
+    $passwordString = if ($null -eq $PasswordToProtect) {
+      [type]::Missing
+    } else {
+      [NetworkCredential]::new([string]::Empty, $PasswordToProtect).Password
+    }
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        'PathSet' {
+          Get-Item -Path $Path -Force
+        }
+        'LiteralPathSet' {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        $item = $_
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($item.FullName, 'Unprotect Workbook'))) {
+          return
+        }
+        if ($item.IsReadOnly) {
+          $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+        }
+        Open-Workbook -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          if ($Workbook.ReadOnly) {
+            $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+          }
+          if (-not $Workbook.ProtectStructure) {
+            Write-Warning -Message 'Workbook is not protected.'
+            return
+          }
+          $Workbook.Unprotect($passwordString)
+          if (-not $Workbook.ProtectStructure) {
+            $Workbook.Save()
+          }
+        }
+      }
+    } catch {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    Get-Variable |
+    Where-Object -Property Value -Is [__ComObject] |
+    Clear-Variable -Force -WhatIf:$false -Confirm:$false
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
+  }
+}
+function Protect-Worksheet {
+  <#
+  .SYNOPSIS
+    Protects one or more worksheets.
+
+  .DESCRIPTION
+    Protects them using the specified password.
+    By default, read-only items and read-only recommended files throw an exception.
+    Use `-Force` to ignore the read-only recommended flag when protecting a worksheet.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER PasswordToProtect
+    Specifies the password required to unprotect the worksheet.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the workbook.
+
+  .PARAMETER Index
+    Specifies the index of the worksheet to protect.
+
+  .PARAMETER Force
+    Forces removal processing when a worksheet is marked as read-only recommended.
+
+  .EXAMPLE
+    ```powershell
+    Protect-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
+    ```
+
+    Protects the worksheet using the specified password to protect.
+
+  .EXAMPLE
+    ```powershell
+    Protect-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
+    ```
+
+    Protects the worksheet using the specified password to protect.
+
+  .EXAMPLE
+    ```powershell
+    $password = Read-Host -AsSecureString
+    Protect-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password -Force
+    ```
+
+    Protects a protected worksheet using the specified password to protect.
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.protect
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.protectcontents
+  #>
+  [SuppressMessage('PSReviewUnusedParameter', 'Index', Justification = 'Parameter is used inside the ScriptBlock')]
+  [CmdletBinding(DefaultParameterSetName = 'PathSet', SupportsShouldProcess)]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [Parameter(Position = 1)]
+    [ValidateScript({ ($_ -is [int] -and $_ -gt 0) -or ($_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_)) })]
+    [object]
+    $Index,
+    [SecureString]
+    $PasswordToProtect = $null,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [switch]
+    $Force
+  )
+  begin {
+    $passwordString = if ($null -eq $PasswordToProtect) {
+      [type]::Missing
+    } else {
+      [NetworkCredential]::new([string]::Empty, $PasswordToProtect).Password
+    }
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        'PathSet' {
+          Get-Item -Path $Path -Force
+        }
+        'LiteralPathSet' {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        $item = $_
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($item.FullName, 'Protect Worksheet'))) {
+          return
+        }
+        if ($item.IsReadOnly) {
+          $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+        }
+        Open-Workbook -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          if ($Workbook.ReadOnly) {
+            $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+          }
+          $worksheet = $Workbook.Sheets.Item($Index)
+          if ($worksheet.ProtectContents) {
+            Write-Warning -Message 'Worksheet is already protected.'
+            return
+          }
+          $worksheet.Protect($passwordString)
+          if ($worksheet.ProtectContents) {
+            $Workbook.Save()
+          }
+        }
+      }
+    } catch {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    Get-Variable |
+    Where-Object -Property Value -Is [__ComObject] |
+    Clear-Variable -Force -WhatIf:$false -Confirm:$false
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
+  }
+}
+function Unprotect-Worksheet {
+  <#
+  .SYNOPSIS
+    Unprotects one or more protected worksheets.
+
+  .DESCRIPTION
+    Unprotects them using the specified password.
+    By default, read-only items and read-only recommended files throw an exception.
+    Use `-Force` to ignore the read-only recommended flag when unprotecting a file.
+
+  .PARAMETER Path
+    Specifies workbook paths. Wildcards are supported.
+
+  .PARAMETER LiteralPath
+    Specifies workbook paths literally. Wildcards are not interpreted.
+
+  .PARAMETER Index
+    Specifies the index of the worksheet to unprotect.
+
+  .PARAMETER PasswordToProtect
+    Specifies the password used to protect the worksheet.
+
+  .PARAMETER PasswordToOpen
+    Specifies the password required to open the workbook.
+
+  .PARAMETER PasswordToModify
+    Specifies the password required to modify the worksheet.
+
+  .PARAMETER Force
+    Forces protection processing when a file is marked as read-only recommended.
+
+  .EXAMPLE
+    ```powershell
+    Unprotect-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password
+    ```
+
+    Unprotects the workbook using the specified password to protect.
+
+  .EXAMPLE
+    ```powershell
+    Unprotect-Worksheet -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToProtect $password -PasswordToModify $password
+    ```
+
+    Unprotects the worksheet using the specified password to protect and the specified password to modify.
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.unprotect
+
+  .LINK
+    https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.protectcontents
+  #>
+  [SuppressMessage('PSReviewUnusedParameter', 'Index', Justification = 'Parameter is used inside the ScriptBlock')]
+  [CmdletBinding(DefaultParameterSetName = 'PathSet', SupportsShouldProcess)]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
+    [string[]]
+    $LiteralPath,
+    [Parameter(ParameterSetName = 'PathSet', Position = 1)]
+    [Parameter(ParameterSetName = 'LiteralPathSet', Position = 1)]
+    [ValidateScript({ ($_ -is [int] -and $_ -gt 0) -or ($_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_)) })]
+    [object]
+    $Index,
+    [SecureString]
+    $PasswordToProtect = $null,
+    [SecureString]
+    $PasswordToOpen = $null,
+    [SecureString]
+    $PasswordToModify = $null,
+    [switch]
+    $Force
+  )
+  begin {
+    $passwordString = if ($null -eq $PasswordToProtect) {
+      [type]::Missing
+    } else {
+      [NetworkCredential]::new([string]::Empty, $PasswordToProtect).Password
+    }
+  }
+  process {
+    try {
+      $items = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+        'PathSet' {
+          Get-Item -Path $Path -Force
+        }
+        'LiteralPathSet' {
+          Get-Item -LiteralPath $LiteralPath -Force
+        }
+      }
+      $items |
+      ForEach-Object {
+        $item = $_
+        if (-not (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess($item.FullName, 'Unprotect Worksheet'))) {
+          return
+        }
+        if ($item.IsReadOnly) {
+          $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+        }
+        Open-Workbook -Path $item.FullName -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Force:$Force -Action {
+          param (
+            [Microsoft.Office.Interop.Excel.Workbook]
+            $Workbook
+          )
+          if ($Workbook.ReadOnly) {
+            $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
+          }
+          $worksheet = $Workbook.Worksheets.Item($Index)
+          if (-not $worksheet.ProtectContents) {
+            Write-Warning -Message 'Worksheet is not protected.'
+            return
+          }
+          $worksheet.Unprotect($passwordString)
+          if (-not $worksheet.ProtectContents) {
+            $Workbook.Save()
+          }
+        }
+      }
+    } catch {
+      Get-Variable |
+      Where-Object -Property Value -Is [__ComObject] |
+      Clear-Variable -Force -WhatIf:$false -Confirm:$false
+      [GC]::Collect()
+      [GC]::WaitForPendingFinalizers()
+      $PSCmdlet.ThrowTerminatingError($_)
+    }
+  }
+  end {
+    Get-Variable |
+    Where-Object -Property Value -Is [__ComObject] |
+    Clear-Variable -Force -WhatIf:$false -Confirm:$false
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
   }
 }
 #endregion

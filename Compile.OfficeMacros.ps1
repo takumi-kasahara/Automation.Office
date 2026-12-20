@@ -35,7 +35,7 @@ if (-not (Test-Path -LiteralPath $bin)) {
 
 try {
   $target = $bin | Join-Path -ChildPath "Personal.$config.xlsb"
-  New-WorkbookFile -Path $target -FileFormat xlExcel12 -Force -Hidden
+  New-Workbook -Path $target -FileFormat xlExcel12 -Force -Hidden
   $source = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(".\Apps\Personal.xlsb\VBProject.$config.json")
   Import-WorkbookVBProject -Path $target -Source $source
 } catch {
@@ -48,7 +48,7 @@ try {
 
 try {
   $target = $bin | Join-Path -ChildPath "Normal.$config.dotm"
-  New-DocumentFile -Path $target -FileFormat wdFormatXMLTemplateMacroEnabled -Force
+  New-Document -Path $target -FileFormat wdFormatXMLTemplateMacroEnabled -Force
   $source = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(".\Apps\Normal.dotm\VBProject.$config.json")
   Import-DocumentVBProject -Path $target -Source $source
 } catch {

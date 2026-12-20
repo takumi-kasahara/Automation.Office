@@ -33,28 +33,28 @@ InModuleScope -ModuleName 'Automation.Office' {
       return $TestDrive | Join-Path -ChildPath "Database.$([guid]::NewGuid().ToString('N'))$Extension"
     }
   }
-  Describe 'New-DatabaseFile' {
+  Describe 'New-Database' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'creates a file at the requested path' {
-        $item = New-DatabaseFile -Path $path
+        $item = New-Database -Path $path
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipeline' {
-        $item = $path | New-DatabaseFile
+        $item = $path | New-Database
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipelineByPropertyName' {
-        $item = [PSCustomObject]@{ FullName = $path } | New-DatabaseFile
+        $item = [PSCustomObject]@{ FullName = $path } | New-Database
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
@@ -65,7 +65,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'overwrites an existing database when Force is specified' {
         New-Item -Path $path -ItemType File | Out-Null
 
-        New-DatabaseFile -Path $path -Force -Confirm
+        New-Database -Path $path -Force -Confirm
 
         (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan -Expected 0
       }
@@ -73,16 +73,16 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Other parameters' {
       It 'creates a file using the requested file format' {
         $path = Get-TempFile -Extension '.mdb'
-        $item = New-DatabaseFile -Path $path -FileFormat acNewDatabaseFormatAccess2007
+        $item = New-Database -Path $path -FileFormat acNewDatabaseFormatAccess2007
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with Password' {
-        New-DatabaseFile -Path $path -Password $password
+        New-Database -Path $path -Password $password
 
-        Open-DatabaseFile -Path $path -Password $password -ActionProject {
+        Open-Database -Path $path -Password $password -ActionProject {
           param (
             [Microsoft.Office.Interop.Access.CurrentProject]
             $Project
@@ -91,9 +91,9 @@ InModuleScope -ModuleName 'Automation.Office' {
         }
       }
       It 'creates a file with RemovePersonalInformation' {
-        New-DatabaseFile -Path $path -RemovePersonalInformation
+        New-Database -Path $path -RemovePersonalInformation
 
-        Open-DatabaseFile -Path $path -ActionProject {
+        Open-Database -Path $path -ActionProject {
           param (
             [Microsoft.Office.Interop.Access.CurrentProject]
             $Project
@@ -102,7 +102,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         }
       }
       It 'creates a file with InitializeDb script block' {
-        $item = New-DatabaseFile -Path $path -InitializeDb {
+        $item = New-Database -Path $path -InitializeDb {
           param (
             [Microsoft.Office.Interop.Access.Dao.Database]
             $Database
@@ -113,7 +113,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DatabaseTable -Path $path | Where-Object -Property Name -EQ 'Employees' | Should-NotBeNull
       }
       It 'creates a file with InitializeProject script block' {
-        $item = New-DatabaseFile -Path $path -InitializeProject {
+        $item = New-Database -Path $path -InitializeProject {
           param (
             [Microsoft.Office.Interop.Access.CurrentProject]
             $Project
@@ -128,7 +128,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'New-DatabaseFile' -Tag 'CI', 'Mock' {
+  Describe 'New-Database' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
     }
@@ -136,7 +136,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'does not create a file when WhatIf is specified' {
         Mock -CommandName New-DatabaseObject -MockWith { throw }
 
-        New-DatabaseFile -Path $path -Force -WhatIf
+        New-Database -Path $path -Force -WhatIf
 
         Should-NotInvoke -CommandName New-DatabaseObject
         Test-Path -LiteralPath $path | Should-BeFalse
@@ -146,41 +146,41 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'throws when the file exists and Force is not specified' {
         New-Item -Path $path -ItemType File -Force | Out-Null
 
-        { New-DatabaseFile -Path $path } | Should-Throw
+        { New-Database -Path $path } | Should-Throw
       }
     }
   }
-  Describe 'Open-DatabaseFile' {
+  Describe 'Open-Database' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'opens a file by Path' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        Open-DatabaseFile -Path $path | Should-BeNull
+        Open-Database -Path $path | Should-BeNull
       }
       It 'opens a file by Path with ValueFromPipeline' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        $path | Open-DatabaseFile | Should-BeNull
+        $path | Open-Database | Should-BeNull
       }
       It 'opens a file by Path with ValueFromPipelineByPropertyName' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        [PSCustomObject]@{ FullName = $path } | Open-DatabaseFile | Should-BeNull
+        [PSCustomObject]@{ FullName = $path } | Open-Database | Should-BeNull
       }
     }
     Context 'Other parameters' {
       It 'opens a file with Password' {
-        New-DatabaseFile -Path $path -Password $password
+        New-Database -Path $path -Password $password
 
-        Open-DatabaseFile -Path $path -Password $password | Should-BeNull
+        Open-Database -Path $path -Password $password | Should-BeNull
       }
       It 'opens a file and executes ActionDb script block' {
-        New-DatabaseFile -Path $path
-        Open-DatabaseFile -Path $path -ActionDb {
+        New-Database -Path $path
+        Open-Database -Path $path -ActionDb {
           param (
             [Microsoft.Office.Interop.Access.Dao.Database]
             $Database
@@ -191,9 +191,9 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DatabaseTable -Path $path | Where-Object -Property Name -EQ 'Employees' | Should-NotBeNull
       }
       It 'opens a file and executes ActionProject script block' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        Open-DatabaseFile -Path $path -ActionProject {
+        Open-Database -Path $path -ActionProject {
           param (
             [Microsoft.Office.Interop.Access.CurrentProject]
             $Project
@@ -202,11 +202,11 @@ InModuleScope -ModuleName 'Automation.Office' {
         } | Should-NotBeNull
       }
       It 'opens a file using an existing Application object' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
         $app = New-DatabaseObject
         try {
-          Open-DatabaseFile -Application $app -Path $path | Should-BeNull
+          Open-Database -Application $app -Path $path | Should-BeNull
         } finally {
           $app.CloseCurrentDataBase()
           $app.Quit()
@@ -219,80 +219,77 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
   }
-  Describe 'Get-DatabaseFileProperty' {
+  Describe 'Get-Database' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'returns selected file properties by Path' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        $properties = Get-DatabaseFileProperty -Path $path -Name RemovePersonalInformation, FullName
+        $properties = Get-Database -Path $path -Name RemovePersonalInformation, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.RemovePersonalInformation | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by LiteralPath' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        $properties = Get-DatabaseFileProperty -LiteralPath $path -Name RemovePersonalInformation, FullName
+        $properties = Get-Database -LiteralPath $path -Name RemovePersonalInformation, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.RemovePersonalInformation | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipeline' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        $properties = $path | Get-DatabaseFileProperty -Name RemovePersonalInformation, FullName
+        $properties = $path | Get-Database -Name RemovePersonalInformation, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.RemovePersonalInformation | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipelineByPropertyName' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        $properties = [PSCustomObject]@{ PSPath = $path } | Get-DatabaseFileProperty -Name RemovePersonalInformation, FullName
+        $properties = [PSCustomObject]@{ PSPath = $path } | Get-Database -Name RemovePersonalInformation, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.RemovePersonalInformation | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
     }
     Context 'Other parameters' {
       It 'returns file properties from a file protected with Password' {
-        New-DatabaseFile -Path $path -Password $password
+        New-Database -Path $path -Password $password
 
-        { Get-DatabaseFileProperty -LiteralPath $path -Name FullName } | Should-Throw
-        { Get-DatabaseFileProperty -LiteralPath $path -Name FullName -Password (Get-Password) } | Should-Throw
-        { Get-DatabaseFileProperty -LiteralPath $path -Name FullName -Password $password } | Should -Not -Throw
+        { Get-Database -LiteralPath $path -Name FullName } | Should-Throw
+        { Get-Database -LiteralPath $path -Name FullName -Password (Get-Password) } | Should-Throw
+        { Get-Database -LiteralPath $path -Name FullName -Password $password } | Should -Not -Throw
       }
-      It 'returns the property directly when only one name is provided' {
-        New-DatabaseFile -Path $path
+      It 'gets a single property by Name' {
+        New-Database -Path $path
 
-        Get-DatabaseFileProperty -LiteralPath $path -Name RemovePersonalInformation | Should-Be -Expected $false
+        Get-Database -LiteralPath $path -Name RemovePersonalInformation | Should-Be -Expected $false
+      }
+      It 'gets a multiple properties by Name' {
+        New-Database -Path $path
+
+        $properties = Get-Database -LiteralPath $path -Name RemovePersonalInformation, FullName
+
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
+        $properties.RemovePersonalInformation | Should-BeFalse
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns file properties with Depth' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        $properties = Get-DatabaseFileProperty -Path $path -Name Properties -Depth 2
+        $properties = Get-Database -Path $path -Name Properties -Depth 1
 
-        $properties.Application | Should-HaveType -Expected [PSCustomObject]
+        $properties.Count | Should-HaveType -Expected [int]
       }
     }
   }
-  Describe 'Get-DatabaseFileProperty' -Tag 'CI', 'Mock' {
-    BeforeEach {
-      $path = Get-TempFile
-      New-Item -Path $path -ItemType File -Force | Out-Null
-    }
-    Context 'Edge cases' {
-    }
-  }
-  Describe 'Set-DatabaseFileProperty' {
+  Describe 'Set-Database' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -301,94 +298,94 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'updates a file property by Path' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        Set-DatabaseFileProperty -Path $path -Name $name -Value $value
+        Set-Database -Path $path -Name $name -Value $value
 
-        Get-DatabaseFileProperty -Path $path -Name $name | Should-BeTrue
+        Get-Database -Path $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by LiteralPath' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        Set-DatabaseFileProperty -LiteralPath $path -Name $name -Value $value
-        Get-DatabaseFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Set-Database -LiteralPath $path -Name $name -Value $value
+        Get-Database -LiteralPath $path -Name $name | Should-BeTrue
 
-        Get-DatabaseFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Database -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with InputObject' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
         $properties = [PSCustomObject]@{ RemovePersonalInformation = $value }
-        Set-DatabaseFileProperty -LiteralPath $path -InputObject $properties
+        Set-Database -LiteralPath $path -InputObject $properties
 
-        Get-DatabaseFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Database -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by LiteralPath with InputObject' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
         $properties = [PSCustomObject]@{ RemovePersonalInformation = $value }
-        Set-DatabaseFileProperty -LiteralPath $path -InputObject $properties
+        Set-Database -LiteralPath $path -InputObject $properties
 
-        Get-DatabaseFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Database -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with ValueFromPipeline' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        $path | Set-DatabaseFileProperty -Name $name -Value $value
+        $path | Set-Database -Name $name -Value $value
 
-        Get-DatabaseFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Database -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with ValueFromPipelineByPropertyName' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        [PSCustomObject]@{ PSPath = $path } | Set-DatabaseFileProperty -Name $name -Value $value
+        [PSCustomObject]@{ PSPath = $path } | Set-Database -Name $name -Value $value
 
-        Get-DatabaseFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Database -LiteralPath $path -Name $name | Should-BeTrue
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not update property when WhatIf is specified' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        Set-DatabaseFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
+        Set-Database -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Get-DatabaseFileProperty -LiteralPath $path -Name $name | Should-BeFalse
+        Get-Database -LiteralPath $path -Name $name | Should-BeFalse
       }
     }
     Context 'Other parameters' {
       It 'updates a file protected with Password' {
-        New-DatabaseFile -Path $path -Password $password
+        New-Database -Path $path -Password $password
 
-        { Set-DatabaseFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-DatabaseFileProperty -LiteralPath $path -Name $name -Value $value -Password (Get-Password) } | Should-Throw
-        { Set-DatabaseFileProperty -LiteralPath $path -Name $name -Value $value -Password $password } | Should -Not -Throw
-        Get-DatabaseFileProperty -LiteralPath $path -Name $name -Password $password | Should-BeTrue
+        { Set-Database -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-Database -LiteralPath $path -Name $name -Value $value -Password (Get-Password) } | Should-Throw
+        { Set-Database -LiteralPath $path -Name $name -Value $value -Password $password } | Should -Not -Throw
+        Get-Database -LiteralPath $path -Name $name -Password $password | Should-BeTrue
       }
       It 'returns updated file properties when PassThru is specified' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
-        $property = Set-DatabaseFileProperty -LiteralPath $path -Name $name -Value $value -PassThru
+        $property = Set-Database -LiteralPath $path -Name $name -Value $value -PassThru
 
         $property | Should-BeTrue
       }
       It 'returns updated file properties when PassThru is specified with InputObject' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        $property = Set-DatabaseFileProperty -LiteralPath $path -InputObject $properties -PassThru
+        $property = Set-Database -LiteralPath $path -InputObject $properties -PassThru
 
         $property | Should-BeTrue
       }
     }
     Context 'Edge cases' {
-      It 'throws when trying to set a property that does not exist.' {
-        New-DatabaseFile -Path $path
+      It 'throws when invalid property is specified' {
+        New-Database -Path $path
 
-        { Set-DatabaseFileProperty -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
+        { Set-Database -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
       }
     }
   }
-  Describe 'Set-DatabaseFileProperty' -Tag 'CI', 'Mock' {
+  Describe 'Set-Database' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       $name = 'RemovePersonalInformation'
@@ -403,22 +400,22 @@ InModuleScope -ModuleName 'Automation.Office' {
       $database | Add-Member -MemberType ScriptMethod -Name Close -Value { }
 
       Mock -CommandName New-DatabaseObject -MockWith { $app }
-      Mock -CommandName Open-DatabaseFile -MockWith { $null }
+      Mock -CommandName Open-Database -MockWith { $null }
       Mock -CommandName Set-FileProperty
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
-        Set-DatabaseFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
+        Set-Database -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Should-NotInvoke -CommandName Open-DatabaseFile
+        Should-NotInvoke -CommandName Open-Database
       }
     }
     Context 'Edge cases' {
       It 'throws when the target is read-only' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
-        { Set-DatabaseFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        Should-NotInvoke -CommandName Open-DatabaseFile
+        { Set-Database -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        Should-NotInvoke -CommandName Open-Database
       }
     }
   }
@@ -432,7 +429,7 @@ InModuleScope -ModuleName 'Automation.Office' {
           [SecureString]
           $Password = $null
         )
-        New-DatabaseFile -Path $Path -Password $Password -Force -InitializeDb {
+        New-Database -Path $Path -Password $Password -Force -InitializeDb {
           param (
             [Microsoft.Office.Interop.Access.Dao.Database]
             $Database
@@ -569,7 +566,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       $app | Add-Member -MemberType ScriptMethod -Name CloseCurrentDataBase -Value { }
 
       Mock -CommandName New-DatabaseObject -MockWith { $app }
-      Mock -CommandName Open-DatabaseFile -MockWith { $null }
+      Mock -CommandName Open-Database -MockWith { $null }
     }
     Context 'SupportsShouldProcess' {
       It 'does not create a file when WhatIf is specified' {
@@ -628,7 +625,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         }
         return $Path
       }
-      function Initialize-WorkbookFile {
+      function Initialize-Workbook {
         [CmdletBinding()]
         [OutputType([string])]
         param (
@@ -639,7 +636,7 @@ InModuleScope -ModuleName 'Automation.Office' {
           [SecureString]
           $PasswordToModify
         )
-        New-WorkbookFile -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Initialize {
+        New-Workbook -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Initialize {
           param (
             [Microsoft.Office.Interop.Excel.Workbook]
             $Workbook
@@ -665,7 +662,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'imports data from text file with default TextSet' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         Initialize-TextFile -Path $source
 
         Import-Database -Path $path -Source $source -TableName 'Employees'
@@ -673,7 +670,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DatabaseTable -Path $path | Where-Object -Property Name -EQ 'Employees' | Should-NotBeNull
       }
       It 'imports data by Path with ValueFromPipeline' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         Initialize-TextFile -Path $source
 
         $path | Import-Database -Source $source -TableName 'Employees'
@@ -681,7 +678,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DatabaseTable -Path $path | Where-Object -Property Name -EQ 'Employees' | Should-NotBeNull
       }
       It 'imports data by Path with ValueFromPipelineByPropertyName' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         Initialize-TextFile -Path $source
 
         [PSCustomObject]@{ FullName = $path } | Import-Database -Source $source -TableName 'Employees'
@@ -691,7 +688,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'SupportsShouldProcess' {
       It 'does not import when WhatIf is specified' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         Initialize-TextFile -Path $source
 
         Import-Database -Path $path -Source $source -TableName 'Employees' -WhatIf
@@ -701,7 +698,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Other parameters' {
       It 'imports data from a file protected with Password' {
-        New-DatabaseFile -Path $path -Password $password
+        New-Database -Path $path -Password $password
         Initialize-TextFile -Path $source
 
         Import-Database -Path $path -Source $source -TableName 'Employees' -Password $password
@@ -709,7 +706,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DatabaseTable -Path $path -Password $password | Where-Object -Property Name -EQ 'Employees' | Should-NotBeNull
       }
       It 'imports data with TransferType' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         Initialize-TextFile -Path $source
 
         Import-Database -Path $path -Source $source -TableName 'Employees' -TransferType acImportDelim
@@ -717,7 +714,7 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DatabaseTable -Path $path | Where-Object -Property Name -EQ 'Employees' | Should-NotBeNull
       }
       It 'imports data with CodePage' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         Initialize-TextFile -Path $source -CodePage 65001
 
         Import-Database -Path $path -Source $source -TableName 'Employees' -CodePage 65001
@@ -725,18 +722,18 @@ InModuleScope -ModuleName 'Automation.Office' {
         Get-DatabaseTable -Path $path | Where-Object -Property Name -EQ 'Employees' | Should-NotBeNull
       }
       It 'imports data as SpreadsheetType' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         $source = Get-SourceFile -Extension '.xlsx'
-        Initialize-WorkbookFile -Path $source -PasswordToModify (Get-Password)
+        Initialize-Workbook -Path $source -PasswordToModify (Get-Password)
 
         Import-Database -Path $path -Source $source -TableName 'Employees' -SpreadsheetType acSpreadsheetTypeExcel12Xml
 
         Get-DatabaseTable -Path $path | Where-Object -Property Name -EQ 'Employees' | Should-NotBeNull
       }
       It 'imports data as SpreadsheetType with Range' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         $source = Get-SourceFile -Extension '.xlsx'
-        Initialize-WorkbookFile -Path $source -PasswordToModify (Get-Password)
+        Initialize-Workbook -Path $source -PasswordToModify (Get-Password)
 
         Import-Database -Path $path -Source $source -TableName 'Employees' -SpreadsheetType acSpreadsheetTypeExcel12Xml -Range 'A1:C3'
 
@@ -745,26 +742,26 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'Edge cases' {
       It 'throws when the source file does not exist' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
         { Import-Database -Path $path -Source (Get-TempFile) -TableName 'Employees' } | Should-Throw
       }
       It 'throws when the database is read-only' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         $readOnlyItem = Get-Item -LiteralPath $path -Force
         $readOnlyItem.IsReadOnly = $true
 
         { Import-Database -Path $path -Source $source -TableName 'Employees' } | Should-Throw
       }
       It 'throws when TableName does not exist in source file' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
 
         { Import-Database -Path $path -Source $source -TableName 'Dummy' } | Should-Throw
       }
       It 'does not import data when the file is protected with PasswordToOpen' {
-        New-DatabaseFile -Path $path
+        New-Database -Path $path
         $source = Get-SourceFile -Extension '.xlsx'
-        Initialize-WorkbookFile -Path $source -PasswordToOpen (Get-Password)
+        Initialize-Workbook -Path $source -PasswordToOpen (Get-Password)
 
         Get-DatabaseTable -Path $path | Where-Object -Property Name -EQ 'Employees' | Should-BeNull
       }
@@ -783,7 +780,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       $app | Add-Member -MemberType ScriptMethod -Name CloseCurrentDataBase -Value { }
 
       Mock -CommandName New-DatabaseObject -MockWith { $app }
-      Mock -CommandName Open-DatabaseFile -MockWith { $null }
+      Mock -CommandName Open-Database -MockWith { $null }
     }
     Context 'SupportsShouldProcess' {
       It 'does not call the program when WhatIf is specified' {

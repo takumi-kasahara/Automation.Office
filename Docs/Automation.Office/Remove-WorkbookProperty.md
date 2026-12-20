@@ -42,7 +42,7 @@ This cmdlet has the following aliases,
 
 Opens one or more workbooks and removes document information.
 The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
-By default, read-only items and read-only recommended workbooks throw an exception.
+By default, read-only items and read-only recommended files throw an exception.
 Use `-Force` to ignore the read-only recommended flag when opening a file.
 
 ## EXAMPLES

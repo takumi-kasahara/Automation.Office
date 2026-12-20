@@ -31,28 +31,28 @@ InModuleScope -ModuleName 'Automation.Office' {
       return $TestDrive | Join-Path -ChildPath "Document.$([guid]::NewGuid().ToString('N'))$Extension"
     }
   }
-  Describe 'New-DocumentFile' {
+  Describe 'New-Document' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'creates a file at the requested path' {
-        $item = New-DocumentFile -Path $path
+        $item = New-Document -Path $path
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-BeString -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipeline' {
-        $item = $path | New-DocumentFile
+        $item = $path | New-Document
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file by Path with ValueFromPipelineByPropertyName' {
-        $item = [PSCustomObject]@{ FullName = $path } | New-DocumentFile
+        $item = [PSCustomObject]@{ FullName = $path } | New-Document
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
@@ -63,7 +63,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'overwrites an existing document when Force is specified' {
         New-Item -Path $path -ItemType File | Out-Null
 
-        New-DocumentFile -Path $path -Force -Confirm
+        New-Document -Path $path -Force -Confirm
 
         (Get-Item -LiteralPath $path).Length | Should-BeGreaterThan -Expected 0
       }
@@ -71,38 +71,38 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Other parameters' {
       It 'creates a file using the requested file format' {
         $path = Get-TempFile -Extension '.docm'
-        $item = New-DocumentFile -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
+        $item = New-Document -Path $path -FileFormat wdFormatXMLDocumentMacroEnabled
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with PasswordToOpen' {
-        $item = New-DocumentFile -Path $path -PasswordToOpen $password
+        $item = New-Document -Path $path -PasswordToOpen $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with PasswordToModify' {
-        $item = New-DocumentFile -Path $path -PasswordToModify $password
+        $item = New-Document -Path $path -PasswordToModify $password
 
         Test-Path -LiteralPath $path | Should-BeTrue
         $item | Should-HaveType -Expected [System.IO.FileInfo]
         $item.FullName | Should-Be -Expected $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
       }
       It 'creates a file with ReadOnlyRecommended' {
-        New-DocumentFile -Path $path -ReadOnlyRecommended
+        New-Document -Path $path -ReadOnlyRecommended
 
-        Get-DocumentFileProperty -LiteralPath $path -Name ReadOnlyRecommended | Should-BeTrue
+        Get-Document -LiteralPath $path -Name ReadOnlyRecommended | Should-BeTrue
       }
       It 'creates a file with RemovePersonalInformation' {
-        New-DocumentFile -Path $path -RemovePersonalInformation
+        New-Document -Path $path -RemovePersonalInformation
 
-        Get-DocumentFileProperty -LiteralPath $path -Name RemovePersonalInformation | Should-BeTrue
+        Get-Document -LiteralPath $path -Name RemovePersonalInformation | Should-BeTrue
       }
       It 'creates a file with Initialize script block' {
-        { New-DocumentFile -Path $path -Initialize {
+        { New-Document -Path $path -Initialize {
             param (
               [Microsoft.Office.Interop.Word.Document]
               $Document
@@ -115,7 +115,7 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'New-DocumentFile' -Tag 'CI', 'Mock' {
+  Describe 'New-Document' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
     }
@@ -123,7 +123,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'does not create a file when WhatIf is specified' {
         Mock -CommandName New-DocumentObject -MockWith { throw }
 
-        New-DocumentFile -Path $path -Force -WhatIf
+        New-Document -Path $path -Force -WhatIf
 
         Should-NotInvoke -CommandName New-DocumentObject
         Test-Path -LiteralPath $path | Should-BeFalse
@@ -133,52 +133,52 @@ InModuleScope -ModuleName 'Automation.Office' {
       It 'throws when the file exists and Force is not specified' {
         New-Item -Path $path -ItemType File -Force | Out-Null
 
-        { New-DocumentFile -Path $path } | Should-Throw
+        { New-Document -Path $path } | Should-Throw
       }
     }
   }
-  Describe 'Open-DocumentFile' {
+  Describe 'Open-Document' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'opens a file by Path' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        Open-DocumentFile -Path $path | Should-BeNull
+        Open-Document -Path $path | Should-BeNull
       }
       It 'opens a file by Path with ValueFromPipeline' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $path | Open-DocumentFile | Should-BeNull
+        $path | Open-Document | Should-BeNull
       }
       It 'opens a file by Path with ValueFromPipelineByPropertyName' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        [PSCustomObject]@{ FullName = $path } | Open-DocumentFile | Should-BeNull
+        [PSCustomObject]@{ FullName = $path } | Open-Document | Should-BeNull
       }
     }
     Context 'Other parameters' {
       It 'opens a file with PasswordToOpen' {
-        New-DocumentFile -Path $path -PasswordToOpen $password
+        New-Document -Path $path -PasswordToOpen $password
 
-        Open-DocumentFile -Path $path -PasswordToOpen $password | Should-BeNull
+        Open-Document -Path $path -PasswordToOpen $password | Should-BeNull
       }
       It 'opens a file with PasswordToModify' {
-        New-DocumentFile -Path $path -PasswordToModify $password
+        New-Document -Path $path -PasswordToModify $password
 
-        Open-DocumentFile -Path $path -PasswordToModify $password | Should-BeNull
+        Open-Document -Path $path -PasswordToModify $password | Should-BeNull
       }
       It 'opens a file with ReadOnly' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        Open-DocumentFile -Path $path -ReadOnly | Should-BeNull
+        Open-Document -Path $path -ReadOnly | Should-BeNull
       }
       It 'opens a file with Action script block' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $value = Open-DocumentFile -Path $path -Action {
+        $value = Open-Document -Path $path -Action {
           param (
             [Microsoft.Office.Interop.Word.Document]
             $Document
@@ -190,11 +190,11 @@ InModuleScope -ModuleName 'Automation.Office' {
         $value | Should-BeString -Expected "TestContent`r"
       }
       It 'opens a file using an existing Application object' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $app = New-DocumentObject
         try {
-          Open-DocumentFile -Path $path -Application $app | Should-BeNull
+          Open-Document -Path $path -Application $app | Should-BeNull
         } finally {
           $app.Quit()
           Get-Variable |
@@ -206,7 +206,7 @@ InModuleScope -ModuleName 'Automation.Office' {
       }
     }
   }
-  Describe 'Open-DocumentFile' -Tag 'CI', 'Mock' {
+  Describe 'Open-Document' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       New-Item -Path $path -ItemType File -Force | Out-Null
@@ -214,87 +214,84 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Edge cases' {
     }
   }
-  Describe 'Get-DocumentFileProperty' {
+  Describe 'Get-Document' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
     }
     Context 'ParameterSetName' {
       It 'returns selected file properties by Path' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $properties = Get-DocumentFileProperty -Path $path -Name Final, FullName
+        $properties = Get-Document -Path $path -Name Final, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by LiteralPath' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $properties = Get-DocumentFileProperty -LiteralPath $path -Name Final, FullName
+        $properties = Get-Document -LiteralPath $path -Name Final, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipeline' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $properties = $path | Get-DocumentFileProperty -Name Final, FullName
+        $properties = $path | Get-Document -Name Final, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns selected file properties by Path with ValueFromPipelineByPropertyName' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $properties = [PSCustomObject]@{ PSPath = $path } | Get-DocumentFileProperty -Name Final, FullName
+        $properties = [PSCustomObject]@{ PSPath = $path } | Get-Document -Name Final, FullName
 
-        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
         $properties.Final | Should-BeFalse
         $properties.FullName | Should-BeString -Expected $path
       }
     }
     Context 'Other parameters' {
       It 'returns file properties from a file protected with PasswordToOpen' {
-        New-DocumentFile -Path $path -PasswordToOpen $password
+        New-Document -Path $path -PasswordToOpen $password
 
-        { Get-DocumentFileProperty -LiteralPath $path -Name FullName } | Should-Throw
-        { Get-DocumentFileProperty -LiteralPath $path -Name FullName -PasswordToOpen (Get-Password) } | Should-Throw
-        { Get-DocumentFileProperty -LiteralPath $path -Name FullName -PasswordToOpen $password } | Should -Not -Throw
+        { Get-Document -LiteralPath $path -Name FullName } | Should-Throw
+        { Get-Document -LiteralPath $path -Name FullName -PasswordToOpen (Get-Password) } | Should-Throw
+        { Get-Document -LiteralPath $path -Name FullName -PasswordToOpen $password } | Should -Not -Throw
       }
       It 'returns file properties from a file protected with PasswordToModify' {
-        New-DocumentFile -Path $path -PasswordToModify $password
+        New-Document -Path $path -PasswordToModify $password
 
-        { Get-DocumentFileProperty -LiteralPath $path -Name FullName } | Should -Not -Throw
-        { Get-DocumentFileProperty -LiteralPath $path -Name FullName -PasswordToModify (Get-Password) } | Should -Not -Throw
-        { Get-DocumentFileProperty -LiteralPath $path -Name FullName -PasswordToModify $password } | Should -Not -Throw
+        { Get-Document -LiteralPath $path -Name FullName } | Should -Not -Throw
+        { Get-Document -LiteralPath $path -Name FullName -PasswordToModify (Get-Password) } | Should -Not -Throw
+        { Get-Document -LiteralPath $path -Name FullName -PasswordToModify $password } | Should -Not -Throw
       }
-      It 'returns the property directly when only one name is provided' {
-        New-DocumentFile -Path $path
+      It 'gets a single property by Name' {
+        New-Document -Path $path
 
-        Get-DocumentFileProperty -LiteralPath $path -Name Final | Should-BeFalse
+        Get-Document -LiteralPath $path -Name Final | Should-BeFalse
+      }
+      It 'gets multiple properties by Name' {
+        New-Document -Path $path
+
+        $properties = Get-Document -LiteralPath $path -Name Final, FullName
+
+        @($properties.PSObject.Properties) | Should-BeCollection -Count 2
+        $properties.Final | Should-BeFalse
+        $properties.FullName | Should-BeString -Expected $path
       }
       It 'returns file properties with Depth' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $properties = Get-DocumentFileProperty -Path $path -Name CustomXMLParts -Depth 2
+        $properties = Get-Document -Path $path -Name CustomXMLParts -Depth 1
 
-        $properties.Application | Should-HaveType -Expected [PSCustomObject]
+        $properties.Count | Should-HaveType -Expected [int]
       }
     }
   }
-  Describe 'Get-DocumentFileProperty' -Tag 'CI', 'Mock' {
-    BeforeEach {
-      $path = Get-TempFile
-      New-Item -Path $path -ItemType File -Force | Out-Null
-    }
-    Context 'Edge cases' {
-    }
-  }
-  Describe 'Set-DocumentFileProperty' {
+  Describe 'Set-Document' {
     BeforeEach {
       $password = Get-Password
       $path = Get-TempFile
@@ -303,106 +300,106 @@ InModuleScope -ModuleName 'Automation.Office' {
     }
     Context 'ParameterSetName' {
       It 'updates a file property by Path with Name and Value' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        Set-DocumentFileProperty -Path $path -Name $name -Value $value
+        Set-Document -Path $path -Name $name -Value $value
 
-        Get-DocumentFileProperty -Path $path -Name $name | Should-BeTrue
+        Get-Document -Path $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by LiteralPath with Name and Value' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value
+        Set-Document -LiteralPath $path -Name $name -Value $value
 
-        Get-DocumentFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Document -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with InputObject' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        Set-DocumentFileProperty -Path $path -InputObject $properties
+        Set-Document -Path $path -InputObject $properties
 
-        Get-DocumentFileProperty -Path $path -Name $name | Should-BeTrue
+        Get-Document -Path $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by LiteralPath with InputObject' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        Set-DocumentFileProperty -LiteralPath $path -InputObject $properties
+        Set-Document -LiteralPath $path -InputObject $properties
 
-        Get-DocumentFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Document -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with ValueFromPipeline' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $path | Set-DocumentFileProperty -Name $name -Value $value
+        $path | Set-Document -Name $name -Value $value
 
-        Get-DocumentFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Document -LiteralPath $path -Name $name | Should-BeTrue
       }
       It 'updates a file property by Path with ValueFromPipelineByPropertyName' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        [PSCustomObject]@{ PSPath = $path } | Set-DocumentFileProperty -Name $name -Value $value
+        [PSCustomObject]@{ PSPath = $path } | Set-Document -Name $name -Value $value
 
-        Get-DocumentFileProperty -LiteralPath $path -Name $name | Should-BeTrue
+        Get-Document -LiteralPath $path -Name $name | Should-BeTrue
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not update properties when WhatIf is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
+        Set-Document -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Get-DocumentFileProperty -LiteralPath $path -Name $name | Should-BeFalse
+        Get-Document -LiteralPath $path -Name $name | Should-BeFalse
       }
     }
     Context 'Other parameters' {
       It 'updates a file protected with PasswordToOpen' {
-        New-DocumentFile -Path $path -PasswordToOpen $password
+        New-Document -Path $path -PasswordToOpen $password
 
-        { Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
-        { Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
-        Get-DocumentFileProperty -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeTrue
+        { Set-Document -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-Document -LiteralPath $path -Name $name -Value $value -PasswordToOpen (Get-Password) } | Should-Throw
+        { Set-Document -LiteralPath $path -Name $name -Value $value -PasswordToOpen $password } | Should -Not -Throw
+        Get-Document -LiteralPath $path -Name $name -PasswordToOpen $password | Should-BeTrue
       }
       It 'updates a file protected with PasswordToModify' {
-        New-DocumentFile -Path $path -PasswordToModify $password
+        New-Document -Path $path -PasswordToModify $password
 
-        { Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        { Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
-        { Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
-        Get-DocumentFileProperty -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeTrue
+        { Set-Document -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-Document -LiteralPath $path -Name $name -Value $value -PasswordToModify (Get-Password) } | Should-Throw
+        { Set-Document -LiteralPath $path -Name $name -Value $value -PasswordToModify $password } | Should -Not -Throw
+        Get-Document -LiteralPath $path -Name $name -PasswordToModify $password | Should-BeTrue
       }
       It 'returns updated file properties when PassThru is specified' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
-        $property = Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value -PassThru
+        $property = Set-Document -LiteralPath $path -Name $name -Value $value -PassThru
 
         $property | Should-BeTrue
       }
       It 'returns updated file properties when PassThru is specified with InputObject' {
-        New-DocumentFile -Path $path
+        New-Document -Path $path
 
         $properties = [PSCustomObject]@{ $name = $value }
-        $property = Set-DocumentFileProperty -LiteralPath $path -InputObject $properties -PassThru
+        $property = Set-Document -LiteralPath $path -InputObject $properties -PassThru
 
         $property | Should-BeTrue
       }
     }
     Context 'Edge cases' {
-      It 'throws when trying to set a property that does not exist.' {
-        New-DocumentFile -Path $path
+      It 'throws when read-only recommended file' {
+        New-Document -Path $path -ReadOnlyRecommended
 
-        { Set-DocumentFileProperty -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
+        { Set-Document -LiteralPath $path -Name $name -Value $value } | Should-Throw
       }
-      It 'throws an error when read-only recommended file' {
-        New-DocumentFile -Path $path -ReadOnlyRecommended
+      It 'throws when invalid property is specified' {
+        New-Document -Path $path
 
-        { Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        { Set-Document -LiteralPath $path -Name 'Dummy' -Value $value } | Should-Throw
       }
     }
   }
-  Describe 'Set-DocumentFileProperty' -Tag 'CI', 'Mock' {
+  Describe 'Set-Document' -Tag 'CI', 'Mock' {
     BeforeEach {
       $path = Get-TempFile
       $name = 'Final'
@@ -417,22 +414,22 @@ InModuleScope -ModuleName 'Automation.Office' {
       $file | Add-Member -MemberType ScriptMethod -Name Close -Value { }
 
       Mock -CommandName New-DocumentObject -MockWith { $app }
-      Mock -CommandName Open-DocumentFile -MockWith { $file }
+      Mock -CommandName Open-Document -MockWith { $file }
       Mock -CommandName Set-FileProperty
     }
     Context 'SupportsShouldProcess' {
       It 'does not open the file when WhatIf is specified' {
-        Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value -WhatIf
+        Set-Document -LiteralPath $path -Name $name -Value $value -WhatIf
 
-        Should-NotInvoke -CommandName Open-DocumentFile
+        Should-NotInvoke -CommandName Open-Document
       }
     }
     Context 'Edge cases' {
       It 'throws when the target is read-only' {
         (Get-Item -LiteralPath $path -Force).IsReadOnly = $true
 
-        { Set-DocumentFileProperty -LiteralPath $path -Name $name -Value $value } | Should-Throw
-        Should-NotInvoke -CommandName Open-DocumentFile
+        { Set-Document -LiteralPath $path -Name $name -Value $value } | Should-Throw
+        Should-NotInvoke -CommandName Open-Document
       }
     }
   }

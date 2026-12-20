@@ -101,7 +101,7 @@ function Export-PresentationVBProject {
       NoClobber     = $NoClobber
     }
     try {
-      Open-PresentationFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
+      Open-Presentation -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -ReadOnly -Action {
         param (
           [Microsoft.Office.Interop.PowerPoint.Presentation]
           $Presentation
@@ -192,7 +192,7 @@ function Import-PresentationVBProject {
     }
     $app = New-PresentationObject
     try {
-      Open-PresentationFile -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
+      Open-Presentation -Application $app -Path $Path -PasswordToOpen $PasswordToOpen -PasswordToModify $PasswordToModify -Action {
         param (
           [Microsoft.Office.Interop.PowerPoint.Presentation]
           $Presentation

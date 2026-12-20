@@ -222,7 +222,7 @@ function Export-VBProjectComponent {
       }
       if ($included) {
         $tableDefs = $resolved | Join-Path -ChildPath 'TableDefs.accdb'
-        New-DatabaseFile -Path $tableDefs -RemovePersonalInformation -Force | Out-Null
+        New-Database -Path $tableDefs -RemovePersonalInformation -Force | Out-Null
         $exported += [VBComponentInfo]@{
           Name = 'TableDefs'
           Path = $ExecutionContext.SessionState.Path.NormalizeRelativePath($tableDefs, $resolved)

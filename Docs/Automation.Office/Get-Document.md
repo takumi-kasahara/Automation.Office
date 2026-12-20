@@ -6,22 +6,30 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Open-DocumentFile
+title: Get-Document
 ---
 
-# Open-DocumentFile
+# Get-Document
 
 ## SYNOPSIS
 
-Opens a Word document file.
+Gets document file properties.
 
 ## SYNTAX
 
-### __AllParameterSets
+### PathSet (Default)
 
 ```
-Open-DocumentFile [-Path] <string> [-Application <__ComObject>] [-PasswordToOpen <securestring>]
- [-PasswordToModify <securestring>] [-ReadOnly] [-Action <scriptblock>] [<CommonParameters>]
+Get-Document [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
+ [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
+```
+
+### LiteralPathSet
+
+```
+Get-Document [[-Name] <string[]>] -LiteralPath <string[]>
+ [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -31,40 +39,46 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens a document file by automating Word through COM.
+Opens one or more documents and returns file properties as a `PSCustomObject`.
+Some properties are skipped with a warning at every depth because their getters can block automation.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 
 ```powershell
-Open-DocumentFile -Path "$env:TEMP\Document.docx"
+Get-Document -LiteralPath "$env:TEMP\Document.docx" -Name RemovePersonalInformation
 ```
 
-Opens a document and returns the document object.
+Gets the `RemovePersonalInformation` file property from a file.
 
 ### EXAMPLE 2
 
 ```powershell
-Open-DocumentFile -Path "$env:TEMP\Document.docx" -Action {
-  param ($Document)
-  $Document.Range().Text = 'Hello, World!'
-}
+$password = Read-Host -AsSecureString
+Get-Document -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
 ```
 
-Opens a document, adds text, and closes the document.
+Gets file properties from a file protected with an open password.
+
+### EXAMPLE 3
+
+```powershell
+$password = Read-Host -AsSecureString
+Get-Document -LiteralPath "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
+```
+
+Gets file properties from a file protected with a modify password.
 
 ## PARAMETERS
 
-### -Action
+### -Depth
 
-Specifies a script block to execute with the opened document.
-The script block receives the document object as its first argument.
-When this parameter is specified, the document is automatically closed after the action completes.
+Specifies the number of nested COM object levels to retrieve.
 
 ```yaml
-Type: System.Management.Automation.ScriptBlock
-DefaultValue: ''
+Type: System.Int32
+DefaultValue: 0
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -79,19 +93,43 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Application
+### -LiteralPath
 
-Specifies the Word Application COM object to use for opening the document.
-If not specified, a new Word Application object is created automatically.
+Specifies document paths literally.
+Wildcards are not interpreted.
 
 ```yaml
-Type: System.__ComObject
+Type: System.String[]
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+  - PSPath
+  - LP
+ParameterSets:
+  - Name: LiteralPathSet
+    Position: Named
+    IsRequired: true
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: true
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Name
+
+Filters returned properties by name.
+If not specified, all properties are returned.
+
+```yaml
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
   - Name: (All)
-    Position: Named
+    Position: 1
     IsRequired: false
     ValueFromPipeline: false
     ValueFromPipelineByPropertyName: false
@@ -145,42 +183,20 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies the path to the document file to open.
-This parameter does not support wildcards because it represents an existing file path.
+Specifies document paths.
+Wildcards are supported.
 
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
-SupportsWildcards: false
-Aliases:
-  - FullName
+SupportsWildcards: true
+Aliases: []
 ParameterSets:
-  - Name: (All)
+  - Name: PathSet
     Position: 0
     IsRequired: true
     ValueFromPipeline: true
     ValueFromPipelineByPropertyName: true
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -ReadOnly
-
-Opens the document in read-only mode.
-
-```yaml
-Type: System.Management.Automation.SwitchParameter
-DefaultValue: False
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
     ValueFromRemainingArguments: false
 DontShow: false
 AcceptedValues: []
@@ -196,17 +212,19 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
-### System.String
+### System.String[]
 
 {{ Fill in the Description }}
 
 ## OUTPUTS
 
-### System.__ComObject
+### System.Management.Automation.PSObject
 
-Returns the opened document object.
+{{ Fill in the Description }}
 
 ## NOTES
+
+If a file cannot be opened (for example, an invalid `-PasswordToOpen` value), the cmdlet throws an exception and continues processing remaining items.
 
 ## RELATED LINKS
 
