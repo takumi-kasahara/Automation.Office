@@ -375,7 +375,7 @@ function Open-DocumentFile {
     }
   }
 }
-function Get-DocumentObjectProperty {
+function Get-DocumentFileProperty {
   <#
   .SYNOPSIS
     Gets document file properties.
@@ -405,7 +405,7 @@ function Get-DocumentObjectProperty {
 
   .EXAMPLE
     ```powershell
-    Get-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name RemovePersonalInformation
+    Get-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name RemovePersonalInformation
     ```
 
     Gets the `RemovePersonalInformation` file property from a file.
@@ -413,7 +413,7 @@ function Get-DocumentObjectProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-DocumentObjectProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
+    Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with an open password.
@@ -421,7 +421,7 @@ function Get-DocumentObjectProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
+    Get-DocumentFileProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
     ```
 
     Gets file properties from a file protected with a modify password.
@@ -476,7 +476,7 @@ function Get-DocumentObjectProperty {
             [Microsoft.Office.Interop.Word.Document]
             $Document
           )
-          return Get-ObjectProperty -InputObject $Document -Name $Name -Depth $Depth
+          return Get-FileProperty -InputObject $Document -Name $Name -Depth $Depth
         }
       }
     } catch {
@@ -508,7 +508,7 @@ function Get-DocumentObjectProperty {
     }
   }
 }
-function Set-DocumentObjectProperty {
+function Set-DocumentFileProperty {
   <#
   .SYNOPSIS
     Sets document file properties.
@@ -546,14 +546,14 @@ function Set-DocumentObjectProperty {
 
   .EXAMPLE
     ```powershell
-    Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true
+    Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -561,14 +561,14 @@ function Set-DocumentObjectProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
+    Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
     ```
 
     Updates file properties on a protected document.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
+    Set-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -644,7 +644,7 @@ function Set-DocumentObjectProperty {
             "Item: $($item.FullName) Properties: $($InputObject.PSObject.Properties.Name -join ', ')"
           }
         }
-        if (-not $PSCmdlet.ShouldProcess($target, 'Set ObjectProperty')) {
+        if (-not $PSCmdlet.ShouldProcess($target, 'Set FileProperty')) {
           return
         }
         if ($item.IsReadOnly) {
@@ -659,17 +659,17 @@ function Set-DocumentObjectProperty {
           if ($Document.ReadOnly) {
             $PSCmdlet.ThrowTerminatingError((New-ErrorRecord -ErrorId 'FileIsReadOnly' -TargetObject $item))
           }
-          Set-ObjectProperty -InputObject $Document -Properties $properties
+          Set-FileProperty -InputObject $Document -Properties $properties
           if (-not $Document.Saved) {
             $Document.Save()
           }
           if ($PassThru) {
             switch -Exact -CaseSensitive ($parameterSetName) {
               { $_ -in 'ValuePathSet', 'ValueLiteralPathSet' } {
-                return Get-ObjectProperty -InputObject $Document -Name $Name
+                return Get-FileProperty -InputObject $Document -Name $Name
               }
               { $_ -in 'PSObjectPathSet', 'PSObjectLiteralPathSet' } {
-                return Get-ObjectProperty -InputObject $Document -Name $InputObject.PSObject.Properties.Name
+                return Get-FileProperty -InputObject $Document -Name $InputObject.PSObject.Properties.Name
               }
             }
           }

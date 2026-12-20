@@ -6,10 +6,10 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Get-DocumentObjectProperty
+title: Get-DocumentFileProperty
 ---
 
-# Get-DocumentObjectProperty
+# Get-DocumentFileProperty
 
 ## SYNOPSIS
 
@@ -20,14 +20,14 @@ Gets document file properties.
 ### PathSet (Default)
 
 ```
-Get-DocumentObjectProperty [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
+Get-DocumentFileProperty [-Path] <string[]> [[-Name] <string[]>] [-PasswordToOpen <securestring>]
  [-PasswordToModify <securestring>] [-Depth <int>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-DocumentObjectProperty [[-Name] <string[]>] -LiteralPath <string[]>
+Get-DocumentFileProperty [[-Name] <string[]>] -LiteralPath <string[]>
  [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
  [<CommonParameters>]
 ```
@@ -47,7 +47,7 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-Get-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name RemovePersonalInformation
+Get-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name RemovePersonalInformation
 ```
 
 Gets the `RemovePersonalInformation` file property from a file.
@@ -56,7 +56,7 @@ Gets the `RemovePersonalInformation` file property from a file.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-DocumentObjectProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
+Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password -Name RemovePersonalInformation
 ```
 
 Gets file properties from a file protected with an open password.
@@ -65,7 +65,7 @@ Gets file properties from a file protected with an open password.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
+Get-DocumentFileProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
 ```
 
 Gets file properties from a file protected with a modify password.

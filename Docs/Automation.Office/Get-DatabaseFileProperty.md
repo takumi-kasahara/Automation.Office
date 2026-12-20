@@ -6,31 +6,29 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Get-PresentationObjectProperty
+title: Get-DatabaseFileProperty
 ---
 
-# Get-PresentationObjectProperty
+# Get-DatabaseFileProperty
 
 ## SYNOPSIS
 
-Gets presentation file properties.
+Gets database file properties.
 
 ## SYNTAX
 
 ### PathSet (Default)
 
 ```
-Get-PresentationObjectProperty [-Path] <string[]> [[-Name] <string[]>]
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
- [<CommonParameters>]
+Get-DatabaseFileProperty [-Path] <string[]> [[-Name] <string[]>] [-Password <securestring>]
+ [-Depth <int>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-PresentationObjectProperty [[-Name] <string[]>] -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-Depth <int>]
- [<CommonParameters>]
+Get-DatabaseFileProperty [[-Name] <string[]>] -LiteralPath <string[]> [-Password <securestring>]
+ [-Depth <int>] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -40,7 +38,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more presentations and returns file properties as a `PSCustomObject`.
+Opens one or more databases and returns database file properties as a `PSCustomObject`.
 Some properties are skipped with a warning at every depth because their getters can block automation.
 
 ## EXAMPLES
@@ -48,28 +46,21 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-Get-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -Name Final
+
+Get-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
 ```
 
-Gets the `Final` file property from a file.
+Gets the `RemovePersonalInformation` file property from a database.
 
 ### EXAMPLE 2
 
 ```powershell
+
 $password = Read-Host -AsSecureString
-Get-PresentationObjectProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password -Name Final
+Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
 ```
 
-Gets file properties from a file protected with an open password.
-
-### EXAMPLE 3
-
-```powershell
-$password = Read-Host -AsSecureString
-Get-PresentationObjectProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
-```
-
-Gets file properties from a file protected with a modify password.
+Gets file properties from a file protected with a password.
 
 ## PARAMETERS
 
@@ -97,7 +88,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies presentation paths literally.
+Specifies database paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -122,7 +113,7 @@ HelpMessage: ''
 ### -Name
 
 Filters returned properties by name.
-If not specified, all properties are returned.
+If not specified, all file properties are returned.
 
 ```yaml
 Type: System.String[]
@@ -141,30 +132,9 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -PasswordToModify
+### -Password
 
-Specifies the password required to modify the presentation.
-
-```yaml
-Type: System.Security.SecureString
-DefaultValue: ''
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -PasswordToOpen
-
-Specifies the password required to open the presentation.
+Specifies the password required to open the database.
 
 ```yaml
 Type: System.Security.SecureString
@@ -185,7 +155,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies presentation paths.
+Specifies database paths.
 Wildcards are supported.
 
 ```yaml
@@ -226,7 +196,7 @@ Each NoteProperty corresponds to a file property.
 
 ## NOTES
 
-If a file cannot be opened (for example, file access issues), the cmdlet writes an error record and continues processing remaining items.
+If a database cannot be opened (for example, incorrect password), the cmdlet throws an error record and continues processing remaining items.
 
 ## RELATED LINKS
 

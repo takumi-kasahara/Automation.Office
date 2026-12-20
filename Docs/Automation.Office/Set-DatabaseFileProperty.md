@@ -6,47 +6,43 @@ Locale: ja-JP
 Module Name: Automation.Office
 ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
-title: Set-DocumentObjectProperty
+title: Set-DatabaseFileProperty
 ---
 
-# Set-DocumentObjectProperty
+# Set-DatabaseFileProperty
 
 ## SYNOPSIS
 
-Sets document file properties.
+Sets database file properties.
 
 ## SYNTAX
 
 ### ValuePathSet (Default)
 
 ```
-Set-DocumentObjectProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm] [<CommonParameters>]
+Set-DatabaseFileProperty [-Path] <string[]> [-Name] <string> [-Value] <Object>
+ [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
 
 ```
-Set-DocumentObjectProperty [-Path] <string[]> [-InputObject] <psobject>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm] [<CommonParameters>]
+Set-DatabaseFileProperty [-Path] <string[]> [-InputObject] <psobject> [-Password <securestring>]
+ [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
 
 ```
-Set-DocumentObjectProperty [-InputObject] <psobject> -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm] [<CommonParameters>]
+Set-DatabaseFileProperty [-InputObject] <psobject> -LiteralPath <string[]>
+ [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
 
 ```
-Set-DocumentObjectProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
- [-PasswordToOpen <securestring>] [-PasswordToModify <securestring>] [-PassThru] [-WhatIf]
- [-Confirm] [<CommonParameters>]
+Set-DatabaseFileProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]>
+ [-Password <securestring>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -56,7 +52,7 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Opens one or more documents and updates a file property.
+Opens one or more databases and updates a file property.
 The cmdlet supports both `-Path` and `-LiteralPath` parameter sets.
 Use `-Name` and `-Value` to update a single property, or `-InputObject` to update multiple properties in one operation.
 If a target is read-only, the cmdlet throws an exception.
@@ -66,7 +62,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true
+Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
 ```
 
 Sets a single file property.
@@ -74,7 +70,7 @@ Sets a single file property.
 ### EXAMPLE 2
 
 ```powershell
-Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Final = $true })
+Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
 ```
 
 Updates multiple file properties in a single call.
@@ -83,15 +79,15 @@ Updates multiple file properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PasswordToOpen $password
+Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
 ```
 
-Updates file properties on a protected document.
+Updates file properties on a protected database.
 
 ### EXAMPLE 4
 
 ```powershell
-Set-DocumentObjectProperty -Path "$env:TEMP\Document.docx" -Name Final -Value $true -PassThru
+Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
 ```
 
 Updates the property and returns the updated value.
@@ -150,7 +146,7 @@ HelpMessage: ''
 
 ### -LiteralPath
 
-Specifies document paths literally.
+Specifies database paths literally.
 Wildcards are not interpreted.
 
 ```yaml
@@ -226,30 +222,9 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -PasswordToModify
+### -Password
 
-Specifies the password required to modify the document.
-
-```yaml
-Type: System.Security.SecureString
-DefaultValue: ''
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-  - Name: (All)
-    Position: Named
-    IsRequired: false
-    ValueFromPipeline: false
-    ValueFromPipelineByPropertyName: false
-    ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -PasswordToOpen
-
-Specifies the password required to open the document.
+Specifies the password required to open the database.
 
 ```yaml
 Type: System.Security.SecureString
@@ -270,7 +245,7 @@ HelpMessage: ''
 
 ### -Path
 
-Specifies document paths.
+Specifies database paths.
 Wildcards are supported.
 
 ```yaml
@@ -378,7 +353,7 @@ When `-PassThru` is specified.
 
 ## NOTES
 
-If a file cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.
+If a database cannot be updated (for example, read-only state, invalid property name, or file access issues), the cmdlet throws an exception and continues processing remaining items.
 
 ## RELATED LINKS
 

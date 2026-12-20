@@ -501,7 +501,6 @@ InModuleScope -ModuleName 'Automation.Office' {
     Context 'Edge cases' {
       It 'throws for unsupported extensions' {
         $path = Get-TempFile -Extension '.txt'
-
         New-Item -Path $path -ItemType File -Force | Out-Null
 
         { Get-DatabaseView -LiteralPath $path } | Should-Throw
