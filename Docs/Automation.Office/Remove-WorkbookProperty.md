@@ -50,7 +50,7 @@ Use `-Force` to ignore the read-only recommended flag when opening a file.
 ### EXAMPLE 1
 
 ```powershell
-Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx"
+Remove-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx"
 ```
 
 Removes document properties from a file.
@@ -59,7 +59,7 @@ Removes document properties from a file.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Force
+Remove-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Force
 ```
 
 Removes document properties from a protected workbook.
@@ -67,7 +67,7 @@ Removes document properties from a protected workbook.
 ### EXAMPLE 3
 
 ```powershell
-Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -RemoveDocInfoType xlRDIAll
+Remove-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -RemoveDocInfoType xlRDIAll
 ```
 
 Removes all supported document information categories.

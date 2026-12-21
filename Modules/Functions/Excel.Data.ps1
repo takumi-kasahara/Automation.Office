@@ -27,7 +27,7 @@ function Get-WorkbookTable {
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookTable -Path "$env:TEMP\Workbook.xlsx"
+    Get-WorkbookTable -LiteralPath "$env:TEMP\Workbook.xlsx"
     ```
 
     Gets all tables in the specified Excel workbook file.

@@ -47,7 +47,7 @@ When `-Custom` is specified, the cmdlet reads custom document properties instead
 ### EXAMPLE 1
 
 ```powershell
-Get-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title
+Get-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Name Title
 ```
 
 Gets the built-in `Title` property from a file.
@@ -65,7 +65,7 @@ Gets properties from a file protected with an open password.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-DocumentProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name Title
+Get-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToModify $password -Name Title
 ```
 
 Gets properties from a file protected with a modify password.
@@ -73,7 +73,7 @@ Gets properties from a file protected with a modify password.
 ### EXAMPLE 4
 
 ```powershell
-Get-DocumentProperty -Path "$env:TEMP\Document.docx" -Custom -Name MyCustomProperty
+Get-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Custom -Name MyCustomProperty
 ```
 
 Gets a custom document property.

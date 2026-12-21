@@ -47,7 +47,7 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Name SaveLinkValues
+Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Name SaveLinkValues
 ```
 
 Gets the `SaveLinkValues` workbook property from a file.
@@ -65,7 +65,7 @@ Gets file properties from a file protected with an open password.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
+Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -PasswordToModify $password -Name SaveLinkValues
 ```
 
 Gets file properties from a file protected with a modify password.
@@ -73,7 +73,7 @@ Gets file properties from a file protected with a modify password.
 ### EXAMPLE 4
 
 ```powershell
-Get-WorkbookFileProperty -Path "$env:TEMP\Book.xlsx" -Depth 2
+Get-WorkbookFileProperty -LiteralPath "$env:TEMP\Book.xlsx" -Depth 2
 ```
 
 Gets file properties including nested COM object properties up to 2 levels deep.

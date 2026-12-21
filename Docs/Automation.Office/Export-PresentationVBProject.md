@@ -40,7 +40,6 @@ The companion component folder is created next to the destination JSON unless `-
 ### EXAMPLE 1
 
 ```powershell
-
 Export-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -Destination "$env:TEMP\VBProject.json"
 ```
 
@@ -49,7 +48,6 @@ Exports VBA project metadata and components from a PowerPoint presentation to VB
 ### EXAMPLE 2
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Export-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -PasswordToOpen $password -Destination "$env:TEMP\VBProject.json"
 ```
@@ -59,7 +57,6 @@ Exports VBA project from a presentation protected with an open password.
 ### EXAMPLE 3
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Export-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
 ```
@@ -69,7 +66,6 @@ Exports VBA project from a presentation protected with a modify password.
 ### EXAMPLE 4
 
 ```powershell
-
 Export-PresentationVBProject -Path "$env:TEMP\Presentation.pptm" -Destination "$env:TEMP\VBProject.json" -WhatIf
 ```
 

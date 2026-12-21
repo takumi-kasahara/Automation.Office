@@ -35,7 +35,7 @@ function Get-WorkbookProperty {
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title
+    Get-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title
     ```
 
     Gets the built-in `Title` property from a file.
@@ -51,14 +51,14 @@ function Get-WorkbookProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -PasswordToModify $password -Name Title
+    Get-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -PasswordToModify $password -Name Title
     ```
 
     Gets properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyCustomProperty
+    Get-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Custom -Name MyCustomProperty
     ```
 
     Gets a custom document property.
@@ -184,7 +184,7 @@ function Get-WorkbookPropertyValue {
 
   .EXAMPLE
     ```powershell
-    Get-WorkbookPropertyValue -Path "$env:TEMP\Workbook.xlsx" -Name Title
+    Get-WorkbookPropertyValue -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title
     ```
 
   .NOTES
@@ -264,21 +264,21 @@ function Set-WorkbookProperty {
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report'
+    Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report'
     ```
 
     Sets the `Title` built-in document property.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Custom -Name MyProperty -Value 'Custom value'
+    Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Custom -Name MyProperty -Value 'Custom value'
     ```
 
     Sets the `MyProperty` custom document property.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+    Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
     ```
 
     Updates multiple built-in document properties in a single call.
@@ -286,14 +286,14 @@ function Set-WorkbookProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Protected book' -PasswordToOpen $password -Force
+    Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Protected book' -PasswordToOpen $password -Force
     ```
 
     Updates a protected workbook.
 
   .EXAMPLE
     ```powershell
-    Set-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report' -PassThru
+    Set-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -Name Title -Value 'Monthly report' -PassThru
     ```
 
     Updates the `Title` built-in document property and returns the updated property object.
@@ -465,7 +465,7 @@ function Remove-WorkbookProperty {
 
   .EXAMPLE
     ```powershell
-    Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx"
+    Remove-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx"
     ```
 
     Removes document properties from a file.
@@ -473,14 +473,14 @@ function Remove-WorkbookProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Force
+    Remove-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -PasswordToOpen $password -Force
     ```
 
     Removes document properties from a protected workbook.
 
   .EXAMPLE
     ```powershell
-    Remove-WorkbookProperty -Path "$env:TEMP\Workbook.xlsx" -RemoveDocInfoType xlRDIAll
+    Remove-WorkbookProperty -LiteralPath "$env:TEMP\Workbook.xlsx" -RemoveDocInfoType xlRDIAll
     ```
 
     Removes all supported document information categories.

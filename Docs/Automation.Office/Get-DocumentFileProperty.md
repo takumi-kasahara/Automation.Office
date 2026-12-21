@@ -47,7 +47,7 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-Get-DocumentFileProperty -Path "$env:TEMP\Document.docx" -Name RemovePersonalInformation
+Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -Name RemovePersonalInformation
 ```
 
 Gets the `RemovePersonalInformation` file property from a file.
@@ -65,7 +65,7 @@ Gets file properties from a file protected with an open password.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Get-DocumentFileProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
+Get-DocumentFileProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToModify $password -Name RemovePersonalInformation
 ```
 
 Gets file properties from a file protected with a modify password.

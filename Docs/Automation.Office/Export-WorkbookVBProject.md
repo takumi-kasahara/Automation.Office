@@ -40,7 +40,6 @@ The companion component folder is created next to the destination JSON unless `-
 ### EXAMPLE 1
 
 ```powershell
-
 Export-WorkbookVBProject -Path "$env:TEMP\Book.xlsm" -Destination "$env:TEMP\VBProject.json"
 ```
 
@@ -49,7 +48,6 @@ Exports VBA project metadata and components from an Excel workbook to VBProject.
 ### EXAMPLE 2
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Export-WorkbookVBProject -Path "$env:TEMP\ProtectedBook.xlsm" -PasswordToOpen $password -Destination "$env:TEMP\VBProject.json"
 ```
@@ -59,7 +57,6 @@ Exports VBA project from a workbook protected with an open password.
 ### EXAMPLE 3
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Export-WorkbookVBProject -Path "$env:TEMP\ProtectedBook.xlsm" -PasswordToModify $password -Destination "$env:TEMP\VBProject.json"
 ```
@@ -69,7 +66,6 @@ Exports VBA project from a workbook protected with a modify password.
 ### EXAMPLE 4
 
 ```powershell
-
 Export-WorkbookVBProject -Path "$env:TEMP\Book.xlsm" -Destination "$env:TEMP\VBProject.json" -WhatIf
 ```
 

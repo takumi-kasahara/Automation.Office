@@ -66,7 +66,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report'
+Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report'
 ```
 
 Sets the `Title` built-in document property.
@@ -74,7 +74,7 @@ Sets the `Title` built-in document property.
 ### EXAMPLE 2
 
 ```powershell
-Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Custom -Name MyProperty -Value 'Custom value'
+Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Custom -Name MyProperty -Value 'Custom value'
 ```
 
 Sets the `MyProperty` custom document property.
@@ -82,7 +82,7 @@ Sets the `MyProperty` custom document property.
 ### EXAMPLE 3
 
 ```powershell
-Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
 ```
 
 Updates multiple built-in document properties in a single call.
@@ -91,7 +91,7 @@ Updates multiple built-in document properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Protected deck' -PasswordToOpen $password
+Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title -Value 'Protected deck' -PasswordToOpen $password
 ```
 
 Updates a protected presentation.
@@ -99,7 +99,7 @@ Updates a protected presentation.
 ### EXAMPLE 5
 
 ```powershell
-Set-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report' -PassThru
+Set-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Title -Value 'Monthly report' -PassThru
 ```
 
 Updates the `Title` built-in document property and returns the updated property object.

@@ -45,7 +45,7 @@ Wrapper for `Get-DocumentProperty` that returns only the value of `-Name`.
 ### EXAMPLE 1
 
 ```powershell
-Get-DocumentPropertyValue -Path "$env:TEMP\Document.docx" -Name Title
+Get-DocumentPropertyValue -LiteralPath "$env:TEMP\Document.docx" -Name Title
 ```
 
 ## PARAMETERS

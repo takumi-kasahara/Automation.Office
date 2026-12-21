@@ -432,7 +432,7 @@ function Get-DatabaseFileProperty {
 
   .EXAMPLE
     ```powershell
-    Get-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
+    Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
     ```
 
     Gets the `RemovePersonalInformation` file property from a database.
@@ -557,14 +557,14 @@ function Set-DatabaseFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
+    Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
+    Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -InputObject ([PSCustomObject]@{ RemovePersonalInformation = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -572,14 +572,14 @@ function Set-DatabaseFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
+    Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -Password $password
     ```
 
     Updates file properties on a protected database.
 
   .EXAMPLE
     ```powershell
-    Set-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
+    Set-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.
@@ -1083,13 +1083,13 @@ function Import-Database {
               Copy-Item -LiteralPath $resolvedSource -Destination $tempSource -Force
               # https://learn.microsoft.com/en-us/office/vba/api/access.docmd.transfertext
               $app.DoCmd.TransferText(
-                $TransferType                                               # TransferType
-                , [type]::Missing                                           # SpecificationName
-                , $TableName                                                # TableName
-                , $tempSource                                               # FileName
-                , $true                                                     # HasFieldNames
-                , [type]::Missing                                           # HTMLTableName
-                , $CodePage                                                 # CodePage
+                $TransferType     # TransferType
+                , [type]::Missing # SpecificationName
+                , $TableName      # TableName
+                , $tempSource     # FileName
+                , $true           # HasFieldNames
+                , [type]::Missing # HTMLTableName
+                , $CodePage       # CodePage
               )
             } finally {
               if (Test-Path -LiteralPath $tempSource) {

@@ -65,7 +65,7 @@ If a target is read-only, the cmdlet throws an exception.
 ### EXAMPLE 1
 
 ```powershell
-Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report'
+Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report'
 ```
 
 Sets the `Title` built-in document property.
@@ -73,7 +73,7 @@ Sets the `Title` built-in document property.
 ### EXAMPLE 2
 
 ```powershell
-Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Custom -Name MyProperty -Value 'Custom value'
+Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Custom -Name MyProperty -Value 'Custom value'
 ```
 
 Sets the `MyProperty` custom document property.
@@ -81,7 +81,7 @@ Sets the `MyProperty` custom document property.
 ### EXAMPLE 3
 
 ```powershell
-Set-DocumentProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
 ```
 
 Updates multiple built-in document properties in a single call.
@@ -90,7 +90,7 @@ Updates multiple built-in document properties in a single call.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Protected document' -PasswordToOpen $password
+Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Name Title -Value 'Protected document' -PasswordToOpen $password
 ```
 
 Updates a protected document.
@@ -98,7 +98,7 @@ Updates a protected document.
 ### EXAMPLE 5
 
 ```powershell
-Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report' -PassThru
+Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report' -PassThru
 ```
 
 Updates the `Title` built-in document property and returns the updated property object.

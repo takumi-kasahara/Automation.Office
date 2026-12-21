@@ -40,7 +40,6 @@ File timestamps (CreationTime, LastWriteTime) are set from the hierarchy XML att
 ### EXAMPLE 1
 
 ```powershell
-
 $notebookId = New-OneNoteNotebook -Path 'C:\Notes\Work'
 Export-OneNoteHierarchy -Id $notebookId -Destination $env:TEMP
 ```
@@ -50,7 +49,6 @@ Exports the hierarchy of the specified notebook to $env:TEMP\<notebookId>.hierar
 ### EXAMPLE 2
 
 ```powershell
-
 Export-OneNoteHierarchy -Id $notebookId -Destination $env:TEMP -HierarchyScope hsPages -UseName
 ```
 

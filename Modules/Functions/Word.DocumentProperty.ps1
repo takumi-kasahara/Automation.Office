@@ -35,7 +35,7 @@ function Get-DocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Get-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title
+    Get-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Name Title
     ```
 
     Gets the built-in `Title` property from a file.
@@ -51,14 +51,14 @@ function Get-DocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-DocumentProperty -Path "$env:TEMP\Document.docx" -PasswordToModify $password -Name Title
+    Get-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToModify $password -Name Title
     ```
 
     Gets properties from a file protected with a modify password.
 
   .EXAMPLE
     ```powershell
-    Get-DocumentProperty -Path "$env:TEMP\Document.docx" -Custom -Name MyCustomProperty
+    Get-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Custom -Name MyCustomProperty
     ```
 
     Gets a custom document property.
@@ -184,7 +184,7 @@ function Get-DocumentPropertyValue {
 
   .EXAMPLE
     ```powershell
-    Get-DocumentPropertyValue -Path "$env:TEMP\Document.docx" -Name Title
+    Get-DocumentPropertyValue -LiteralPath "$env:TEMP\Document.docx" -Name Title
     ```
 
   .NOTES
@@ -260,21 +260,21 @@ function Set-DocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report'
+    Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report'
     ```
 
     Sets the `Title` built-in document property.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Custom -Name MyProperty -Value 'Custom value'
+    Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Custom -Name MyProperty -Value 'Custom value'
     ```
 
     Sets the `MyProperty` custom document property.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
+    Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -InputObject ([PSCustomObject]@{ Title = 'Monthly report'; Subject = 'Sales' })
     ```
 
     Updates multiple built-in document properties in a single call.
@@ -282,14 +282,14 @@ function Set-DocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Protected document' -PasswordToOpen $password
+    Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Name Title -Value 'Protected document' -PasswordToOpen $password
     ```
 
     Updates a protected document.
 
   .EXAMPLE
     ```powershell
-    Set-DocumentProperty -Path "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report' -PassThru
+    Set-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -Name Title -Value 'Monthly report' -PassThru
     ```
 
     Updates the `Title` built-in document property and returns the updated property object.
@@ -456,7 +456,7 @@ function Remove-DocumentProperty {
 
   .EXAMPLE
     ```powershell
-    Remove-DocumentProperty -Path "$env:TEMP\Document.docx"
+    Remove-DocumentProperty -LiteralPath "$env:TEMP\Document.docx"
     ```
 
     Removes document properties from a file.
@@ -464,14 +464,14 @@ function Remove-DocumentProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Remove-DocumentProperty -Path "$env:TEMP\Document.docx" -PasswordToOpen $password
+    Remove-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -PasswordToOpen $password
     ```
 
     Removes document properties from a protected document.
 
   .EXAMPLE
     ```powershell
-    Remove-DocumentProperty -Path "$env:TEMP\Document.docx" -RemoveDocInfoType wdRDIAll
+    Remove-DocumentProperty -LiteralPath "$env:TEMP\Document.docx" -RemoveDocInfoType wdRDIAll
     ```
 
     Removes all supported document information categories.

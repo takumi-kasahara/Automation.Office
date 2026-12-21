@@ -46,8 +46,7 @@ Some properties are skipped with a warning at every depth because their getters 
 ### EXAMPLE 1
 
 ```powershell
-
-Get-DatabaseFileProperty -Path "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
+Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Name RemovePersonalInformation
 ```
 
 Gets the `RemovePersonalInformation` file property from a database.
@@ -55,7 +54,6 @@ Gets the `RemovePersonalInformation` file property from a database.
 ### EXAMPLE 2
 
 ```powershell
-
 $password = Read-Host -AsSecureString
 Get-DatabaseFileProperty -LiteralPath "$env:TEMP\Database.accdb" -Password $password -Name RemovePersonalInformation
 ```

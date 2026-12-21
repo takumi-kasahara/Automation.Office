@@ -49,7 +49,7 @@ Read-only files and read-only presentations throw an exception.
 ### EXAMPLE 1
 
 ```powershell
-Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx"
+Remove-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx"
 ```
 
 Removes document properties from a file.
@@ -58,7 +58,7 @@ Removes document properties from a file.
 
 ```powershell
 $password = Read-Host -AsSecureString
-Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
+Remove-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToOpen $password
 ```
 
 Removes document properties from a protected presentation.
@@ -66,7 +66,7 @@ Removes document properties from a protected presentation.
 ### EXAMPLE 3
 
 ```powershell
-Remove-PresentationProperty -Path "$env:TEMP\Presentation.pptx" -RemoveDocInfoType ppRDIAll
+Remove-PresentationProperty -LiteralPath "$env:TEMP\Presentation.pptx" -RemoveDocInfoType ppRDIAll
 ```
 
 Removes all supported document information categories.

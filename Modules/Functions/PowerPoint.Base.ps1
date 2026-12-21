@@ -425,7 +425,7 @@ function Get-PresentationFileProperty {
 
   .EXAMPLE
     ```powershell
-    Get-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final
+    Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final
     ```
 
     Gets the `Final` file property from a file.
@@ -441,7 +441,7 @@ function Get-PresentationFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Get-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
+    Get-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -PasswordToModify $password -Name Final
     ```
 
     Gets file properties from a file protected with a modify password.
@@ -566,14 +566,14 @@ function Set-PresentationFileProperty {
 
   .EXAMPLE
     ```powershell
-    Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true
+    Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true
     ```
 
     Sets a single file property.
 
   .EXAMPLE
     ```powershell
-    Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
+    Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -InputObject ([PSCustomObject]@{ Final = $true })
     ```
 
     Updates multiple file properties in a single call.
@@ -581,14 +581,14 @@ function Set-PresentationFileProperty {
   .EXAMPLE
     ```powershell
     $password = Read-Host -AsSecureString
-    Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
+    Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PasswordToOpen $password
     ```
 
     Updates file properties on a protected presentation.
 
   .EXAMPLE
     ```powershell
-    Set-PresentationFileProperty -Path "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
+    Set-PresentationFileProperty -LiteralPath "$env:TEMP\Presentation.pptx" -Name Final -Value $true -PassThru
     ```
 
     Updates the property and returns the updated value.

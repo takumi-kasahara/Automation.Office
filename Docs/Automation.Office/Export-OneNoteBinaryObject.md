@@ -42,7 +42,6 @@ If the page contains no binary objects, no files are created and nothing is retu
 ### EXAMPLE 1
 
 ```powershell
-
 $pageId = New-OneNotePage -SectionId $sectionId
 Export-OneNoteBinaryObject -Id $pageId -Destination $env:TEMP
 ```
@@ -52,7 +51,6 @@ Exports all binary objects from the page to $env:TEMP\<pageId>\.
 ### EXAMPLE 2
 
 ```powershell
-
 Export-OneNoteBinaryObject -Id $pageId -Destination $env:TEMP -UseName
 ```
 
